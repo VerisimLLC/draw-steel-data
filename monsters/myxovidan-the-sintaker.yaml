@@ -73,42 +73,40 @@ info:
       domains:
         CharacterFeature:279a0bfb-a4c7-4c0f-ae84-a831c5fd199b: true
       guid: 279a0bfb-a4c7-4c0f-ae84-a831c5fd199b
-      implementation: 4
-      implementationDetails: "GOLD: A 5-square aura gives each enemy in it Stamina Regain Reduction 3. creature.Heal, which every Stamina regain goes through (heal abilities, recoveries, manual heals, minions too), subtracts it from the amount before it is applied, so a heal capped at the maximum is not over-reduced. The heal ability's own chat line still shows the amount before the reduction; a float on the healed creature shows the reduction."
+      implementation: 3
       modifiers:
       - name: Stench of Death
-        description: Whenever an enemy regains Stamina while within 5 squares of Myxovidan, they regain 3 less Stamina.
+        description: Whenever an enemy regains Stamina while within 5 of Myxovidan, they regain 3 less Stamina.
         __typeName: CharacterModifier
+        behavior: aura
+        domains:
+          CharacterFeature:279a0bfb-a4c7-4c0f-ae84-a831c5fd199b: true
+        guid: bb50a06f-1e9c-424d-bd34-13b61d00c1ee
+        radius: "5"
+        source: Trait
+        sourceguid: 279a0bfb-a4c7-4c0f-ae84-a831c5fd199b
         aura:
-          name: Stench of Death
-          description: Whenever an enemy regains Stamina while within 5 squares of Myxovidan, they regain 3 less Stamina.
           __typeName: Aura
+          name: Stench of Death
+          guid: b845f7a5-2224-4c2f-b3a9-145afde71ff9
           applyto: enemies
+          modifiers:
+          - name: Stench of Death
+            description: ""
+            __typeName: CharacterModifier
+            behavior: attribute
+            attribute: 8fdd4e0e-a78a-43b8-b2f7-bce0949e2221
+            value: 3
+            guid: fb8bcbdc-be27-4d76-af9f-a3180efb86cb
+            source: Stench of Death
+            sourceguid: b845f7a5-2224-4c2f-b3a9-145afde71ff9
+          source: Stench of Death
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: 609c9ed5-1fcc-4091-9b00-ce915dbb56f4
-          implementation: 4
-          modifiers:
-          - name: Stench of Death
-            description: Regain 3 less Stamina while within 5 squares of Myxovidan.
-            __typeName: CharacterModifier
-            attribute: 8fdd4e0e-a78a-43b8-b2f7-bce0949e2221
-            behavior: attribute
-            guid: 267003da-d294-44be-8547-94903e8221fc
-            source: Aura
-            sourceguid: 609c9ed5-1fcc-4091-9b00-ce915dbb56f4
-            value: 3
-        behavior: aura
-        domains:
-          CharacterFeature:279a0bfb-a4c7-4c0f-ae84-a831c5fd199b: true
-        guid: c75b47b1-35d5-46d3-8a2a-aa1f5c7e119c
-        radius: "5"
-        seq: c43e6620-d6af-4701-b2c1-f7914d811f05
-        source: Trait
-        sourceguid: 279a0bfb-a4c7-4c0f-ae84-a831c5fd199b
+          iconid: ui-icons/skills/1.png
       source: Trait
     cr: 6
     creatureSize: 1M
@@ -177,12 +175,36 @@ info:
         - 10 damage; M<1 weakened (save ends)
         - 15 damage; M<2 weakened (save ends)
         - 18 corruption damage; M<3 weakened (save ends)
-      - __typeName: ActivatedAbilityHealBehavior
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
         applyto: caster
-        chatMessage: "Breaking Palm: Myxovidan regains <<total>> Stamina."
+        autoTarget: false
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityHealBehavior
+            applyto: caster
+            roll: Cast.DamageDealt / 2
+          categorization: Hidden
+          implementation: 3
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: c33f9226-09d1-4a72-90b5-95382ab0416f
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: "1"
+          repeatTargets: false
+          targetType: targets
+        invokeOnCaster: true
         modesSelected:
         - 2
-        roll: floor(Cast.DamageDealt / 2)
+        promptText: "Malice: Myxovidan regains Stamina equal to half the damage dealt."
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -192,7 +214,7 @@ info:
       flavor: ""
       guid: 2fba0555-c7fa-4249-a892-c12d0e5d4a00
       iconid: ui-icons/skills/1.png
-      implementation: 4
+      implementation: 3
       keywords:
         Melee: true
         Strike: true
@@ -237,7 +259,7 @@ info:
       flavor: ""
       guid: e1688e21-7a58-4d5f-a3d0-94908bcd857d
       iconid: ui-icons/skills/1.png
-      implementation: 4
+      implementation: 3
       keywords:
         Area: true
         Magic: true
