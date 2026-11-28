@@ -209,63 +209,56 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
-      - name: Ability Duration Effect
-        __typeName: ActivatedAbilityApplyAbilityDurationEffect
-        applyto: caster
-        momentaryEffect:
-          id: 5e1c7a3b-9d2f-4a6e-b8c4-1f0a7d3e9b52
-          name: Ignore Cover and Concealment
-          description: ""
-          __typeName: CharacterOngoingEffect
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 5e1c7a3b-9d2f-4a6e-b8c4-1f0a7d3e9b52
-          iconid: ui-icons/skills/1.png
-          implementation: 4
-          modifiers:
-          - name: Ignore Concealment
-            description: ""
-            __typeName: CharacterModifier
-            attribute: 16228928-9f29-4510-a703-65344f2356ef
-            behavior: attribute
-            guid: a3d8f1c6-2e7b-4b9a-8c5d-6f1e0a4b7c93
-            source: Ongoing Effect
-            sourceguid: 5e1c7a3b-9d2f-4a6e-b8c4-1f0a7d3e9b52
-            value: 1
-          - name: Ignore Cover
-            description: ""
-            __typeName: CharacterModifier
-            attribute: 33b6a265-6b89-4def-b86d-507d86061fe8
-            behavior: attribute
-            guid: c7b2e9a4-1f6d-4e3c-9a8b-5d0f2c7e1a46
-            source: Ongoing Effect
-            sourceguid: 5e1c7a3b-9d2f-4a6e-b8c4-1f0a7d3e9b52
-            value: 1
-          source: Ongoing Effect
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        modesSelected:
-        - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 7 damage
-        - 9 damage
-        - 11 damage; A<3 bleeding (save ends)
+      - name: FireStrike
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          -- Longarm Shrikegun: fires the strike, which is the Invoke behavior after this script.
+          -- In the 2 Malice mode this cast's target is the ally, and the strike's range, line of
+          -- effect and flanking count from that ally's space. Skipping the strike prompt means the
+          -- ability wasn't used, so nothing is paid (the main action, and the 2 Malice).
+          -- If this script fails, the Invoke behavior still runs on its own. Both modes carry this
+          -- same script.
+
+          local template = nil
+          for _, behavior in ipairs(ability.behaviors) do
+              if template == nil and behavior.typeName == "ActivatedAbilityInvokeAbilityBehavior" then
+                  template = behavior
+              end
+          end
+          if template == nil or casterToken == nil or not casterToken.valid then
+              return
+          end
+
+          local invoke = DeepCopy(template)
+          local strike = invoke.customAbility
+
+          -- The normal mode targets the arachnite itself; the 2 Malice mode targets the ally.
+          local ally = targets[1] ~= nil and targets[1].token or nil
+          if ally ~= nil and ally.valid and ally.charid ~= casterToken.charid then
+              strike.actingFromTokenId = ally.charid
+          end
+
+          local began = false
+          strike.OnBeginCast = function()
+              began = true
+          end
+
+          invoke:Cast(ability, casterToken, invoke:ApplyToTargets(ability, casterToken, targets, options), options)
+
+          -- The copy above was the whole strike, so the Invoke behavior after this script must not run too.
+          options.stopProcessing = true
+
+          if not began then
+              options.pay = false
+              options.abort = true
+          end
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: custom
         applyto: targets
         autoTarget: false
         customAbility:
           name: Longarm Shrikegun
-          description: Fired from the ally's space. The arachnite chooses the damage type.
+          description: The arachnite chooses the damage type.
           __typeName: ActivatedAbility
           abilityType: none
           behaviors:
@@ -354,10 +347,7 @@ info:
           repeatTargets: false
           targetType: target
         invokeOnCaster: true
-        modesSelected:
-        - 8
-        promptText: Choose the damage type and the target of the strike, measured from the ally's space.
-        rangeOrigin: parent_primary_target
+        promptText: Choose the damage type and the target of the strike.
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -369,46 +359,196 @@ info:
       guid: a8e75719-43d8-4f58-86f8-9bc97ee185ac
       iconid: ui-icons/skills/1.png
       implementation: 4
-      implementationDetails: Pick the damage type as the mode. The 2 Malice mode targets the ally first, then asks for the damage type and the real target, measured from the ally's space.
+      implementationDetails: Choose Normal or 2 Malice first. Normal fires from the arachnite's space; 2 Malice targets an ally the arachnite can see within 15 squares and fires from that ally's space. The damage type and the target are chosen next, in the strike prompt. Skipping the strike prompt costs nothing.
       keywords:
         Ranged: true
-        Strike: true
         Weapon: true
       modeList:
-      - damageType: acid
-        rules: ""
-        text: Acid
-      - damageType: cold
-        rules: ""
-        text: Cold
-      - damageType: fire
-        rules: ""
-        text: Fire
-      - damageType: lightning
-        rules: ""
-        text: Lightning
-      - damageType: poison
-        rules: ""
-        text: Poison
-      - damageType: psychic
-        rules: ""
-        text: Psychic
-      - damageType: sonic
-        rules: ""
-        text: Sonic
-      - rules: The arachnite can use this ability as if they were in the space of any ally within distance. Target the ally first.
+      - rules: The arachnite fires from their own space. Choose the damage type and the target next.
+        text: Normal
+      - condition: Malice >= 2
+        hasAbility: true
+        rules: The arachnite fires as if they were in the space of an ally within distance. Pick the ally, then the damage type and the target.
         text: 2 Malice
+        variation:
+          name: Longarm Shrikegun
+          description: The arachnite uses this ability as if they were in the space of an ally within distance. Pick the ally, then the damage type and the target.
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - name: FireStrike
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Longarm Shrikegun: fires the strike, which is the Invoke behavior after this script.
+              -- In the 2 Malice mode this cast's target is the ally, and the strike's range, line of
+              -- effect and flanking count from that ally's space. Skipping the strike prompt means the
+              -- ability wasn't used, so nothing is paid (the main action, and the 2 Malice).
+              -- If this script fails, the Invoke behavior still runs on its own. Both modes carry this
+              -- same script.
+
+              local template = nil
+              for _, behavior in ipairs(ability.behaviors) do
+                  if template == nil and behavior.typeName == "ActivatedAbilityInvokeAbilityBehavior" then
+                      template = behavior
+                  end
+              end
+              if template == nil or casterToken == nil or not casterToken.valid then
+                  return
+              end
+
+              local invoke = DeepCopy(template)
+              local strike = invoke.customAbility
+
+              -- The normal mode targets the arachnite itself; the 2 Malice mode targets the ally.
+              local ally = targets[1] ~= nil and targets[1].token or nil
+              if ally ~= nil and ally.valid and ally.charid ~= casterToken.charid then
+                  strike.actingFromTokenId = ally.charid
+              end
+
+              local began = false
+              strike.OnBeginCast = function()
+                  began = true
+              end
+
+              invoke:Cast(ability, casterToken, invoke:ApplyToTargets(ability, casterToken, targets, options), options)
+
+              -- The copy above was the whole strike, so the Invoke behavior after this script must not run too.
+              options.stopProcessing = true
+
+              if not began then
+                  options.pay = false
+                  options.abort = true
+              end
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: custom
+            applyto: targets
+            autoTarget: false
+            customAbility:
+              name: Longarm Shrikegun
+              description: The arachnite chooses the damage type.
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - name: Ability Duration Effect
+                __typeName: ActivatedAbilityApplyAbilityDurationEffect
+                applyto: caster
+                momentaryEffect:
+                  id: 578f7e1c-282e-4c79-bcf0-26480b79aaa1
+                  name: Ignore Cover and Concealment
+                  description: ""
+                  __typeName: CharacterOngoingEffect
+                  display:
+                    bgcolor: "#ffffffff"
+                    brightness: 1
+                    hueshift: 0
+                    saturation: 1
+                  guid: 578f7e1c-282e-4c79-bcf0-26480b79aaa1
+                  iconid: ui-icons/skills/1.png
+                  implementation: 4
+                  modifiers:
+                  - name: Ignore Concealment
+                    description: ""
+                    __typeName: CharacterModifier
+                    attribute: 16228928-9f29-4510-a703-65344f2356ef
+                    behavior: attribute
+                    guid: d556f09e-0d99-4ba2-a85a-344594adfdc3
+                    source: Ongoing Effect
+                    sourceguid: 578f7e1c-282e-4c79-bcf0-26480b79aaa1
+                    value: 1
+                  - name: Ignore Cover
+                    description: ""
+                    __typeName: CharacterModifier
+                    attribute: 33b6a265-6b89-4def-b86d-507d86061fe8
+                    behavior: attribute
+                    guid: d088f243-e994-4667-88df-7c84644b894d
+                    source: Ongoing Effect
+                    sourceguid: 578f7e1c-282e-4c79-bcf0-26480b79aaa1
+                    value: 1
+                  source: Ongoing Effect
+              - __typeName: ActivatedAbilityPowerRollBehavior
+                roll: 2d10 + Highest Characteristic
+                tiers:
+                - 7 damage
+                - 9 damage
+                - 11 damage; A<3 bleeding (save ends)
+              categorization: Hidden
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: a87dd64d-4e2e-4493-924f-007158e4ac5b
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              keywords:
+                Ranged: true
+                Strike: true
+                Weapon: true
+              modeList:
+              - damageType: acid
+                rules: ""
+                text: Acid
+              - damageType: cold
+                rules: ""
+                text: Cold
+              - damageType: fire
+                rules: ""
+                text: Fire
+              - damageType: lightning
+                rules: ""
+                text: Lightning
+              - damageType: poison
+                rules: ""
+                text: Poison
+              - damageType: psychic
+                rules: ""
+                text: Psychic
+              - damageType: sonic
+                rules: ""
+                text: Sonic
+              modifiers: []
+              multipleModes: true
+              numTargets: "1"
+              objectTarget: true
+              range: "15"
+              repeatTargets: false
+              targetType: target
+            invokeOnCaster: true
+            promptText: Choose the damage type and the target. The arachnite fires from the ally's space.
+            rangeOrigin: parent_primary_target
+          categorization: Signature Ability
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: f17ebaa8-b206-41a4-b621-3a3605c1e158
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords:
+            Ranged: true
+            Weapon: true
+          modifiers: []
+          numTargets: "1"
+          objectTarget: false
+          range: 15
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: "2"
+          selfTarget: false
+          strain: []
+          targetAllegiance: ally
+          targetType: target
       modifiers: []
-      multipleModes: true
-      numTargets: 1
-      objectTarget: true
+      multipleModes: variations
       range: 15
+      rangeTextOverride: Ranged 15
       repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 2 when Mode = 8 else 0
+      resourceCost: none
+      resourceNumber: ""
       strain: []
-      targetFilter: Mode < 8 or (Friends(Target, Caster) and not (Target = Caster))
-      targetType: target
+      targetTextOverride: One creature or object
+      targetType: self
     - name: Web Vial
       description: The area is difficult terrain until the end of the encounter.
       __typeName: ActivatedAbility
