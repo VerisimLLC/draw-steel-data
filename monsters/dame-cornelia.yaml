@@ -160,8 +160,38 @@ info:
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
-          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-            rule: 5 corruption damage
+          - __typeName: ActivatedAbilityCharacterSpeechBehavior
+            applyto: caster
+            fallbackText: Fall victim to my Death Void!
+            filterTarget: Count Nearby Enemies(2) >= 1
+            variations:
+            - Fall victim to my Death Void!
+          - __typeName: ActivatedAbilityAuraBehavior
+            applyto: caster
+            aura:
+              name: Death Void
+              description: Black fumes boil out of Dame Cornelia's body.
+              __typeName: Aura
+              applyto: all
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 81df59f0-5534-4b05-b961-562daf209be6
+              modifiers: []
+              objectid: a27baeee-3bee-4ebe-b820-793086f34a86
+            duration: endcast
+            filterTarget: Count Nearby Enemies(2) >= 1
+            grow: 0
+          - __typeName: ActivatedAbilityDelayBehavior
+            delay: "1.5"
+          - __typeName: ActivatedAbilityDamageBehavior
+            chatMessage: Death Void
+            damageType: corruption
+            roll: "5"
+          - __typeName: ActivatedAbilityDelayBehavior
+            delay: "3"
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -169,6 +199,7 @@ info:
             saturation: 1
           guid: 66b342ae-3aea-4705-8866-54e8541ab113
           iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
+          mandatory: true
           modifiers: []
           numTargets: "1"
           objectTarget: false
@@ -183,6 +214,7 @@ info:
           targetAllegiance: enemy
           targetType: all
           trigger: zerohitpoints
+          triggerPrompt: When Dame Cornelia is reduced to 0 Stamina, each enemy within 2 squares of her takes 5 corruption damage.
       source: Character Feature
     - name: Parry!
       description: ""
