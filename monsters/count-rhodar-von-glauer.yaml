@@ -73,23 +73,49 @@ info:
       domains:
         CharacterFeature:d71121d5-a404-4f7a-951e-c4240691d51f: true
       guid: d71121d5-a404-4f7a-951e-c4240691d51f
-      modifiers: []
-      source: Trait
-    - name: Controlled Bloodthirst
-      description: Rhodar has a speed of 15 and an edge on power rolls while a creature is bleeding within 20. Each bleeding creature within 10 of Rhodar can't be hidden from him.
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:77759c50-9192-481a-be5e-95018e6ac933: true
-      guid: 77759c50-9192-481a-be5e-95018e6ac933
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Thin The Blood
-      description: Each enemy within 5 of Rhodar has -2 on saving throws.
+      description: Each enemy within 10 squares of Rhodar takes a -2 penalty to saving throws.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:518319a1-e037-49f7-93f1-9872cfd6872c: true
       guid: 518319a1-e037-49f7-93f1-9872cfd6872c
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Thin The Blood
+        description: Each enemy within 10 squares of Rhodar takes a -2 penalty to saving throws.
+        __typeName: CharacterModifier
+        aura:
+          name: Thin The Blood
+          description: Each enemy within 10 squares of Rhodar takes a -2 penalty to saving throws.
+          __typeName: Aura
+          applyto: enemies
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 41897220-17d9-4a39-8ed1-18dfd103d905
+          modifiers:
+          - name: Thin The Blood
+            description: Each enemy within 10 squares of Rhodar takes a -2 penalty to saving throws.
+            __typeName: CharacterModifier
+            attribute: 34e099f4-afe1-4b99-abd0-8784cac7f857
+            behavior: attribute
+            guid: c961e107-f771-461e-9a82-6e68a955dfd8
+            source: Aura
+            sourceguid: 41897220-17d9-4a39-8ed1-18dfd103d905
+            value: -2
+        behavior: aura
+        domains:
+          CharacterFeature:518319a1-e037-49f7-93f1-9872cfd6872c: true
+        guid: 61ce415f-1d05-417b-820b-f3c413ac7dac
+        radius: "10"
+        seq: 75841160-835e-4769-98a5-c5cd150b9ac3
+        source: Trait
+        sourceguid: 518319a1-e037-49f7-93f1-9872cfd6872c
       source: Trait
     - name: Solo Monster
       description: At the end of each of his turns, Rhodar can take 20 damage to end one effect on him that can be ended by a saving throw. This damage can't be reduced in any way.Rhodar can take two turns each round. He can't take turns consecutively.
@@ -155,7 +181,65 @@ info:
       domains:
         CharacterFeature:0718458c-ad84-48be-b17b-105b5d23e456: true
       guid: 0718458c-ad84-48be-b17b-105b5d23e456
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Lord's Bloodthirst
+        description: Rhodar has speed 15 and an edge on power rolls while any creature within 20 squares of him is bleeding. Any bleeding creature within 10 squares of Rhodar can't hide.
+        __typeName: CharacterModifier
+        attribute: speed
+        behavior: attribute
+        domains:
+          CharacterFeature:0718458c-ad84-48be-b17b-105b5d23e456: true
+        filterCondition: Count Nearby Creatures(20, "Bleeding") > 0
+        guid: e7a4f67a-c733-4e9e-87b2-141f1341eb09
+        source: Trait
+        sourceguid: 0718458c-ad84-48be-b17b-105b5d23e456
+        value: 3
+      - name: Lord's Bloodthirst
+        description: Rhodar has speed 15 and an edge on power rolls while any creature within 20 squares of him is bleeding. Any bleeding creature within 10 squares of Rhodar can't hide.
+        __typeName: CharacterModifier
+        activationCondition: Count Nearby Creatures(20, "Bleeding") > 0
+        behavior: power
+        domains:
+          CharacterFeature:0718458c-ad84-48be-b17b-105b5d23e456: true
+        guid: 09cb3f5b-4b56-454f-898f-db9c4fdc5dc4
+        keywords: []
+        modtype: edge
+        rollType: all
+        source: Trait
+        sourceguid: 0718458c-ad84-48be-b17b-105b5d23e456
+      - name: Lord's Bloodthirst
+        description: Rhodar has speed 15 and an edge on power rolls while any creature within 20 squares of him is bleeding. Any bleeding creature within 10 squares of Rhodar can't hide.
+        __typeName: CharacterModifier
+        aura:
+          name: Lord's Bloodthirst
+          description: Rhodar has speed 15 and an edge on power rolls while any creature within 20 squares of him is bleeding. Any bleeding creature within 10 squares of Rhodar can't hide.
+          __typeName: Aura
+          applyto: allother
+          creatureFilter: Conditions has "Bleeding"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 76552e79-9dc3-4741-a7f6-4451fa60c10b
+          modifiers:
+          - name: Lord's Bloodthirst
+            description: ""
+            __typeName: CharacterModifier
+            abilityFilter: not Ability.name = "Hide"
+            behavior: suppressabilities
+            guid: ead323c0-cf4f-40bf-8c14-f3e26175baa4
+            source: Aura
+            sourceguid: 76552e79-9dc3-4741-a7f6-4451fa60c10b
+        behavior: aura
+        domains:
+          CharacterFeature:0718458c-ad84-48be-b17b-105b5d23e456: true
+        guid: 90f2645f-4f18-4c29-b8d2-f8a0b46b1b53
+        radius: "10"
+        seq: 538b4ea9-31c4-4355-9033-001c939b9bcf
+        source: Trait
+        sourceguid: 0718458c-ad84-48be-b17b-105b5d23e456
       source: Trait
     cr: 10
     creatureSize: 1M
@@ -249,7 +333,7 @@ info:
     inflictedConditions: []
     innateActivatedAbilities:
     - name: Spear of the Damned
-      description: Restrained targets are impaled by a spear. Rhodar has three spears, each of which can impale a target in this way. At the start of his turn, Rhodar can summon any number of his spears back to himself, ending the effect.
+      description: A target restrained this way is impaled by a spear. Rhodar has four spears, each of which can be used to impale a target. At the start of each of his turns, Rhodar can summon any of his spears back to himself, ending the restrained condition on an impaled target.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -279,11 +363,11 @@ info:
         Weapon: true
       meleeRange: 2
       modifiers: []
-      numTargets: 2
+      numTargets: 3
       range: 15
       repeatTargets: false
       targetType: target
-    - name: 'Disarming Glare '
+    - name: Disarming Glare
       description: Rhodar ignores banes on strikes and abilities made against each enemy frightened by this ability until the condition ends.
       __typeName: ActivatedAbility
       abilityType: none
@@ -299,7 +383,7 @@ info:
       flavor: ""
       guid: 7f0d0ce3-c80a-49ae-8184-face48d14141
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true
@@ -309,8 +393,8 @@ info:
       repeatTargets: false
       targetFilter: Enemy
       targetType: all
-    - name: 'Sanguinus Flourish '
-      description: Rhodar shifts up to his speed before or after using this ability. He regains Stamina equal to half the corruption damage dealt.
+    - name: Sanguineous Flourish
+      description: Rhodar shifts up to his speed before or after using this ability. He regains Stamina equal to half the total corruption damage dealt.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -392,7 +476,6 @@ info:
       implementationDetails: Regain stamina equal to half the corruption damage dealt not implemented.
       keywords:
         Area: true
-        Melee: true
         Weapon: true
       modeList:
       - rules: Rhodar shifts up to his speed before using this ability.
@@ -414,8 +497,8 @@ info:
       strain: []
       targetFilter: Enemy
       targetType: all
-    - name: Vengeance of Rh%C3%B6l
-      description: The area is saturated with vengeful spirits until the end of the round. An enemy that enters an affected square or starts their turn there takes 5 corruption damage.
+    - name: Vengeance of Rhol
+      description: Each area is saturated with vengeful spirits until the end of the round. Any enemy who enters the area for the first time in a round or starts their turn there takes 5 corruption damage. At the end of the round, the spirits violently disperse. Each enemy within 2 squares of an area and has P<5 is weakened (save ends).
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -430,22 +513,29 @@ info:
       flavor: ""
       guid: ce9bd8fb-9b28-4b0a-bd7f-6a1575260c8d
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Area: true
+        Magic: true
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      radius: "3"
+      range: 5
+      rangeTextOverride: Two 3 cubes within 5
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2
-      targetType: self
-    - name: 'Reactive Rebuke '
-      description: The target isI<5 frightened. This effect ends if the target is ever more than 10 squares from Rhodar.
+      targetAllegiance: enemy
+      targetType: cube
+    - name: Reactive Rebuke
+      description: A target who has I<5 is frightened. This effect ends if the target is 11 or more squares from Rhodar.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -455,16 +545,17 @@ info:
       flavor: ""
       guid: 935600f1-de7d-486f-ad5a-0229447af25b
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Magic: true
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 10
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2
-      targetType: self
+      targetType: target
     - name: Red Tide
       description: Rhodar has a double edge on abilities used against bloodsoaked creatures.
       __typeName: ActivatedAbility
@@ -487,16 +578,19 @@ info:
       flavor: ""
       guid: 8c872069-9511-4d6c-a158-c9d4fb2c13b1
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
         Magic: true
         Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      radius: "8"
+      range: 15
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetType: cube
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -519,7 +613,7 @@ info:
       flavor: ""
       guid: 1b590582-63a7-40fa-823e-76c871a5da8c
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true
@@ -535,7 +629,7 @@ info:
         resourceRefreshType: encounter
         resourceid: e43b9a2f-fa06-4fcd-8651-93e23e16bfd8
       villainAction: Villain Action 2
-    - name: 'Fires of Dracul '
+    - name: Fires of Dracul
       description: Rhodar teleports to an unoccupied square adjacent to one target after the ability resolves.
       __typeName: ActivatedAbility
       abilityType: none
@@ -557,15 +651,20 @@ info:
       flavor: ""
       guid: bb4d0ffe-a54e-4b8f-9207-2618a683d46a
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
         Magic: true
+      lineDistance: "1"
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      radius: "3"
+      range: 15
+      rangeTextOverride: 15 x 3 line within 1
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetType: line
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -582,7 +681,10 @@ info:
         tiers:
         - 17 corruption damage; M<4 bleeding (save ends) and Prone
         - 24 corruption damage; Prone; M<5 bleeding (save ends)
-        - 30 corruption damage; Prone; M<6 the target is bleeding until the end of the encounter
+        - 30 corruption damage; Prone; M<6 bleeding (EoE)
+      - __typeName: ActivatedAbilityHealBehavior
+        applyto: caster
+        roll: floor(Cast.DamageDealt / 2)
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -608,42 +710,6 @@ info:
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 277
       targetType: target
-    - name: Sanguineous Flourish
-      description: Rhodar shifts up to his speed before or after using this ability He regains Stamina equal to half the total corruption damage dealt.
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 2 corruption damage; 6 damage; push 2; M<4 bleeding (save ends)
-        - 7 corruption damage; 6 damage; push 5; M<5 bleeding (save ends)
-        - 10 corruption damage; 6 damage; push 7; M<6 bleeding (save ends)
-      categorization: Heroic Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      flavor: ""
-      guid: 40c9fbd7-a71c-4e51-bf13-c9321ac16517
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Area: true
-        Weapon: true
-      modifiers: []
-      numTargets: 1
-      range: 2
-      repeatTargets: false
-      resourceCost: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
-      resourceNumber: 5
-      sourceReference:
-        __typeName: SourceReference
-        docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 277
-      targetFilter: Enemy
-      targetType: all
     innateAttacks: []
     keywords:
       Undead: true

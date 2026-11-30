@@ -69,20 +69,13 @@ info:
         baseValue: 1
     availableTriggers: []
     characterFeatures:
-    - name: Controlled Bloodthirst
-      description: The vampire lord has a speed of 15 and an edge on power rolls while a creature is bleeding within 20. Each bleeding creature within 5 of the vampire lord can't be hidden from them.
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:0ecae8fa-40ba-4630-92b8-d5cf59a8d8d1: true
-      guid: 0ecae8fa-40ba-4630-92b8-d5cf59a8d8d1
-      modifiers: []
-      source: Trait
     - name: Lord's Bloodthirst
       description: The vampire has speed 15 and an edge on power rolls while any creature within 20 squares of them is bleeding. Any bleeding creature within 5 squares of the vampire can't hide.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:dea909c7-e8f4-4013-bdbe-7b96aecf5894: true
       guid: dea909c7-e8f4-4013-bdbe-7b96aecf5894
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 7
@@ -154,10 +147,10 @@ info:
     inflictedConditions: []
     initiativeGrouping: bc015efd-7d25-4fc3-b84a-ad329f2bd2d7
     innateActivatedAbilities:
-    - name: 'Crimson Embrace '
+    - name: Crimson Embrace
       description: |-
         The vampire regains Stamina equal to half the damage dealt, and can end one effect on them that can be ended by a saving throw.
-        **Spend Malice**: The vampire shifts 3 after striking the last target, and can  target one additional creature for every 2 malice spent.
+        **2+ Malice**: The vampire shifts 3 after striking the last target, and can target one additional creature for every 2 malice spent.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -177,7 +170,7 @@ info:
       flavor: ""
       guid: b2e6b13e-c15f-4e50-aa8e-c82a84b46d9b
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Melee: true
         Strike: true
@@ -187,13 +180,13 @@ info:
       range: 1
       repeatTargets: false
       targetType: target
-    - name: 'Redirected Charm '
+    - name: Redirected Charm
       description: The target becomes the new target of the strike.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -203,9 +196,10 @@ info:
       flavor: ""
       guid: 6e4729b1-8cd6-459a-960f-cfb02c29d956
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Magic: true
+        Ranged: true
       modifiers: []
       numTargets: 1
       range: 5
@@ -214,36 +208,6 @@ info:
       resourceNumber: 3
       targetFilter: Enemy
       targetType: target
-    - name: 'Share My Hunger '
-      description: Until the end of the round, each target's melee strikes inflict M<4 bleeding (save ends).
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
-      categorization: Heroic Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 311b762d-b3eb-4f21-baac-579c12811940
-      iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
-      modifiers: []
-      numTargets: "1"
-      range: 1
-      repeatTargets: false
-      targetFilter: not Enemy
-      targetType: self
-      usageLimitOptions:
-        charges: "1"
-        multicharge: false
-        resourceRefreshType: encounter
-        resourceid: a9232e2f-98ed-4751-b544-0a69098b355b
-      villainAction: Villain Action 1
     - name: Red Mist Rising
       description: The vampire lord turns into mist which fills the affected area. Until the end of the round, the vampire lord can't move or be targeted by abilities but can speak and use Crimson Embrace on a target within the affected area. They reform into an unoccupied square within distance at the end of the round.
       __typeName: ActivatedAbility
@@ -256,7 +220,7 @@ info:
         - 2 damage; M<3 6 corruption damage
         - 7 damage; M<4 6 corruption damage
         - 10 damage; M<5 6 corruption damage
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -266,7 +230,7 @@ info:
       flavor: ""
       guid: a5f6be3e-e2f6-439d-bab2-67062acf0104
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Magic: true
@@ -283,12 +247,12 @@ info:
         resourceid: cd19fbdd-0735-4f17-b0b4-0804976145dd
       villainAction: Villain Action 2
     - name: Sacrifice
-      description: Each target is marked for sacrifice. At the end of the round, each target that is still alive takes 50 corruption damage, and the vampire lord regains 5 Stamina for each creature killed in this way. The vampire lord then uses the following ability.
+      description: Each target is marked for sacrifice. At the end of the round, each target who isn't dead or destroyed takes 50 corruption damage. The vampire then uses the following ability.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -298,15 +262,15 @@ info:
       flavor: ""
       guid: a476a4a4-ec62-4bcd-a8fc-d3a7f700b67a
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
-        Area: true
         Magic: true
+        Ranged: true
       modifiers: []
       numTargets: 1
       range: 20
       repeatTargets: false
-      targetFilter: Enemy
+      targetAllegiance: ally
       targetType: all
       usageLimitOptions:
         charges: "1"
@@ -320,7 +284,12 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilitySummonBehavior
+        allCreaturesTheSame: true
+        bestiaryFilter: beast.Name="Blood-Starved Vampire"
+        casterChoosesCreatures: false
+        numSummons: "1"
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -330,11 +299,11 @@ info:
       flavor: ""
       guid: 8acd288d-5cbf-4127-b2ec-df0982b6c48a
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Ranged: true
       modifiers: []
-      numTargets: 1
+      numTargets: 2
       range: 10
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
@@ -343,13 +312,17 @@ info:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 272
-      targetType: target
+      targetType: emptyspace
     - name: Let Us Feast!
       description: |
         Each target who has P<4 is now bleeding (save ends).
       __typeName: ActivatedAbility
       abilityType: none
-      behaviors: []
+      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
+      behaviors:
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        applyto: targets
+        rule: P<4 bleeding (save ends)
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -359,7 +332,7 @@ info:
       flavor: ""
       guid: 5c87a264-a23c-44c9-81a8-719c84c8abb0
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Ranged: true
       modifiers: []
@@ -389,7 +362,16 @@ info:
 
       __typeName: ActivatedAbility
       abilityType: none
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        isTest: false
+        resistanceAttr: mgt
+        resistanceRoll: true
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 11 corruption damage
+        - 8 corruption damage
+        - 2 corruption damage
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -399,7 +381,7 @@ info:
       flavor: ""
       guid: c5fc890e-64ab-4e11-b00c-32b72bfe1ed7
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true

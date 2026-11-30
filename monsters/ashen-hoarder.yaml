@@ -135,7 +135,86 @@ info:
       domains:
         CharacterFeature:38d05e7a-bb50-4538-9b51-a969e9416eed: true
       guid: 38d05e7a-bb50-4538-9b51-a969e9416eed
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Bladed Body
+        description: An adjacent enemy who grabs the ashen hoarder or uses a melee ability against them takes 3 damage.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:38d05e7a-bb50-4538-9b51-a969e9416eed: true
+        guid: d4a0198d-9452-47c4-8b2a-a36d4972dc13
+        source: Trait
+        sourceguid: 38d05e7a-bb50-4538-9b51-a969e9416eed
+        triggeredAbility:
+          name: Bladed Body
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDamageBehavior
+            damageType: untyped
+            guid: 68e5070c-73c5-4578-8d5f-afcf39a35e4c
+            roll: "3"
+            titleText: Bladed Body
+          conditionFormula: target = self and (UsedAbility.Keywords has "Melee")
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:38d05e7a-bb50-4538-9b51-a969e9416eed: true
+          guid: 1e1d2cb9-63d3-4e3c-9865-80d7008c613f
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          strain: []
+          subject: enemy
+          subjectRange: "1"
+          targetType: subject
+          trigger: targetwithability
+      - name: Bladed Body
+        description: An adjacent enemy who grabs the ashen hoarder or uses a melee ability against them takes 3 damage.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:38d05e7a-bb50-4538-9b51-a969e9416eed: true
+        guid: 55b8cf3c-609f-4885-9091-c569c666d53e
+        source: Trait
+        sourceguid: 38d05e7a-bb50-4538-9b51-a969e9416eed
+        triggeredAbility:
+          name: Bladed Body
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDamageBehavior
+            damageType: untyped
+            guid: 338c925d-1bc6-4468-a90e-62da431c1897
+            roll: "3"
+            titleText: Bladed Body
+          conditionFormula: condition = "Grabbed" and (HasAttacker)
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:38d05e7a-bb50-4538-9b51-a969e9416eed: true
+          guid: 2558ef48-9864-4758-9f3f-9270c7a676d0
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: attacker
+          trigger: inflictcondition
       source: Trait
     - __typeName: CharacterFeature
       name: Soul Singularity
@@ -1465,7 +1544,7 @@ info:
       type: draw-steel-json
     inflictedConditions: []
     innateActivatedAbilities:
-    - name: Claw & Blade
+    - name: Claw and Blade
       description: The ashen hoarder can have up to two size 1 creatures grabbed at a time.
       __typeName: ActivatedAbility
       abilityType: none
@@ -1486,7 +1565,7 @@ info:
       flavor: ""
       guid: f9c70160-8b1a-4fc5-aa41-b0e2a1508bb9
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Melee: true
         Strike: true
@@ -1567,21 +1646,23 @@ info:
       flavor: ""
       guid: c2468f9a-bbe0-4111-86b3-aef72a809ab6
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Weapon: true
+      lineDistance: 1
       modifiers: []
       numTargets: 1
+      radius: 1
       range: 4
       repeatTargets: false
-      resourceCost: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 3
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 46
-      targetType: target
+      targetType: line
     - name: Bone Dozer
       description: |
         The ashen hoarder moves up to twice their speed in a straight line. Each creature or object in the path of this movement is either pushed into the nearest unoccupied space outside the path, or if they have M<3 is pushed forward until the movement ends. Any creature who is force moved forward into an obstacle is dazed (save ends).
@@ -2332,13 +2413,14 @@ info:
         Ranged: true
       modifiers: []
       numTargets: 1
-      range: 10
+      radius: 10
+      range: 20
       repeatTargets: false
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 46
-      targetType: target
+      targetType: cube
       usageLimitOptions:
         charges: "1"
         multicharge: false

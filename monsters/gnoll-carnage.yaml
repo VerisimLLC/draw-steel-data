@@ -857,7 +857,7 @@ info:
       flavor: ""
       guid: bd42f134-ecc1-4b6f-a0e8-15c8ab954efe
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Magic: true
         Ranged: true
@@ -1005,7 +1005,7 @@ info:
       flavor: ""
       guid: 8fb94f66-9cad-476c-aa7f-7bbfc25770ac
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Area: true
       modifiers: []
@@ -1039,8 +1039,9 @@ info:
       - __typeName: ActivatedAbilityPowerRollBehavior
         attrid: prs
         filterTarget: winded=1 and not Friends(target, caster)
-        isTest: true
-        resistanceRoll: false
+        isTest: false
+        resistanceAttr: prs
+        resistanceRoll: true
         roll: 2d10 + Presence
         tiers:
         - The target can't regain Stamina until the end of the encounter.
@@ -1061,11 +1062,33 @@ info:
         ongoingEffectCustom: ca6818c4-6a4d-4ebd-8dc9-b60b715fcafb
         tiersSelected:
         - 2
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        duration: eoe
-        filterTarget: type="Gnoll" and Friends(target, caster)
-        ongoingEffect: bbeabc9e-1ae3-400c-8dd3-ea3b1dd1b431
-        ongoingEffectCustom: bbeabc9e-1ae3-400c-8dd3-ea3b1dd1b431
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
+        customAbility:
+          name: Deepest Wounds
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: eoe
+            ongoingEffect: bbeabc9e-1ae3-400c-8dd3-ea3b1dd1b431
+            ongoingEffectCustom: bbeabc9e-1ae3-400c-8dd3-ea3b1dd1b431
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: cb58a11f-1f18-43e3-b8c5-ce77793409b5
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          selfTarget: true
+          targetFilter: Target.keywords has "Gnoll"
+          targetType: map
+        filterTarget: ""
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -1077,7 +1100,7 @@ info:
       flavor: ""
       guid: 03625631-a102-4dd1-9e6a-0553b2aa1f1e
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Magic: true

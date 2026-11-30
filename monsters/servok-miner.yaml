@@ -68,21 +68,38 @@ info:
         baseValue: -4
     bloodColor: none
     characterFeatures:
-    - name: Tunneler
-      description: When the miner burrows, they create a stable, size 2 tunnel.
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:844a2526-2c0c-482e-ac59-597f1d1f1194: true
-      guid: 844a2526-2c0c-482e-ac59-597f1d1f1194
-      modifiers: []
-      source: Trait
     - name: Servok Siege Machine
       description: The miner ignores difficult terrain and deals an additional 15 damage with abilities used against objects.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:8b491075-752f-449b-b4f5-3971f63346b8: true
       guid: 8b491075-752f-449b-b4f5-3971f63346b8
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Servok Siege Machine
+        description: The miner ignores difficult terrain and deals an additional 15 damage with abilities used against objects.
+        __typeName: CharacterModifier
+        attribute: b6c7c0b4-4584-4889-a2de-1f62aa9df2ce
+        behavior: attribute
+        domains:
+          CharacterFeature:8b491075-752f-449b-b4f5-3971f63346b8: true
+        guid: ad534a45-81bb-42b5-9f97-77bad9827b40
+        source: Trait
+        sourceguid: 8b491075-752f-449b-b4f5-3971f63346b8
+        value: 1
+      - name: Servok Siege Machine
+        description: The miner ignores difficult terrain and deals an additional 15 damage with abilities used against objects.
+        __typeName: CharacterModifier
+        activationCondition: Target.Object
+        behavior: power
+        damageModifier: "15"
+        domains:
+          CharacterFeature:8b491075-752f-449b-b4f5-3971f63346b8: true
+        guid: 185d07e5-fca5-4060-a70e-9f388d3c4a65
+        modtype: none
+        rollType: ability_power_roll
+        source: Trait
+        sourceguid: 8b491075-752f-449b-b4f5-3971f63346b8
       source: Trait
     - name: Crafted to Perfection
       description: The miner's shape can't change via any external effects.
@@ -90,6 +107,7 @@ info:
       domains:
         CharacterFeature:d5d010a9-18e4-47d4-a54c-82596ce08cd7: true
       guid: d5d010a9-18e4-47d4-a54c-82596ce08cd7
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Valiar Might
@@ -98,6 +116,7 @@ info:
       domains:
         CharacterFeature:43e7ca55-2016-44dc-8777-266595f3eeef: true
       guid: 43e7ca55-2016-44dc-8777-266595f3eeef
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Valiar Tunneler
@@ -106,6 +125,7 @@ info:
       domains:
         CharacterFeature:558dec52-654a-42e7-9e88-468d2630cf98: true
       guid: 558dec52-654a-42e7-9e88-468d2630cf98
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 9
@@ -217,16 +237,19 @@ info:
       flavor: ""
       guid: de59116c-1bf9-4a5a-9f7e-a3b21df7385b
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
+      radius: 4
       range: 1
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 3
-      targetType: self
+      targetAllegiance: enemy
+      targetType: cube
     - name: Break Ground
       description: A fissure along the ground is created that falls 5 squares deep. Each ally in the area can shift into the nearest unoccupied square outside of the fissure. Each target makes an Agility test.
       __typeName: ActivatedAbility
@@ -243,23 +266,27 @@ info:
       flavor: ""
       guid: 27491e26-e671-4b55-b729-50e5a742732b
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
       modifiers: []
+      lineDistance: 1
       numTargets: 1
-      range: 1
+      objectTarget: true
+      radius: 1
+      range: 20
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 5
-      targetType: self
+      targetAllegiance: enemy
+      targetType: line
     - name: Miner Inconvenience
-      description: Dust and dirt billows around the affected area until the end of the round. As long as the miner remains in this space, the miner does not suffer any additional effects associated with strikes.
+      description: Until the end of the round, dust and dirt billow in a 2 burst around the miner's initial space. While the miner is in the area, they ignore the nondamaging effects of any strike made against them, including the triggering strike.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -269,8 +296,9 @@ info:
       flavor: ""
       guid: 2689d839-87c9-4172-bed6-1e1ebfe2a806
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Area: true
       modifiers: []
       numTargets: 1
       range: 1

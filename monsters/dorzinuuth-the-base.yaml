@@ -73,7 +73,7 @@ info:
       domains:
         CharacterFeature:ef32af7e-ff30-451c-962a-6c7364d29469: true
       guid: ef32af7e-ff30-451c-962a-6c7364d29469
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: End Effect
         description: ""
@@ -119,7 +119,7 @@ info:
       domains:
         CharacterFeature:0ff3776c-dc66-4131-a9f7-0559e28089c8: true
       guid: 0ff3776c-dc66-4131-a9f7-0559e28089c8
-      implementation: 0
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Remember Your Oath
@@ -128,6 +128,7 @@ info:
       domains:
         CharacterFeature:15abdb21-44bb-4775-9820-730b73bac5fc: true
       guid: 15abdb21-44bb-4775-9820-730b73bac5fc
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 6
@@ -280,11 +281,21 @@ info:
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
       - __typeName: ActivatedAbilityPowerRollBehavior
+        modesSelected:
+        - 1
         roll: 2d10 + Highest Characteristic
         tiers:
         - 11 damage; M<2 prone
         - 16 damage; M<3 prone
         - 19 damage; M<4 prone
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        modesSelected:
+        - 2
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 11 damage; M<2 prone; M<4 bleeding (save ends)
+        - 16 damage; M<3 prone; M<4 bleeding (save ends)
+        - 19 damage; M<4 prone; M<4 bleeding (save ends)
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -299,10 +310,17 @@ info:
         Melee: true
         Strike: true
         Weapon: true
+      modeList:
+      - text: Normal
+      - rules: If the target has M<4, they are also bleeding (save ends).
+        text: 2 Malice
       modifiers: []
+      multipleModes: true
       numTargets: 2
       range: 1
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 2 when mode = 2 else 0
       targetType: target
     - name: I'll Cut A Path
       description: Dorzinuuth shifts to an unoccupied square adjacent to the end of the line and then rolls power.
@@ -316,7 +334,7 @@ info:
         - 7 damage
         - 13 damage; M<3 prone
         - 15 damage; M<4 prone
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -326,23 +344,25 @@ info:
       flavor: ""
       guid: ed97b091-ef54-4f15-b5ec-636d912c4b06
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
-        Melee: true
         Weapon: true
+      lineDistance: "1"
       modifiers: []
       numTargets: 1
-      range: 1
+      radius: "2"
+      range: "5"
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetType: line
     - name: Watch Your Six!
       description: Dorzinuuth shields his ally with his wings, halving the damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Signature Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -352,15 +372,19 @@ info:
       flavor: ""
       guid: 958d202d-6b5b-4077-ba9a-fa775a47d7b0
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Melee: true
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
+      targetAllegiance: ally
       targetType: target
     - name: Roaring Gambit
-      description: Each ally within distance has an edge on their next attack.
+      description: |-
+        Dorzinuuth lets loose a powerful roar. Each target makes a Reason test.
+        Each ally in the area gains an edge on their next strike.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -375,8 +399,9 @@ info:
       flavor: ""
       guid: f866acf3-ca25-4907-bcd7-30d46311a122
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Area: true
       modifiers: []
       numTargets: 1
       range: 5
@@ -389,7 +414,7 @@ info:
         resourceRefreshType: encounter
         resourceid: bf3e84cd-df47-47ec-a039-88443b389316
       villainAction: Villain Action 1
-    - name: 'Wings of Second Wind '
+    - name: Wings of Second Wind
       description: Each target shifts or flies up to their speed and regains 10 Stamina.
       __typeName: ActivatedAbility
       abilityType: none
@@ -405,13 +430,17 @@ info:
       flavor: ""
       guid: bbaf41a2-7d98-434b-b517-a95435110f05
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Area: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      range: "10"
       repeatTargets: false
-      targetType: self
+      selfTarget: true
+      targetAllegiance: ally
+      targetType: all
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -419,7 +448,7 @@ info:
         resourceid: 81cc8fa8-d8a7-49d1-8e86-1ea2d3fe8410
       villainAction: Villain Action 2
     - name: Snap, Crackle, Pop
-      description: Dorzinuuth covers all allies in an electrifying mesh. Whenever a target takes damage from a melee strike or ability, the attacker takes 6 lightning damage.
+      description: Dorzinuuth covers the targets in an electrifying mesh. Whenever a target takes damage from a melee ability, the attacker takes 6 lightning damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -434,15 +463,17 @@ info:
       flavor: ""
       guid: 2db0a0d3-3be9-429c-ba03-f26001b53123
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      range: "5"
       repeatTargets: false
-      targetType: self
+      targetAllegiance: ally
+      targetType: all
       usageLimitOptions:
         charges: "1"
         multicharge: false

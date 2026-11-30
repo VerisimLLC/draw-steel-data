@@ -73,7 +73,20 @@ info:
       domains:
         CharacterFeature:812732e0-7e81-4345-b612-306fcd5b255f: true
       guid: 812732e0-7e81-4345-b612-306fcd5b255f
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Iron Juggernaut
+        description: Doru is immune to the effects of the slowed and restrained conditions. Doru may move while grabbed, and the creature grabbing him moves along with him unless they choose to let go.
+        __typeName: CharacterModifier
+        behavior: conditionimmunity
+        conditions:
+        - 68f455f5-135f-495c-822d-40d809d2b15f
+        - 2989a051-204f-442e-967d-edafc2dd5e43
+        domains:
+          CharacterFeature:812732e0-7e81-4345-b612-306fcd5b255f: true
+        guid: 515f55ff-4603-46c6-a7c9-6ee5e7d54a4c
+        source: Trait
+        sourceguid: 812732e0-7e81-4345-b612-306fcd5b255f
       source: Trait
     - name: The Scarless
       description: Doru regenerates 10 Stamina at the beginning of his turn unless he was dealt fire or acid damage the previous round. Whenever he regains Stamina this way, he can spend 2 malice to end one save ends condition on himself.
@@ -81,6 +94,7 @@ info:
       domains:
         CharacterFeature:5f953713-b535-4953-a80f-7f901baca68c: true
       guid: 5f953713-b535-4953-a80f-7f901baca68c
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Champion's Loyalty Collar
@@ -213,12 +227,36 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
+      - name: Houndaxe
+        description: The damage can't be reduced.
+        __typeName: ActivatedAbilityModifyCastBehavior
+        paramid: ability_ignore_immunity
+        value: "1"
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
         - 15 damage
         - 21 damage; M<4 slide 3
         - 25 damage; M<5 slide 5
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: eoe
+        ongoingEffect: 3d0b375f-3314-495b-89ff-59d761fc2cba
+        tiersSelected:
+        - 2
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: eoe
+        ongoingEffect: f02a12ec-b938-4798-86b3-ddddd7fe0eb3
+        tiersSelected:
+        - 3
+      - __typeName: ActivatedAbilityReplenishBehavior
+        applyto: caster
+        mode: expend
+        modesSelected:
+        - 2
+        quantity: "3"
+        resourceid: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -229,13 +267,20 @@ info:
       flavor: ""
       guid: acd0732f-c3bc-46b9-8990-f43a632199e2
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Melee: true
         Strike: true
         Weapon: true
+      modeList:
+      - condition: ""
+        text: Normal
+      - condition: Heroic Resources Available to Spend >= 3
+        text: 3 Malice
       modifiers: []
-      numTargets: 2
+      multipleModes: true
+      numTargets: 3 when Mode = 2 else 2
+      objectTarget: true
       range: 2
       repeatTargets: false
       targetType: target
@@ -264,10 +309,10 @@ info:
       implementation: 3
       keywords:
         Area: true
-        Melee: true
         Weapon: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 3
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
@@ -279,7 +324,7 @@ info:
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -289,13 +334,12 @@ info:
       flavor: ""
       guid: f0041406-4a8c-406a-9d1d-a7a187c26825
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
-        Melee: true
-        Strike: true
-        Weapon: true
+        Ranged: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 5
       repeatTargets: false
       targetType: target
@@ -315,39 +359,13 @@ info:
       flavor: ""
       guid: 7fc9f79c-c3e0-407c-8fe2-5e0a5b8e5b7a
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
       targetType: self
-    - name: Leaving Already?
-      description: Doru's opportunity attack deals an additional 5 damage and the target is A<4 slowed (EoT).
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors: []
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: c00b7091-be83-42d4-a394-a61f660ab8f9
-      iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords:
-        Melee: true
-        Strike: true
-        Weapon: true
-      modifiers: []
-      numTargets: 1
-      range: 2
-      repeatTargets: false
-      targetFilter: Enemy
-      targetType: target
     innateAttacks: []
     keywords:
       Humanoid: true

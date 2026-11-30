@@ -73,6 +73,7 @@ info:
       domains:
         CharacterFeature:1cc9c6c5-8c52-4194-8bb0-1afca5b90b1d: true
       guid: 1cc9c6c5-8c52-4194-8bb0-1afca5b90b1d
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Solo Monster
@@ -239,7 +240,7 @@ info:
       flavor: ""
       guid: a65eba8a-d395-48f0-b545-e316c8a1c37c
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Melee: true
         Strike: true
@@ -250,7 +251,7 @@ info:
       repeatTargets: false
       targetType: target
     - name: Dampening Grenade
-      description: All psionic or magical abilities within the affected area have a double bane. All tests against psionic or magical effects within this area have a double edge.
+      description: Any supernatural ability used by a creature in the area has a double bane. All reactive tests made against magic or psionic effects in the area have a double edge.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -261,7 +262,7 @@ info:
         - 6 damage; the effect ends after 2 turns
         - 10 damage; the effect ends at the end of Lord Syuul's next turn
         - 13 damage; the effect lasts until the end of the encounter
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -271,7 +272,7 @@ info:
       flavor: ""
       guid: 1a24f8f5-11bf-4015-a4d3-95a72888f635
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Psionic: true
@@ -305,7 +306,7 @@ info:
       flavor: ""
       guid: c1aa552e-8173-4bce-b096-47a9ef98d94f
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Melee: true
         Psionic: true
@@ -316,7 +317,9 @@ info:
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 7
-      targetType: self
+      targetAllegiance: enemy
+      targetFilter: Caster.GrabbedCreatures is Target
+      targetType: target
     - name: You Come With Me
       description: Lord Syuul teleports 5 along with each creature and object he has grabbed. He can release them as part of this maneuver.
       __typeName: ActivatedAbility
@@ -326,7 +329,7 @@ info:
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
         applyto: caster
         rule: teleport 5
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -336,8 +339,9 @@ info:
       flavor: ""
       guid: 45fc7f80-f18e-4da2-9aab-a818cb91a322
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords: []
+      implementation: 2
+      keywords:
+        Psionic: true
       modifiers: []
       numTargets: 1
       range: 1
@@ -349,7 +353,7 @@ info:
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Signature Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -359,8 +363,9 @@ info:
       flavor: ""
       guid: 7dc9f3a6-9526-4b82-9033-9d0226988387
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Psionic: true
       modifiers: []
       numTargets: 1
       range: 1
@@ -372,7 +377,7 @@ info:
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -382,7 +387,7 @@ info:
       flavor: ""
       guid: fb68e0ee-83b5-4310-b928-ec557b25ed4f
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Psionic: true
@@ -398,8 +403,8 @@ info:
         resourceRefreshType: encounter
         resourceid: 09f87099-653e-45d8-82e2-e448381c0b9c
       villainAction: Villain Action 1
-    - name: 'Phantom Pain '
-      description: Lord Syuul becomes invisible, teleports up to 10, and projects an illusory double within 10. The double can't move or act, but Lord Syuul can use psionic abilities as if he were in its space. When a creature touches or damages the double with a melee strike, they take 10 psionic damage. The double disappears and Lord Syuul loses invisibility when Lord Syuul takes damage.
+    - name: Phantom Pain
+      description: Lord Syuul becomes invisible, can teleport up to 10 squares, and projects an illusory double within 10 squares. The double can't move or act, but Lord Syuul can use psionic abilities as if he were in its square. Whenever a creature touches or damages the double with a melee strike, they take 10 psychic damage. If Lord Syuul takes damage, his invisibility ends and the double disappears.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -407,7 +412,7 @@ info:
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
         applyto: caster
         rule: invisible; teleport 10
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -443,6 +448,12 @@ info:
         - 7 psychic damage
         - 13 psychic damage
         - 16 psychic damage
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: eoe
+        ongoingEffect: a5feff79-ba94-487f-be63-0db2898d05a2
+        ongoingEffectCustom: false
+        stacks: "3"
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -453,7 +464,7 @@ info:
       flavor: ""
       guid: d59f9ce7-f296-4049-955a-302d068731d1
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Psionic: true

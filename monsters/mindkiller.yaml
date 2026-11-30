@@ -72,15 +72,28 @@ info:
       domains:
         CharacterFeature:b5af285a-b5b3-46bf-a03d-264e6c82284b: true
       guid: b5af285a-b5b3-46bf-a03d-264e6c82284b
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Nimble
-      description: The mindkiller can move through other creatures and objects at normal speed.
+      description: The mindkiller can move through enemies' spaces at their usual speed.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:55e4f5fb-d73a-4c19-91f3-3f5fdd7f4846: true
       guid: 55e4f5fb-d73a-4c19-91f3-3f5fdd7f4846
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Nimble
+        description: The mindkiller can move through enemies' spaces at their usual speed.
+        __typeName: CharacterModifier
+        attribute: 112b8524-f15d-4d3b-84d7-a8aaa5997bb8
+        behavior: attribute
+        domains:
+          CharacterFeature:55e4f5fb-d73a-4c19-91f3-3f5fdd7f4846: true
+        guid: 570dbeeb-f7a3-49ea-a8db-7a65ba4326a7
+        source: Trait
+        sourceguid: 55e4f5fb-d73a-4c19-91f3-3f5fdd7f4846
+        value: 1
       source: Trait
     - name: Brain Latch
       description: The mindkiller can grab creatures who are size 4 or smaller, using their Reason score in place of Might. A creature grabbed by the mindkiller takes a bane on ability rolls made to escape the grab.
@@ -88,6 +101,7 @@ info:
       domains:
         CharacterFeature:2ce7c9df-b639-4b8c-8d7a-c00fcd5d55ed: true
       guid: 2ce7c9df-b639-4b8c-8d7a-c00fcd5d55ed
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 6
@@ -208,12 +222,12 @@ info:
       targetType: target
     - name: Mindwipe
       description: |
-        The target must be grabbed by the mindkiller. If the target has R<2, they take a -1 penalty to their Reason, Intuition, or Presence score and the mindkiller has a +1 bonus to the same score, all until the end of the encounter.Minkiller Reason buffMinkiller Intuition buffMinkiller Presence buff
+        The target must be grabbed by the mindkiller. If the target has R<2, they take a -1 penalty to their Reason, Intuition, or Presence score and the mindkiller has a +1 bonus to the same score, all until the end of the encounter.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -222,22 +236,29 @@ info:
       flavor: ""
       guid: e735c1e3-e42a-4a95-a0bd-10d41b286f2c
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
+        Melee: true
         Psionic: true
         Strike: true
       modifiers: []
       numTargets: 1
       range: 1
+      reasonedFilters:
+      - formula: (Target.Conditions has "Grabbed") and (Target.ConditionCaster("Grabbed") = Caster)
+        reason: The target must be grabbed by the mindkiller.
       repeatTargets: false
-      targetType: self
+      targetType: target
     - name: Meat Shield
-      description: The mindkiller halves the incoming damage. The target takes the other half of the damage.
+      description: |-
+        The mindkiller halves the damage. If the mindkiller has a creature grabbed, that creature takes the other half of the damage.
+
+        **3 Malice:** A grabbed creature takes the damage instead of the mindkiller.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Signature Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -247,7 +268,7 @@ info:
       flavor: ""
       guid: 61689f80-afd1-4197-9404-e43e70e4ef9c
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1

@@ -222,7 +222,7 @@ info:
     initiativeGrouping: 58a46ce0-4d09-4756-a7da-f5ec2a12532c
     innateActivatedAbilities:
     - name: Roiling Fist
-      description: A burning target takes 1d6 fire damage at the start of each of their turns until the condition ends.
+      description: Each target makes either an Agility test or an Intuition test.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -233,7 +233,7 @@ info:
         roll: 2d6 + Might or Agility
         tiers:
         - 18 fire damage; prone; weakened (save ends)
-        - 14 fire damage; burning (EoT)
+        - 14 fire damage; prone
         - 9 fire damage
       categorization: Signature Ability
       display:
@@ -245,16 +245,19 @@ info:
       flavor: ""
       guid: 8aa13639-8941-44e1-93b8-910b6b4a56e2
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
         Ranged: true
         Weapon: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: true
+      radius: "3"
+      range: "4"
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetType: cube
     - name: Lava Pillar
       description: ""
       __typeName: ActivatedAbility
@@ -289,42 +292,8 @@ info:
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 3
       targetType: self
-    - name: Sweltering Heat
-      description: Targets with a fire immunity have a double edge on the roll.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        resistanceAttr: mgt
-        resistanceRoll: true
-        roll: 2d6 + Might or Agility
-        tiers:
-        - Weakened (MGT ends)
-        - Weakened (EoT)
-        - No effect
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 969267d0-7442-40f6-ac86-e7a11ec5af52
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Area: true
-        Melee: true
-      modifiers: []
-      numTargets: 1
-      range: 3
-      repeatTargets: false
-      targetFilter: Enemy
-      targetType: all
     - name: Fuel the Fire
-      description: The attack gains a double edge and deals an extra 9 fire damage.
+      description: The strike has a double edge and deals an extra 10 fire damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
@@ -339,17 +308,19 @@ info:
       flavor: ""
       guid: 08a46882-8f32-4367-b2dc-358c7fd8070c
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 12
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 1
-      targetType: self
+      targetAllegiance: ally
+      targetType: target
     - name: Forward!
-      description: Each target shifts up to their speed and takes a free strike.
+      description: Each target shifts up to their speed and can make a free strike. Any enemy who takes damage from a free strike this way and who has A<4 is burning (save ends). A burning enemy takes 1d6 fire damage at the start of each of their turns.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -364,22 +335,25 @@ info:
       flavor: ""
       guid: ac4825f5-ce54-4c06-a989-7668a6b41be0
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      range: "10"
       repeatTargets: false
-      targetType: self
+      selfTarget: true
+      targetAllegiance: ally
+      targetType: all
       usageLimitOptions:
         charges: "1"
         multicharge: false
         resourceRefreshType: encounter
         resourceid: a46d7a29-30f1-4e0b-b929-9943607fc765
       villainAction: Villain Action 1
-    - name: 'Burning Legion '
-      description: The chief shifts up to their speed and 5 fire giant troopers appear in unoccupied spaces.
+    - name: Burning Legion
+      description: The chief shifts up to 10 squares. Five fire giant fireballers then arrive in unoccupied spaces within distance.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -394,8 +368,9 @@ info:
       flavor: ""
       guid: 150524bd-860d-40bf-b3f9-90f4d580c98d
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Ranged: true
       modifiers: []
       numTargets: 1
       range: 1
@@ -408,7 +383,7 @@ info:
         resourceid: 01e1cddf-6e71-4ffb-a1f9-410e8eb70679
       villainAction: Villain Action 2
     - name: All to Cinders
-      description: "Each target unleashes a 2 burst fire wave. Enemies within distance of a target's burst make an Agility resistance roll:"
+      description: Each target unleashes a wave of fire, and each enemy within 2 squares of any target makes an Agility test. An enemy affected by two targets takes a bane on the test, while an enemy affected by three or more targets has a double bane.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -418,9 +393,9 @@ info:
         resistanceRoll: true
         roll: 2d6 + Might or Agility
         tiers:
-        - 16 fire damage
-        - 12 fire damage
-        - 8 fire damage
+        - 18 fire damage
+        - 14 fire damage
+        - 9 fire damage
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -431,7 +406,7 @@ info:
       flavor: ""
       guid: 6ad5dcb1-6a6a-40da-84bf-9ffc7f533043
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
       modifiers: []

@@ -948,12 +948,14 @@ info:
       implementation: 3
       keywords:
         Area: true
-        Melee: true
       modifiers: []
       numTargets: 1
       objectTarget: false
       persistence: []
       range: 10
+      reasonedFilters:
+      - formula: not (Target.Movement Type = "flying" and Target.Altitude > 0)
+        reason: A target must be on the ground.
       repeatTargets: false
       sourceReference:
         __typeName: SourceReference
@@ -968,7 +970,7 @@ info:
         resourceRefreshType: encounter
         resourceid: 33cfe1de-44af-4bfc-995a-171fcdbd46d5
       villainAction: Villain Action 1
-    - name: 'Final Warning Fissure '
+    - name: Final Warning Fissure
       description: The area drops 2 squares. Each enemy in the area falls, while allies of the fossil cryptic drop safely. The affected area then becomes difficult terrain.
       __typeName: ActivatedAbility
       abilityType: none
@@ -1004,7 +1006,7 @@ info:
           numTargets: "1"
           objectTarget: false
           persistence: []
-          range: 1
+          range: 5
           repeatTargets: false
           selfTarget: true
           sourceReference:
@@ -1061,7 +1063,7 @@ info:
         promptWhenResolving: false
         standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
         standardAbilityParams:
-          distance: "2"
+          distance: "6"
         tiersSelected:
         - 3
       categorization: Villain Action
@@ -1083,6 +1085,9 @@ info:
       objectTarget: false
       persistence: []
       range: 5
+      reasonedFilters:
+      - formula: not (Target.Movement Type = "flying" and Target.Altitude > 0)
+        reason: A target must be on the ground.
       repeatTargets: false
       sourceReference:
         __typeName: SourceReference
@@ -1098,7 +1103,9 @@ info:
         resourceid: 4c3a5986-e451-4e3f-a8c4-55345d0b6bef
       villainAction: Villain Action 2
     - name: No Escape
-      description: The cryptic then makes a final power roll that raises stone pillars from the floor.
+      description: |-
+        The cryptic makes an initial power roll that calls down stone pillars from the ceiling.
+        The cryptic then makes a second power roll that raises stone pillars from the floor.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -1106,11 +1113,43 @@ info:
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
-        - 2 damage; vertical slide 2
-        - 3 damage; vertical slide 4
-        - 4 damage; vertical slide 8 or the target is restrained against the ceiling (save ends)
-      - __typeName: ActivatedAbilityCreateObjectBehavior
-        objectid: false
+        - 5 damage; prone; M<1 restrained (save ends)
+        - 9 damage; prone; M<2 restrained (save ends)
+        - 12 damage; prone; M<3 restrained (save ends)
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
+        customAbility:
+          name: No Escape
+          description: The cryptic then makes a second power roll that raises stone pillars from the floor.
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityPowerRollBehavior
+            roll: 2d10 + Highest Characteristic
+            tiers:
+            - 2 damage; vertical slide 2
+            - 3 damage; vertical slide 4
+            - 4 damage; vertical slide 6; if this movement brings the target into contact with the ceiling, they are restrained (save ends).
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 49b57c24-3a8d-4cee-b2bb-c5d5e03df5fa
+          iconid: ebc8b529-f450-4bee-9466-86374c26dc13
+          keywords:
+            Ranged: true
+          modifiers: []
+          numTargets: 2
+          objectTarget: true
+          range: 10
+          reasonedFilters:
+          - formula: not (Target.Movement Type = "flying" and Target.Altitude > 0)
+            reason: A target must be on the ground.
+          repeatTargets: false
+          targetType: target
+        invokeOnCaster: true
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -1126,6 +1165,7 @@ info:
         Ranged: true
       modifiers: []
       numTargets: 2
+      objectTarget: true
       persistence: []
       range: 10
       repeatTargets: false
@@ -1141,83 +1181,6 @@ info:
         resourceRefreshType: encounter
         resourceid: ad4079fd-0a63-4636-8c0e-7f2545d17a66
       villainAction: Villain Action 3
-    - name: No Escape (Power Roll 1)
-      description: |-
-        The cryptic makes an initial power roll that calls down stone pillars from the ceiling.
-        The cryptic then makes a second power roll that raises stone pillars from the floor.
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 5 damage; prone; M<1 restrained (save ends)
-        - 9 damage; prone; M<2 restrained (save ends)
-        - 12 damage; prone; M<3 restrained (save ends)
-      categorization: Villain Action
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      flavor: ""
-      guid: 1df7bfbb-5e0c-4342-beac-231a2a53a9d0
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Ranged: true
-      modifiers: []
-      numTargets: 2
-      range: 10
-      repeatTargets: false
-      sourceReference:
-        __typeName: SourceReference
-        docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 143
-      targetType: target
-      usageLimitOptions:
-        charges: "1"
-        multicharge: false
-        resourceRefreshType: encounter
-        resourceid: d0eba110-bcec-4435-b829-b7261090114d
-      villainAction: Villain Action 3
-    - name: No Escape (Power Roll 2)
-      description: ""
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 2 damage; vertical slide 2
-        - 3 damage; vertical slide 4
-        - 4 damage; vertical slide 6; if this movement brings the target  into contact with the ceiling, they are restrained (save ends).
-      categorization: Villain Action
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      flavor: ""
-      guid: 2cb89912-760e-4307-9dc8-68597f7053fe
-      iconid: ui-icons/skills/1.png
-      implementation: 4
-      keywords: []
-      modifiers: []
-      numTargets: 2
-      range: 10
-      repeatTargets: false
-      sourceReference:
-        __typeName: SourceReference
-        docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 143
-      targetType: target
-      usageLimitOptions:
-        charges: "1"
-        multicharge: false
-        resourceRefreshType: encounter
-        resourceid: 2690be2e-77bb-4469-80c3-ddef9b75ebc9
-      villainAction: Villain Action 4
     - name: Stoneshift
       description: |-
         The cryptic slides the target up to 3 squares.

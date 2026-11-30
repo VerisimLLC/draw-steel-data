@@ -45,7 +45,11 @@ maliceAbilities:
     One non-minion voiceless talker projects a psionic screen over their body, preventing other creatures from treating them as an enemy until the end of the voiceless talker's next turn.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: end_of_next_turn
+    ongoingEffect: d5c33157-40f1-4b16-a8f3-dbf030c9cf07
+    ongoingEffectCustom: false
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -53,15 +57,19 @@ maliceAbilities:
     saturation: 1
   guid: b437c19c-de70-4231-94f7-6317f4b4a47d
   iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
+  implementation: 1
   modifiers: []
   numTargets: "1"
   persistence: []
-  range: 1
+  range: "100"
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "3"
+  selfTarget: true
   strain: []
-  targetType: self
+  targetAllegiance: ally
+  targetFilter: Target.Keywords has "Voiceless Talker" and not Target.Minion
+  targetType: target
 - name: Memory Thief
   description: |
     Psionic, Ranged. Ranged 5. One creature.
@@ -76,6 +84,27 @@ maliceAbilities:
     - 6 psychic damage; R<1 the target can't treat their allies as allies (save ends)
     - 10 psychic damage; R<2 the target perceives their allies as enemies (save ends)
     - 13 psychic damage; R<3 the target perceives their allies as enemies (save ends)
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: save_ends
+    filterTarget: not Cast.PassesPotency(Target, "R", 1)
+    ongoingEffect: 469d7cd7-4af4-4204-924c-868f62c750b4
+    ongoingEffectCustom: false
+    tiersSelected:
+    - 1
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: save_ends
+    filterTarget: not Cast.PassesPotency(Target, "R", 2)
+    ongoingEffect: 050ab9c7-6e4f-4ae0-89b3-87fd6a85d053
+    ongoingEffectCustom: false
+    tiersSelected:
+    - 2
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: save_ends
+    filterTarget: not Cast.PassesPotency(Target, "R", 3)
+    ongoingEffect: 050ab9c7-6e4f-4ae0-89b3-87fd6a85d053
+    ongoingEffectCustom: false
+    tiersSelected:
+    - 3
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -83,6 +112,7 @@ maliceAbilities:
     saturation: 1
   guid: 1374dab7-70d7-49ac-a463-ffc36513bf29
   iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
+  implementation: 2
   keywords:
     Psionic: true
     Ranged: true
@@ -108,6 +138,7 @@ maliceAbilities:
     saturation: 1
   guid: 46a3f3ed-0dfd-47fc-967a-93542ea75fdc
   iconid: e1fd5b75-e4a2-49c4-905b-e15ea6528d70
+  implementation: 1
   modifiers: []
   numTargets: "1"
   persistence: []

@@ -75,7 +75,7 @@ info:
       domains:
         CharacterFeature:d0e5e037-8101-4565-88ba-066921dc2460: true
       guid: d0e5e037-8101-4565-88ba-066921dc2460
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: End Effect
         description: ""
@@ -114,14 +114,6 @@ info:
           trigger: endturn
           triggerPrompt: End effect for 10
           whenActive: combat
-      source: Trait
-    - name: Chosen of the Iron Saint
-      description: The Director gains 1 malice whenever an ally within 10 of the tetrarch gets a tier-3 result on an attack.
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:936ba514-ae7c-4f00-ae44-c01f9b758f4e: true
-      guid: 936ba514-ae7c-4f00-ae44-c01f9b758f4e
-      modifiers: []
       source: Trait
     cr: 6
     creatureSize: 1M
@@ -239,7 +231,7 @@ info:
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Signature Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -249,26 +241,83 @@ info:
       flavor: ""
       guid: a78d3192-9312-438b-9b0a-a5c55d6444ec
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 10
       repeatTargets: false
-      targetType: self
+      targetType: target
     - name: Enter the Fray
       description: The tetrarch leaps 7 squares before using this action.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: targets
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: a8a90b3c-d8ae-43c1-afe5-3514820d133d
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        standardAbility: 8010820f-6bf3-422f-985b-2af02f620113
+        standardAbilityParams:
+          distance: "7"
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        customAbility:
+          name: Enter the Fray
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityPowerRollBehavior
+            guid: 17680f7e-3a3d-4ec6-a627-8fdc75d9cecd
+            roll: 2d10 + Highest Characteristic
+            tiers:
+            - push 2; I<2 frightened (save ends)
+            - push 4; I<3 frightened (save ends)
+            - push 5; I<4 frightened (save ends)
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 42d13e4c-96ff-42ea-83f9-57eceae64a47
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Area: true
+          modifiers: []
+          numTargets: "1"
+          range: 2
+          repeatTargets: false
+          targetAllegiance: enemy
+          targetType: all
       - __typeName: ActivatedAbilityPowerRollBehavior
+        applyto: none
         roll: 2d10 + Highest Characteristic
         tiers:
         - push 2; I<2 frightened (save ends)
         - push 4; I<3 frightened (save ends)
         - push 5; I<4 frightened (save ends)
-      categorization: Heroic Ability
+      castImmediately: true
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -284,16 +333,17 @@ info:
       modifiers: []
       numTargets: 1
       range: 2
+      rangeTextOverride: 2 burst
       repeatTargets: false
-      targetFilter: Enemy
-      targetType: all
+      targetTextOverride: Each enemy in the area
+      targetType: self
       usageLimitOptions:
         charges: "1"
         multicharge: false
         resourceRefreshType: encounter
         resourceid: bc8f57eb-708a-4212-bc59-d0f59b3324bf
       villainAction: Villain Action 1
-    - name: 'Lay Waste '
+    - name: Lay Waste
       description: The cubes are set ablaze. Until the end of the encounter, the affected area is considered difficult terrain, and a creature takes 2 fire damage for each affected square they enter.
       __typeName: ActivatedAbility
       abilityType: none
@@ -305,7 +355,7 @@ info:
         - 7 fire damage; A<2 slowed (EoT)
         - 13 fire damage; A<3 slowed (save ends)
         - 16 fire damage; A<4 slowed (save ends)
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -315,15 +365,18 @@ info:
       flavor: ""
       guid: f21cbb6e-dbcf-4053-b930-738c636df8e8
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
+        Ranged: true
         Weapon: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: true
+      radius: 2
+      range: 20
       repeatTargets: false
-      targetType: self
+      targetType: cube
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -332,7 +385,7 @@ info:
       villainAction: Villain Action 2
     - name: Get Them, You Dolts!
       description: |
-        Note: Costs 1 Malice per targetEach target shifts up to their speed and can make a free strike. If the free strike targets an enemy taunted by the tetrarch, it deals an extra 4 damage.
+        Note: Costs 1 Malice per target. Each target shifts up to their speed and can make a free strike. If the free strike targets an enemy taunted by the tetrarch, it deals an extra 4 damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -346,7 +399,7 @@ info:
       flavor: ""
       guid: 65b66076-0b27-4fef-9e7d-db67bb01c4d8
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Ranged: true
       modifiers: []
@@ -364,7 +417,13 @@ info:
       description: Until the end of the encounter, the tetrarch has damage immunity 2, and their Houndblade ability targets three creatures or objects.
       __typeName: ActivatedAbility
       abilityType: none
-      behaviors: []
+      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
+      behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: eoe
+        ongoingEffect: fea11aeb-5175-40d0-82e4-107ba198b1f0
+        ongoingEffectCustom: false
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -374,9 +433,8 @@ info:
       flavor: ""
       guid: d8b85aea-4d31-46d6-9b7d-058c93f0ecd9
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords:
-        "-": true
+      implementation: 1
+      keywords: []
       modifiers: []
       numTargets: 1
       range: 1
@@ -385,7 +443,7 @@ info:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 309
-      targetType: target
+      targetType: self
       usageLimitOptions:
         charges: "1"
         multicharge: false

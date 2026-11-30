@@ -73,7 +73,31 @@ info:
       domains:
         CharacterFeature:ce9fc812-94fe-4a30-97a9-6ec374165533: true
       guid: ce9fc812-94fe-4a30-97a9-6ec374165533
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Biceps to Spare
+        description: The hulking brain can carry up to 4 size 1 grabbed creatures at no penalty to their movement.
+        __typeName: CharacterModifier
+        attribute: 7a91dad1-97f4-4411-b326-425d58bb2bb2
+        behavior: attribute
+        domains:
+          CharacterFeature:ce9fc812-94fe-4a30-97a9-6ec374165533: true
+        guid: 0a8582e2-0b9d-4244-9c32-8c7dcb2c6328
+        operation: max
+        source: Trait
+        sourceguid: ce9fc812-94fe-4a30-97a9-6ec374165533
+        value: 4
+      - name: Biceps to Spare
+        description: The hulking brain can carry up to 4 size 1 grabbed creatures at no penalty to their movement.
+        __typeName: CharacterModifier
+        attribute: 3da3f2c5-4937-4781-998c-b2cfabd11919
+        behavior: attribute
+        domains:
+          CharacterFeature:ce9fc812-94fe-4a30-97a9-6ec374165533: true
+        guid: 6b2a4e69-eb40-4df2-b6c4-e40e885d553d
+        source: Trait
+        sourceguid: ce9fc812-94fe-4a30-97a9-6ec374165533
+        value: 1
       source: Trait
     - name: Psionic Conductor
       description: When a non-minion Voiceless Talker within 5 of the hulking brain uses an ability with the Psionic keyword, they can do so as if they were in the hulking brain's space.
@@ -81,6 +105,7 @@ info:
       domains:
         CharacterFeature:08c0fdc0-3881-441c-9243-343e25d818ee: true
       guid: 08c0fdc0-3881-441c-9243-343e25d818ee
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 6
@@ -150,6 +175,26 @@ info:
         - 7 damage
         - 10 damage; A<2 grabbed
         - 11 damage; A<3 grabbed
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 58be0ad0-33dd-4ee7-94fa-0a7d8c081e4c
+        modesSelected:
+        - 2
+        modifier:
+          name: Four-Way Grasp
+          description: |-
+            Special: The hulking brain can have up to four size 1 creatures grabbed.
+            **2 Malice**: The potency increases by 1.
+          __typeName: CharacterModifier
+          activationAfterRoll: false
+          activationCondition: "1"
+          behavior: power
+          domains: []
+          guid: ce0c8e7e-df09-4c30-84ce-87d8c06d7bdf
+          keywords: []
+          modtype: none
+          potencymod: "1"
+          rollType: ability_power_roll
+          sourceguid: 58be0ad0-33dd-4ee7-94fa-0a7d8c081e4c
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -159,15 +204,25 @@ info:
       flavor: ""
       guid: d077907f-407d-4630-a4cb-61533477b31f
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Melee: true
         Strike: true
         Weapon: true
+      modeList:
+      - condition: ""
+        text: Normal
+      - condition: ""
+        rules: The potency increases by 1.
+        text: 2 Malice
       modifiers: []
+      multipleModes: true
       numTargets: 4
+      objectTarget: true
       range: 1
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 2 when Mode = 2 else 0
       targetType: target
     - name: Cerebral Suplex
       description: Each target is no longer grabbed.
@@ -181,7 +236,7 @@ info:
         - 7 damage; M<1 3 damage
         - 10 damage; M<2 3 damage
         - 13 damage; M<3 6 damage
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -191,21 +246,24 @@ info:
       flavor: ""
       guid: fcebc804-45b3-4ca4-846a-edcd7e0669f8
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Melee: true
+        Strike: true
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetFilter: ConditionCaster("grabbed") = caster
+      targetType: all
     - name: Lumber
       description: Shift 4. This movement ignores difficult terrain.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -215,7 +273,7 @@ info:
       flavor: ""
       guid: 14c6f125-7db9-43ad-8854-1c593fa6ac30
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
@@ -223,12 +281,12 @@ info:
       repeatTargets: false
       targetType: self
     - name: Brawny Buffer
-      description: The hulking brain shifts to a square adjacent to the ally and takes the damage instead.
+      description: The hulking brain shifts adjacent to the ally and becomes the new target of the ability.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -238,7 +296,7 @@ info:
       flavor: ""
       guid: 912344ba-0eb3-4141-8f91-bfe2bef4976a
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1

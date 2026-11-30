@@ -294,6 +294,7 @@ info:
             CharacterFeature:9fc703ad-c01f-41fc-a8e0-232a8a5294a8: true
           guid: 8dcf1954-5131-4774-9505-1c7a4de901a9
           iconid: ui-icons/skills/1.png
+          mandatory: false
           modifiers: []
           numTargets: "1"
           range: 1
@@ -302,7 +303,7 @@ info:
           trigger: endturn
       source: Trait
     - name: Relentless
-      description: If the Orc Warleader's Stamina drops to 0, they can make a free strike before dying. If the target is reduced to 0 Stamina or killed by the strike, the bloodrunner lives and their Stamina is reduced to 1 instead.
+      description: If the warleader is reduced to 0 Stamina, they can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, the warleader is reduced to 1 Stamina instead.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:3dffdd54-c55d-45d6-a144-712bf63a488a: true
@@ -312,7 +313,7 @@ info:
       implementation: 3
       modifiers:
       - name: Relentless
-        description: If the Orc Warleader's Stamina drops to 0, they can make a free strike before dying. If the target is reduced to 0 Stamina or killed by the strike, the bloodrunner lives and their Stamina is reduced to 1 instead.
+        description: If the warleader is reduced to 0 Stamina, they can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, the warleader is reduced to 1 Stamina instead.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -324,7 +325,7 @@ info:
         sourceguid: 918fa0d1-65a8-4c25-b199-bc47e35bf85a
         triggeredAbility:
           name: Relentless
-          description: If the Orc Warleader's Stamina drops to 0, they can make a free strike before dying. If the target is reduced to 0 Stamina or killed by the strike, the bloodrunner lives and their Stamina is reduced to 1 instead.
+          description: If the warleader is reduced to 0 Stamina, they can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, the warleader is reduced to 1 Stamina instead.
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
@@ -610,7 +611,7 @@ info:
     initiativeGrouping: 0db22589-1213-4534-a449-5b69a9be1f8e
     innateActivatedAbilities:
     - name: Go.
-      description: The target moves up to their speed and uses an action.
+      description: The target moves up to their speed and can use a main action.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -674,7 +675,7 @@ info:
                   range: 1
                   repeatTargets: false
                   targetType: self
-                standardAbility: 92dee248-5564-4737-9b76-cab40f18bfb3
+                standardAbility: 7b19698f-5fe2-4eea-9ef8-7621a7974073
               display:
                 bgcolor: "#ffffffff"
                 brightness: 1
@@ -690,7 +691,7 @@ info:
               strain: []
               targetType: self
             guid: be734cc5-101f-4457-adbb-65962c310dcd
-            standardAbility: 92dee248-5564-4737-9b76-cab40f18bfb3
+            standardAbility: 7b19698f-5fe2-4eea-9ef8-7621a7974073
           castImmediately: true
           display:
             bgcolor: "#ffffffff"
@@ -707,7 +708,6 @@ info:
           strain: []
           targetType: self
       categorization: Signature Ability
-      channeledResource: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -717,17 +717,17 @@ info:
       flavor: ""
       guid: d493a578-5b67-4c3a-b9bd-ba699c48d564
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 3
-      keywords: []
-      maxChannel: "1"
+      implementation: 2
+      keywords:
+        Ranged: true
       modeList:
       - condition: ""
         rules: Target one Ally
         text: Standard
-      - condition: Heroic Resources Available to Spend.malice > 1
+      - condition: Heroic Resources Available to Spend.malice >= 1
         rules: Target two Allies
         text: 1 Malice
-      - condition: Heroic Resources Available to Spend.malice > 3
+      - condition: Heroic Resources Available to Spend.malice >= 3
         rules: Target one Ally and a Minion Squad
         text: 3 Malice
       modifiers: []
@@ -737,6 +737,8 @@ info:
       persistence: []
       range: 10
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: (1 when Mode = 2) + (3 when Mode = 3)
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
@@ -788,7 +790,7 @@ info:
       targetFilter: Enemy
       targetType: target
     - name: Lockdown
-      description: Each target moves up to their speed and uses the Grab maneuver with an edge. The warleader moves up to their speed.
+      description: Each target moves up to their speed and can use the Grab maneuver, which gains an edge.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -966,10 +968,11 @@ info:
       flavor: ""
       guid: 2f2df48b-9e5d-471a-8f0b-e541241d19f5
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 3
-      keywords: []
+      implementation: 2
+      keywords:
+        Ranged: true
       modifiers: []
-      numTargets: 3 and Self
+      numTargets: 3
       persistence: []
       range: 10
       repeatTargets: false

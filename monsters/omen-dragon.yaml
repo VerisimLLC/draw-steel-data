@@ -76,6 +76,7 @@ info:
       domains:
         CharacterFeature:81dd42b6-1ff0-4202-abbd-6c2752a6fcb5: true
       guid: 81dd42b6-1ff0-4202-abbd-6c2752a6fcb5
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Deathcount
@@ -84,6 +85,7 @@ info:
       domains:
         CharacterFeature:df4fd4cf-b1ae-4c05-8c7a-ac4cae641c64: true
       guid: df4fd4cf-b1ae-4c05-8c7a-ac4cae641c64
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Omen Dragon's Domain
@@ -92,6 +94,7 @@ info:
       domains:
         CharacterFeature:6d8b94bc-a912-4bf5-bff7-a3abf72e9c03: true
       guid: 6d8b94bc-a912-4bf5-bff7-a3abf72e9c03
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Solo Monster
@@ -160,6 +163,7 @@ info:
       domains:
         CharacterFeature:ea9b0162-2691-40e5-acce-12a8f50098ea: true
       guid: ea9b0162-2691-40e5-acce-12a8f50098ea
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 8
@@ -267,16 +271,18 @@ info:
       flavor: ""
       guid: ebda31cd-bd80-47e2-b98a-2220ffe3441f
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true
         Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: true
+      radius: 5
+      range: 10
       repeatTargets: false
-      targetType: self
+      targetType: cube
     - name: Barbed Tail Swing
       description: |2-
 
@@ -286,11 +292,28 @@ info:
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
       - __typeName: ActivatedAbilityPowerRollBehavior
+        modesSelected:
+        - 1
         roll: 2d10 + Highest Characteristic
         tiers:
         - 14 damage; M<3 bleeding (save ends)
         - 19 damage; M<4 bleeding (save ends)
         - 23 damage; M<5 bleeding (save ends)
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        modesSelected:
+        - 2
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 14 damage; M<5 bleeding (save ends); pull 5
+        - 19 damage; M<6 bleeding (save ends); pull 5
+        - 23 damage; M<7 bleeding (save ends); pull 5
+      - __typeName: ActivatedAbilityReplenishBehavior
+        applyto: caster
+        mode: expend
+        modesSelected:
+        - 2
+        quantity: "3"
+        resourceid: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -306,7 +329,13 @@ info:
         Melee: true
         Strike: true
         Weapon: true
+      modeList:
+      - text: Base
+      - condition: Malice >= 3
+        rules: The potency increases by 2, and each target is also pulled up to 5 squares.
+        text: 3 Malice
       modifiers: []
+      multipleModes: true
       numTargets: 2
       range: 4
       repeatTargets: false
@@ -327,23 +356,24 @@ info:
       flavor: ""
       guid: 6e7850f2-e6c1-475f-8ddb-0c7bd71b3970
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 10
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 5
-      targetType: self
+      targetAllegiance: enemy
+      targetType: all
     - name: Don't Turn Away
       description: The dragon shifts up to their speed. The Deathcount of each dragonsealed creature that comes within 1 of the dragon during their movement is reduced by 1.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       behaviors: []
-      categorization: Signature Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -353,12 +383,14 @@ info:
       flavor: ""
       guid: 0652bf38-eb49-48c6-a1f4-bd7c9c7aa684
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 1
       targetType: self
     - name: Repent!
       description: The dragon allows the target to choose between making a free strike against themself or gaining a Deathcount of 5.
@@ -366,7 +398,7 @@ info:
       abilityType: none
       actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -376,15 +408,16 @@ info:
       flavor: ""
       guid: 6fd88e99-016a-41ff-8c69-655246f9d714
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 5
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2
-      targetType: self
+      targetType: target
     - name: What You Deserve
       description: Each target receives a premonition of their imminent death.
       __typeName: ActivatedAbility
@@ -409,7 +442,7 @@ info:
       flavor: ""
       guid: 3c69f9f6-46f3-4027-8318-23a753f58f26
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Magic: true
@@ -453,7 +486,7 @@ info:
       flavor: ""
       guid: a948882c-21fa-4e8b-974d-f57b5cbcba7a
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Magic: true
         Ranged: true
@@ -469,42 +502,12 @@ info:
         resourceRefreshType: encounter
         resourceid: 2c9140e4-819a-4bf3-b0df-e43151499c10
       villainAction: Villain Action 2
-    - name: So Long, and Goodnight
-      description: The dragon's eyes glow with malicious intent. If a target has a Deathcount, it is reduced to 1. (See Deathcount)
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
-      categorization: Heroic Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 8410b066-f877-43be-be3d-6a352ce47056
-      iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords:
-        Area: true
-        Magic: true
-      modifiers: []
-      numTargets: "1"
-      range: 1
-      repeatTargets: false
-      targetType: self
-      usageLimitOptions:
-        charges: "1"
-        multicharge: false
-        resourceRefreshType: encounter
-        resourceid: b0a263b9-560d-42ab-9f6a-e00995dbd32d
-      villainAction: Villain Action 3
-    - name: So Long & Goodnight
+    - name: So Long and Goodnight
       description: |
         Each target must be dragonsealed. The dragon's eyes glow with unequalled malevolence, and any target who has a Deathcount has that Deathcount reduced to 1.
       __typeName: ActivatedAbility
       abilityType: none
+      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
       categorization: Villain Action
       display:
@@ -515,7 +518,7 @@ info:
       flavor: ""
       guid: 8b1dc6b0-d9c9-4994-ad6e-eeb9896673f6
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true

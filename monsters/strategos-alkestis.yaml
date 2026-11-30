@@ -119,6 +119,7 @@ info:
       domains:
         CharacterFeature:d8bafeb5-5b94-4a95-afb0-42bc37cf9155: true
       guid: d8bafeb5-5b94-4a95-afb0-42bc37cf9155
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 10
@@ -182,47 +183,13 @@ info:
 
       type: mcdm
     innateActivatedAbilities:
-    - name: Houndgun and Houndblade
-      description: Each target loses 1d3 Recoveries.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 15 damage; M<4 bleeding (save ends)
-        - 21 damage; M<5 bleeding (save ends)
-        - 25 damage; M<6 bleeding (save ends)
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 195fc3a7-dea2-4b10-ab53-613790690f09
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Melee: true
-        Ranged: true
-        Strike: true
-        Weapon: true
-      meleeRange: 1
-      modifiers: []
-      numTargets: 2
-      range: 10
-      repeatTargets: false
-      targetType: target
     - name: Focus Fire
       description: Until the start of Alkestis' next turn, the target can't reduce incoming damage dealt to them.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -232,10 +199,12 @@ info:
       flavor: ""
       guid: 0a60ebcd-5ef9-443f-8a02-45654cb9d84c
       iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
+      implementation: 1
+      keywords:
+        Ranged: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 15
       repeatTargets: false
       targetType: target
@@ -251,7 +220,7 @@ info:
         - 8 damage; A<4 slowed (save ends)
         - 13 damage; A<5 slowed (save ends)
         - 16 damage; A<6 slowed (save ends)
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -266,8 +235,10 @@ info:
         Area: true
         Ranged: true
         Weapon: true
+      lineDistance: 10
       modifiers: []
       numTargets: 1
+      objectTarget: true
       radius: 3
       range: 7
       repeatTargets: false
@@ -280,7 +251,7 @@ info:
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -290,27 +261,28 @@ info:
       flavor: ""
       guid: 15d625f0-84b3-4201-8227-351c71e880cf
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
+      targetAllegiance: ally
       targetFilter: not Enemy
-      targetType: self
+      targetType: map
       usageLimitOptions:
         charges: "1"
         multicharge: false
         resourceRefreshType: encounter
         resourceid: 63946491-93e4-4a6f-9494-630cac1ee7c0
       villainAction: Villain Action 1
-    - name: 'Send in the Second Wave '
+    - name: Send in the Second Wave
       description: For each war dog that has died this combat, Alkestis summons a 3rd Echelon War Dog Shriketroop into an unoccupied square within distance.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -320,12 +292,12 @@ info:
       flavor: ""
       guid: ed0dced9-88d9-49e1-a433-89e6c13f8720
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
-        "--": true
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 15
       repeatTargets: false
       targetType: self
       usageLimitOptions:
@@ -340,7 +312,7 @@ info:
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -350,22 +322,24 @@ info:
       flavor: ""
       guid: 8e23282a-eacd-45c0-bfc0-b32e82d06d25
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      range: 5
       repeatTargets: false
-      targetType: self
+      selfTarget: true
+      targetType: all
       usageLimitOptions:
         charges: "1"
         multicharge: false
         resourceRefreshType: encounter
         resourceid: 44369ffb-9933-4169-8e8f-46e82b452628
       villainAction: Villain Action 3
-    - name: Houndgun & Houndblade
+    - name: Houndgun and Houndblade
       description: |-
         Each target loses 1d3 Recoveries.
         **2 Malice**: When a target is made bleeding this way, each ally adjacent to them can make a free strike against the target.
@@ -388,7 +362,7 @@ info:
       flavor: ""
       guid: f9c2f227-695b-4ab8-9cb6-6c562adb3a7a
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Melee: true
         Ranged: true
@@ -404,6 +378,7 @@ info:
       modifiers: []
       multipleModes: true
       numTargets: 2
+      objectTarget: true
       range: 10
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8

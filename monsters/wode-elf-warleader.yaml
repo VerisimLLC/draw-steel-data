@@ -260,6 +260,7 @@ info:
             CharacterFeature:9fc703ad-c01f-41fc-a8e0-232a8a5294a8: true
           guid: e32b2a15-f6f6-405e-bd9b-fdcb78163c0c
           iconid: ui-icons/skills/1.png
+          mandatory: false
           modifiers: []
           numTargets: "1"
           range: 1
@@ -337,7 +338,7 @@ info:
               - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
                 duration: end_of_next_turn
                 filterTarget: Target.Presence < 2
-                ongoingEffect: 67f10517-edfe-455f-a837-ae4e9699593a
+                ongoingEffect: 6f23dc9e-a324-4e1c-a374-a1c8240246e5
                 ongoingEffectCustom: false
               - __typeName: ActivatedAbilityInitiativeBehavior
                 filterTarget: ""
@@ -642,6 +643,7 @@ info:
           range: 1
           repeatTargets: false
           targetType: self
+        filterTarget: not Target.Minion
         promptText: Each non-minion allied target in the area can make a free strike.
         standardAbility: f4a4f737-cc4d-4bc1-8aa8-a4ee344e2d42
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
@@ -700,7 +702,6 @@ info:
         page: 141
       strain: []
       targetAllegiance: ally
-      targetFilter: not Target.Minion
       targetType: all
     - name: Is it Now or is it Then?
       description: Each target becomes invisible until the start of the next round. The warleader then uses Wodeblade.
@@ -755,6 +756,7 @@ info:
       range: 5
       rangeTextOverride: ""
       repeatTargets: false
+      selfTarget: true
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
@@ -796,6 +798,19 @@ info:
           modtype: edge
           rollType: ability_power_roll
           sourceguid: 774572b1-d705-412a-b1f2-9192addde4e4
+      - __typeName: ActivatedAbilityDamageBehavior
+        damageType: untyped
+        filterTarget: Target.Conditions has "Restrained"
+        modesSelected:
+        - 2
+        roll: "3"
+      - __typeName: ActivatedAbilityReplenishBehavior
+        applyto: caster
+        mode: expend
+        modesSelected:
+        - 2
+        quantity: "2"
+        resourceid: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -814,7 +829,7 @@ info:
       - condition: Heroic Resources Available to Spend >= 2
         text: 2 Malice
       modifiers: []
-      multipleModes: false
+      multipleModes: true
       numTargets: 2
       objectTarget: false
       persistence: []

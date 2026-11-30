@@ -69,19 +69,19 @@ info:
     bloodColor: green
     characterFeatures:
     - name: Implanted Parasite
-      description: A victim implanted with a handmaiden is unaware of their presence. The handmaiden cannot use any of their abilities until they emerge. After a 3-4 weeks they fully bond with the victim and emerge as a horrifying stalk of flesh and bone. An emerged handmaiden uses their victim's speed to move on their turn and has access to their victim's signature abilities. The handmaiden must be killed before they can be excised. Creatures implanted with a handmaiden parasite must complete the Find a Cure project to end this effect.Soulraker Praetorian    Level 7 Horde HarrierAbyssal, Demon, Soulraker    EV 9
+      description: |-
+        A host creature implanted by a soulraker hivequeen's Stinging Ovipositor has no physical or mental signs of the handmaiden gestating inside the host's body.
+
+        After 1d3 + 1 weeks of gestation, the handmaiden fully forms inside the host. The handmaiden always moves with and occupies the same space as the host and can't be separated from them. While totally within the creature, the handmaiden doesn't have line of effect to the host or targets outside the host and vice versa.
+
+        As a maneuver, the handmaiden can emerge from the host as a horrifying tower of flesh and bone that remains attached to the host's insides. While emerged, the handmaiden can use a move action to make the host move up to their speed and has access to the host's signature abilities, using the host's modifiers for any power rolls. The handmaiden has the same Stability as the host. If the handmaiden or host is force moved, the other moves with them. While emerged, the handmaiden can be targeted independently of the host. The handmaiden can retreat totally within the host's body as a maneuver. If the handmaiden dies, their remains separate from the host.
+
+        The Find a Cure downtime project in Draw Steel: Heroes can be used to find a cure that removes a handmaiden from a host. The cure kills the handmaiden when consumed.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:ac226d9d-9f92-4b71-890e-3eec9bb98f8e: true
       guid: ac226d9d-9f92-4b71-890e-3eec9bb98f8e
-      modifiers: []
-      source: Trait
-    - name: Praetorian Buzzing
-      description: A creature who starts their turn with 2 or more praetorians adjacent to them takes 6 sonic damage.
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:e357c479-a068-460f-b836-dae53c27246f: true
-      guid: e357c479-a068-460f-b836-dae53c27246f
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Lethe
@@ -90,7 +90,7 @@ info:
       domains:
         CharacterFeature:276751e7-1d5c-4882-9246-f8d3fdde898c: true
       guid: 276751e7-1d5c-4882-9246-f8d3fdde898c
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Lethe
         description: ""
@@ -203,8 +203,8 @@ info:
 
       type: mcdm
     innateActivatedAbilities:
-    - name: 'Emergent Horrors '
-      description: This ability deals an additional 8 damage if the handmaiden was concealed.
+    - name: Emergent Horrors
+      description: If the handmaiden was totally within their host's body at the start of this turn, the ability deals an extra 8 damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -232,16 +232,17 @@ info:
         Weapon: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 2
       repeatTargets: false
       targetType: target
     - name: Conceal Parasite
-      description: The handmaiden can withdraw into their host, concealing them and making them impossible to detect without supernatural aid.
+      description: The handmaiden can retreat totally within the host's body as a maneuver.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -251,71 +252,12 @@ info:
       flavor: ""
       guid: 770fafb0-138f-4d1e-98f8-a44ad289790b
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: "1"
       range: 1
       repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 1
-      targetType: self
-    - name: 'Barbed Stinger '
-      description: The praetorian shifts into each square the target leaves.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 7 poison damage; push 2
-        - 10 poison damage; push 2
-        - 11 poison damage; push 4; A<4 grabbed
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 5e1b7a0e-093f-49c5-b201-7800f932bf8f
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Melee: true
-        Strike: true
-        Weapon: true
-      modifiers: []
-      numTargets: 1
-      range: 2
-      repeatTargets: false
-      targetType: target
-    - name: Stinging Departure
-      description: The praetorian makes a free strike on the target, breaking off their stinger in their victim, and shifts up to half their speed. The target is bleeding until they remove the stinger as a free action, taking 6 damage in the process.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Heroic Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 46ab0a95-e218-4631-99c3-3d286eff67c5
-      iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords: []
-      modifiers: []
-      numTargets: "1"
-      range: 1
-      repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 2
       targetType: self
     innateAttacks: []
     keywords:

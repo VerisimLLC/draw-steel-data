@@ -71,11 +71,12 @@ info:
         baseValue: -1
     characterFeatures:
     - name: Crush Underfoot
-      description: The wind sprinter can move through enemies and objects at normal speed. A creature can choose to fall prone or take 8 damage the first time the wind sprinter passes through their space on a turn.
+      description: The wind sprinter can move through enemies' spaces at their usual speed. The first time on a turn that a wind sprinter enters a creature's space, that creature can choose to fall prone or to take 8 damage.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:fd5e47d1-eeb4-4a65-8fb4-9f6c812106d3: true
       guid: fd5e47d1-eeb4-4a65-8fb4-9f6c812106d3
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Kingdom of Isolation
@@ -189,6 +190,22 @@ info:
         - 12 damage
         - 17 damage; A<3 bleeding (save ends)
         - 21 damage; A<4 bleeding (save ends)
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: dfb671a5-816d-49d5-bd76-efcb02b94bc8
+        modifier:
+          name: Cold Axe
+          description: This ability deals an additional 1d6 cold damage if the target is already bleeding.
+          __typeName: CharacterModifier
+          activationCondition: Target.Conditions has "Bleeding"
+          behavior: power
+          damageModifier: 1d6
+          damageModifierType: cold
+          domains: []
+          guid: da38e82f-4fc3-4091-8cf6-dfbb4551ef4a
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: dfb671a5-816d-49d5-bd76-efcb02b94bc8
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -216,7 +233,7 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors: []
-      categorization: Signature Ability
+      categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -226,12 +243,14 @@ info:
       flavor: ""
       guid: b37dc78c-ec0b-4050-8162-fa1b65bbdb7d
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 5
       targetType: self
     - name: Ice Dance
       description: Both giants shift 6, staying adjacent to each other. The wind sprinter allows the target to jump 5 and make a free strike.
@@ -239,7 +258,7 @@ info:
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -249,22 +268,23 @@ info:
       flavor: ""
       guid: 91c37815-37af-41a8-be45-0d10d2ad039b
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Melee: true
-        Strike: true
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
-      targetType: self
+      targetAllegiance: ally
+      targetFilter: Target.Keywords has "Giant"
+      targetType: target
     - name: Begone, Smallfolk!
       description: The wind sprinter moves up to their speed and uses their Cold Axe on a single target.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Signature Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -274,7 +294,7 @@ info:
       flavor: ""
       guid: 57f96644-1522-440a-8f06-06cadfa8c829
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1

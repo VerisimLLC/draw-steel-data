@@ -73,6 +73,7 @@ info:
       domains:
         CharacterFeature:7796e9d6-b805-4c7a-8df8-a068979ed1b2: true
       guid: 7796e9d6-b805-4c7a-8df8-a068979ed1b2
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Loyalty Collar
@@ -189,6 +190,57 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
+      - __typeName: ActivatedAbilityApplyAbilityDurationEffect
+        momentaryEffect:
+          id: b257be16-7a35-4007-82c6-fce48ec6baaa
+          name: Biokinetic Ballista
+          description: A target that is pushed into an obstacle is knocked prone and M<3 restrained (save ends).
+          __typeName: CharacterOngoingEffect
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: b257be16-7a35-4007-82c6-fce48ec6baaa
+          hiddenOnToken: true
+          iconid: ui-icons/skills/1.png
+          modifiers:
+          - name: Biokinetic Ballista
+            description: A target that is pushed into an obstacle is knocked prone and M<3 restrained (save ends).
+            __typeName: CharacterModifier
+            behavior: trigger
+            guid: 88eb0059-e998-4348-a894-86440eb7c6b5
+            source: Ongoing Effect
+            sourceguid: b257be16-7a35-4007-82c6-fce48ec6baaa
+            triggeredAbility:
+              name: Biokinetic Ballista
+              description: ""
+              __typeName: TriggeredAbility
+              abilityType: none
+              actionResourceId: none
+              behaviors:
+              - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+                rule: prone
+              - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+                rule: M<3 restrained (save ends)
+              conditionFormula: With Object
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: dcada932-2ba8-4b02-b746-d9e318623cde
+              iconid: ui-icons/skills/1.png
+              mandatory: true
+              modifiers: []
+              numTargets: "1"
+              range: 1
+              repeatTargets: false
+              strain: []
+              targetType: self
+              trigger: collide
+          source: Ongoing Effect
+          statusEffect: false
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
@@ -215,7 +267,7 @@ info:
       range: 15
       repeatTargets: false
       targetType: target
-    - name: 'Kill Zone '
+    - name: Kill Zone
       description: Until the start of the ballistite's next turn, the affected area becomes difficult terrain and ranged abilities targeting enemies occupying an affected square deal an additional 8 damage.
       __typeName: ActivatedAbility
       abilityType: none
@@ -231,18 +283,19 @@ info:
       flavor: ""
       guid: d555c4b3-9827-4d0d-81e3-0c55064732aa
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Magic: true
         Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      radius: 3
+      range: 12
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 3
-      targetType: self
+      targetType: cube
     innateAttacks: []
     keywords:
       Soulless: true

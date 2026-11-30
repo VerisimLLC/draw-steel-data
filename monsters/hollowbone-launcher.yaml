@@ -71,20 +71,47 @@ info:
         baseValue: 0
     characterFeatures:
     - name: Brittle Revenge
-      description: The hollowbone launcher explodes when they are reduced to 0 Stamina, dealing 2 damage to each adjacent creature.Flesh Mournling    Level 4 Horde DefenderUndead    EV 6
+      description: The hollowbone launcher explodes when they are reduced to 0 Stamina, dealing 2 damage to each adjacent creature.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:5cb011a8-eff0-4b73-aa06-59175d1218c8: true
       guid: 5cb011a8-eff0-4b73-aa06-59175d1218c8
-      modifiers: []
-      source: Trait
-    - name: Immutable Form
-      description: The mournling's shape can't change via any external effects.
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:7ba438ac-817b-48d9-bbe4-25f329d5962a: true
-      guid: 7ba438ac-817b-48d9-bbe4-25f329d5962a
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Brittle Revenge
+        description: The hollowbone launcher explodes when they are reduced to 0 Stamina, dealing 2 damage to each adjacent creature.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:5cb011a8-eff0-4b73-aa06-59175d1218c8: true
+        guid: 21566427-655a-489d-9ea8-f449a7b0141f
+        source: Trait
+        sourceguid: 5cb011a8-eff0-4b73-aa06-59175d1218c8
+        triggeredAbility:
+          name: Brittle Revenge
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDamageBehavior
+            roll: "2"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: ff6fc289-d9a3-4674-8382-3ff059d69c3d
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          objectTarget: false
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: all
+          trigger: creaturedeath
       source: Trait
     cr: 4
     creatureSize: 1M
@@ -155,6 +182,10 @@ info:
         - 3 damage
         - 5 damage
         - 7 damage; M<3 bleeding (save ends)
+      - __typeName: ActivatedAbilityDamageBehavior
+        applyto: proximity_only
+        roll: "2"
+        target_proximity_range: "1"
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -165,7 +196,7 @@ info:
       flavor: ""
       guid: fe033200-b3ec-496f-b78d-2d880c90573f
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Ranged: true
         Strike: true
@@ -175,69 +206,6 @@ info:
       range: 10
       repeatTargets: false
       targetType: target
-    - name: Multiarm Strike
-      description: The target can't shift away from the mournling until the end of their turn.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 5 damage
-        - 7 damage
-        - 9 damage
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 4a329091-1460-466a-b39c-bf29b1745e43
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Melee: true
-        Strike: true
-        Weapon: true
-      modifiers: []
-      numTargets: 1
-      range: 2
-      repeatTargets: false
-      targetType: target
-    - name: Horrid Wail
-      description: If a target is still frightened by this ability at the end of the encounter, they cannot take a respite activity during their next respite.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 2 psychic damage
-        - 3 psychic damage; I<2 frightened (save ends)
-        - 4 psychic damage; I<3 frightened (save ends)
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: b2464ab7-c30a-45fa-bcff-2c4d3585959e
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords:
-        Area: true
-        Magic: true
-      modifiers: []
-      numTargets: "1"
-      range: 1
-      repeatTargets: false
-      targetType: self
     innateAttacks: []
     keywords:
       Soulless: true

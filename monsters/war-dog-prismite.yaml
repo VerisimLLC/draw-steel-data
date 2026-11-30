@@ -132,6 +132,28 @@ info:
         sourceguid: bef68bd1-f089-45ea-b048-5044af9595dd
         value: 1
       source: Trait
+    - name: Grasping Tonguetacles
+      description: The prismite can have an unlimited number of creatures grabbed.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:c0126443-d476-4e1b-a045-14b818c5a104: true
+      guid: c0126443-d476-4e1b-a045-14b818c5a104
+      modifiers:
+      - name: Grasping Tonguetacles
+        description: The prismite can have an unlimited number of creatures grabbed.
+        __typeName: CharacterModifier
+        attribute: 7a91dad1-97f4-4411-b326-425d58bb2bb2
+        behavior: attribute
+        domains:
+          CharacterFeature:c0126443-d476-4e1b-a045-14b818c5a104: true
+        guid: f5db35dd-2701-4625-ac69-cdea0818eae2
+        operation: max
+        source: Trait
+        sourceguid: c0126443-d476-4e1b-a045-14b818c5a104
+        value: 99
+      source: Trait
+      tags:
+        Hidden: true
     cr: 8
     creatureSize: "2"
     damage_taken: 0
@@ -177,8 +199,13 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
-      categorization: Signature Ability
+      behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: 1
+        ongoingEffect: c29a6808-3581-4baa-9019-139ec46a88be
+        ongoingEffectCustom: false
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -188,7 +215,7 @@ info:
       flavor: ""
       guid: c7a773d6-1ef9-4ff1-ac11-2a80b000563b
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Psionic: true
@@ -201,12 +228,12 @@ info:
       targetFilter: not Enemy
       targetType: cube
     - name: Tractor Beam
-      description: Pull 5. The damage is halved and the ally ignores any additional effects.
+      description: The target is pulled up to 5 squares toward the prismite and any damage from the triggering ability is halved.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -216,7 +243,7 @@ info:
       flavor: ""
       guid: 8ff9c2cf-0631-4279-9809-1633ecc3fadd
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Psionic: true
         Ranged: true
@@ -251,7 +278,7 @@ info:
       flavor: ""
       guid: 0cb07e2a-c96e-4b04-9462-5d9e94f54ce3
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Psionic: true

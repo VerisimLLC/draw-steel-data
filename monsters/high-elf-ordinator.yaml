@@ -212,7 +212,7 @@ info:
       domains:
         CharacterFeature:38736fe7-4c8f-4e91-aea4-5fce53af2346: true
       guid: 38736fe7-4c8f-4e91-aea4-5fce53af2346
-      implementation: 2
+      implementation: 1
       modifiers:
       - name: Magic Beacon
         description: While using Chaincast, magic abilities that use the Ordinator's space have a double edge (see Chaincast).
@@ -492,7 +492,7 @@ info:
       domains:
         CharacterFeature:81b95ca7-fce8-4798-b9a5-ad1d0860466e: true
       guid: 81b95ca7-fce8-4798-b9a5-ad1d0860466e
-      implementation: 2
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 3
@@ -793,7 +793,7 @@ info:
       targetFilter: Target.Keywords has "Elemental"
       targetType: all
     - name: Fountains Roar, Now Free From The Earth
-      description: Each target glows, ending one condition on themselves and then moving up to twice their speed.
+      description: Each target glows briefly, and can end one effect on themself, then move up to their speed.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -825,7 +825,7 @@ info:
           repeatTargets: false
           targetType: self
         namedAbility: move speed
-        promptText: The target can move up to twice their speed.
+        promptText: The target can move up to their speed.
         promptWhenResolving: true
       categorization: Villain Action
       display:
@@ -859,7 +859,7 @@ info:
         resourceRefreshType: encounter
         resourceid: 01c7818b-8add-4e25-bae8-aaf333388eb1
       villainAction: Villain Action 1
-    - name: 'And The Sun Forsook Her Children '
+    - name: And The Sun Forsook Her Children
       description: The affected area is considered difficult terrain for enemies, becoming darkened and warping violently in every direction.
       __typeName: ActivatedAbility
       abilityType: none
@@ -881,49 +881,17 @@ info:
           modifiers: []
           objectid: a4861b94-821f-4cf5-baa1-fd1b7e7cc4cc
         duration: eoe
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        customAbility:
-          name: And the Sun Forsook Her Children Presence Test
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityPowerRollBehavior
-            applyto: caster
-            attrid: prs
-            isTest: true
-            promptWhenResolving: true
-            promptWhenResolvingText: Select targets to pull toward the centre of the area in your preferred order.
-            resistanceRoll: false
-            roll: 2d10
-            tiers:
-            - 12 corruption damage; pull 5
-            - 9 corruption damage; pull 3
-            - Pull 1
-          - __typeName: ActivatedAbilityAuraBehavior
-            duration: eoe
-          - __typeName: ActivatedAbilityForcedMovementLocBehavior
-            type: aura
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 59cdfb5a-82cd-4686-b09f-d35bb2eef603
-          iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-          modifiers: []
-          numTargets: "1"
-          persistence: []
-          range: 1
-          repeatTargets: false
-          sourceReference:
-            __typeName: SourceReference
-            docid: cc66844a-04d0-49a0-8687-65ef83b15363
-            page: 125
-          strain: []
-          targetType: self
-        filterTarget: ""
-        promptText: Each enemy makes a presence test, and the area is difficult terain for them.
+      - __typeName: ActivatedAbilityForcedMovementLocBehavior
+        type: aura
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        isTest: false
+        resistanceAttr: prs
+        resistanceRoll: true
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 12 corruption damage; pull 5
+        - 9 corruption damage; pull 3
+        - Pull 1
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -934,7 +902,7 @@ info:
       flavor: ""
       guid: 2a203adc-8415-4a50-805a-f73c87f70f04
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
         Magic: true
@@ -959,7 +927,7 @@ info:
         resourceRefreshType: encounter
         resourceid: de0eaa9f-1cad-4263-85ab-e7704957c862
       villainAction: Villain Action 2
-    - name: But We Will Change Her Mind.
+    - name: But We Will Change Her Mind
       description: |-
         Each target's free strike now has the Magic keyword and can target two creatures or objects. 
 
@@ -968,27 +936,6 @@ info:
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors:
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors: []
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 352973fb-d4bd-41de-81a5-3a57520029a7
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          targetType: self
-        standardAbility: f4a4f737-cc4d-4bc1-8aa8-a4ee344e2d42
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         duration: eoe
         ongoingEffect: 7db8ea0b-148b-41b9-8a87-a92cce0c6435
@@ -1003,18 +950,17 @@ info:
       flavor: ""
       guid: d8ea4139-18af-4df2-8b80-ddee765ef8a8
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
+      implementation: 2
       keywords:
-        Charge: true
-        Melee: true
-        Strike: true
-        Weapon: true
+        Area: true
+        Magic: true
       modifiers: []
       numTargets: 1
       objectTarget: false
       persistence: []
       range: "10"
       repeatTargets: false
+      selfTarget: true
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
@@ -1040,24 +986,21 @@ info:
         modesSelected:
         - 1
         monsterType: ac08627e-4c78-4a9e-a787-3826c6691c44
-        numSummons: "1"
+        numSummons: "4"
       - __typeName: ActivatedAbilitySummonBehavior
         modesSelected:
         - 2
         monsterType: 36f921de-9eb2-45c0-8ad1-865dd50bbcc2
-        numSummons: "1"
+        numSummons: "4"
       - __typeName: ActivatedAbilitySummonBehavior
         modesSelected:
         - 3
         monsterType: b73cb837-6856-4ce0-8af2-c55c431f7c29
       - __typeName: ActivatedAbilitySummonBehavior
+        initialDamageTaken: "30"
         modesSelected:
         - 4
         monsterType: 93541a47-76c4-4c3b-84ed-c54bd40d1b9c
-      - __typeName: ActivatedAbilityDamageBehavior
-        modesSelected:
-        - 4
-        roll: "30"
       - __typeName: ActivatedAbilityReplenishBehavior
         applyto: caster
         chatMessage: Additional Malice Used
@@ -1075,19 +1018,19 @@ info:
         saturation: 1
       guid: 47d19315-6479-4315-bcc4-4e56c6f83048
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 3
+      implementation: 2
       keywords:
         Ranged: true
       modeList:
-      - rules: The Ordinator summons 4 Elementals into an occupied space within distance.
+      - rules: The Ordinator summons 4 Elementals into an unoccupied space within distance.
         text: Summon 4 Elementals
-      - rules: The Ordinator summons 4 Soot Crows into an occupied space within distance.
+      - rules: The Ordinator summons 4 Soot Crows into an unoccupied space within distance.
         text: Summon 4 Soot Crows
-      - condition: Heroic Resources Available to Spend <= 5
-        rules: The Ordinator summons 1 Ceramic Horse into an occupied space within distance.
+      - condition: Heroic Resources Available to Spend >= 5
+        rules: The Ordinator summons 1 Ceramic Horse into an unoccupied space within distance.
         text: Summon 1 Ceramic Horse
-      - condition: Heroic Resources Available to Spend <= 5
-        rules: The Ordinator summons 1 winded brambleguard into an occupied space within distance.
+      - condition: Heroic Resources Available to Spend >= 5
+        rules: The Ordinator summons 1 winded brambleguard into an unoccupied space within distance.
         text: Summon 1 winded brambleguard
       modifiers: []
       multipleModes: true

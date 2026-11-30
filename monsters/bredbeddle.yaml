@@ -76,6 +76,7 @@ info:
       domains:
         CharacterFeature:667f4e5b-66d3-4bd8-a5a4-0c825922bccf: true
       guid: 667f4e5b-66d3-4bd8-a5a4-0c825922bccf
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Heady or Not
@@ -84,6 +85,7 @@ info:
       domains:
         CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
       guid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Solo Monster
@@ -241,6 +243,33 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 10d32ae1-493c-46a6-b1b7-18ac32d09c79
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        invokeOnCaster: true
+        modesSelected:
+        - 2
+        standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+        standardAbilityParams:
+          distance: "2"
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
@@ -256,19 +285,26 @@ info:
       flavor: ""
       guid: 57d6856d-ebc0-4fe1-b661-26f166d39a29
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Area: true
-        Melee: true
         Weapon: true
+      modeList:
+      - text: Normal
+      - rules: The bredbeddle shifts up to 2 squares, and can target additional enemies who come within distance of this ability during the shift.
+        text: 3 Malice
       modifiers: []
+      multipleModes: true
       numTargets: 1
-      range: 1
+      range: 2
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 3 when mode = 2 else 0
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 51
+      targetAllegiance: enemy
       targetType: all
     - name: Lop
       description: A beheaded target has their head fall into an unoccupied square adjacent to the bredbeddle, but they remain alive. While beheaded, the target is bleeding and can't establish line of effect beyond 1 square. The beheaded target can survive without their head for 24 hours, and can reattach their head with a maneuver by entering its square. A target who remains beheaded for 24 hours dies.
@@ -279,9 +315,9 @@ info:
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
-        - 9 damage; or if the target has M<1 they are beheaded; bleeding (save ends)
-        - 13 damage; or if the target has M<2 they are beheaded; bleeding (save ends)
-        - 16 damage; or if the target has M<3 they are beheaded; bleeding (save ends)
+        - 9 damage; bleeding (save ends); or if the target has M<1 they are beheaded
+        - 13 damage; bleeding (save ends); or if the target has M<2 they are beheaded
+        - 16 damage; bleeding (save ends); or if the target has M<3 they are beheaded
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -292,7 +328,7 @@ info:
       flavor: ""
       guid: a14b2e8f-c533-41c5-a875-a04ac1ad9018
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Magic: true
         Melee: true
@@ -311,7 +347,7 @@ info:
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors: []
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -321,7 +357,7 @@ info:
       flavor: ""
       guid: 23f626d3-b6cf-462c-8f72-a733e0834f31
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
@@ -368,7 +404,7 @@ info:
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -378,7 +414,7 @@ info:
       flavor: ""
       guid: 09d7c8f6-a781-4a44-b082-20a8c2a37760
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Magic: true
       modifiers: []
@@ -389,7 +425,7 @@ info:
       resourceNumber: 2
       targetType: self
     - name: Turn Green
-      description: Green shadows crawl out from under the bredbeddle's feet and attempt to turn each target green. The bredbeddle has a double edge on attacks made against targets turned green until the condition ends.
+      description: Green shadows crawl out from under the bredbeddle's feet and turn each target green. The bredbeddle has a double edge on power rolls against any target turned green this way.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -400,7 +436,7 @@ info:
         - P<1 the target turns green (save ends)
         - P<2 the target turns green (save ends)
         - P<3 the target turns green until the end of the encounter
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -410,28 +446,30 @@ info:
       flavor: ""
       guid: 78ea7f27-04ce-439f-b2ce-17502beb3758
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
         Magic: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: false
+      range: 3
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetType: all
       usageLimitOptions:
         charges: "1"
         multicharge: false
         resourceRefreshType: encounter
         resourceid: dd674f4b-0009-4bd6-b24d-2304cea75aa3
       villainAction: Villain Action 1
-    - name: 'Challenge '
+    - name: Challenge
       description: The bredbeddle points at the target and issues them a challenge. If the target refuses, they turn green until the end of the encounter (see Turn Green).
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors: []
-      categorization: Heroic Ability
+      categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -441,7 +479,7 @@ info:
       flavor: ""
       guid: 8bb441be-022a-4850-985f-cb0161c17018
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1

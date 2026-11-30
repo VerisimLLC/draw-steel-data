@@ -74,7 +74,32 @@ info:
       domains:
         CharacterFeature:ee7166c6-68a7-4b89-b838-417639515c48: true
       guid: ee7166c6-68a7-4b89-b838-417639515c48
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Servok Siege Machine
+        description: The war engine ignores difficult terrain and deals an additional 15 damage with abilities used against objects.
+        __typeName: CharacterModifier
+        attribute: b6c7c0b4-4584-4889-a2de-1f62aa9df2ce
+        behavior: attribute
+        domains:
+          CharacterFeature:ee7166c6-68a7-4b89-b838-417639515c48: true
+        guid: f165b07b-74d9-4d33-9283-c1dcbf012c67
+        source: Trait
+        sourceguid: ee7166c6-68a7-4b89-b838-417639515c48
+        value: 1
+      - name: Servok Siege Machine
+        description: The war engine ignores difficult terrain and deals an additional 15 damage with abilities used against objects.
+        __typeName: CharacterModifier
+        activationCondition: Target.Object
+        behavior: power
+        damageModifier: "15"
+        domains:
+          CharacterFeature:ee7166c6-68a7-4b89-b838-417639515c48: true
+        guid: 835b5e15-8763-4b83-a98f-88db258c9f99
+        modtype: none
+        rollType: ability_power_roll
+        source: Trait
+        sourceguid: ee7166c6-68a7-4b89-b838-417639515c48
       source: Trait
     - name: Crafted to Perfection
       description: The war engine's shape can't change via any external effects.
@@ -82,6 +107,7 @@ info:
       domains:
         CharacterFeature:83e32416-c79e-4057-8749-5ff5d7fe7cb2: true
       guid: 83e32416-c79e-4057-8749-5ff5d7fe7cb2
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Valiar Might
@@ -90,6 +116,7 @@ info:
       domains:
         CharacterFeature:2a87c609-bb55-4a2d-ad70-6ccaecd2148f: true
       guid: 2a87c609-bb55-4a2d-ad70-6ccaecd2148f
+      implementation: 1
       modifiers: []
       source: Trait
     cr: 10
@@ -193,6 +220,11 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
+      - name: Prismacore Cannon
+        description: The damage can't be reduced in any way. The prismacore cannon cannot be used again until the start of the next round.
+        __typeName: ActivatedAbilityModifyCastBehavior
+        paramid: ability_ignore_immunity
+        value: "1"
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
@@ -219,8 +251,13 @@ info:
       range: 20
       repeatTargets: false
       targetType: target
+      usageLimitOptions:
+        charges: "1"
+        multicharge: false
+        resourceRefreshType: round
+        resourceid: 3b2da7b2-1c1b-429f-af8e-7669493395da
     - name: Burning Oil
-      description: A burning target takes 1d6 fire damage at the start of each of their turns until the condition ends. The affected area becomes difficult terrain. An enemy takes 3 fire damage when they leave an affected square.
+      description: A burning creature takes 1d6 fire damage at the start of each of their turns. A burning object takes 1d6 fire damage at the end of each round. Additionally, the area is burning until the end of the encounter. While the area is burning, it is difficult terrain and any enemy takes 3 fire damage for each square of the area they enter.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -235,16 +272,20 @@ info:
       flavor: ""
       guid: 1a54e967-0e1f-41a1-9aec-a32c4655b34a
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
       modifiers: []
+      lineDistance: 1
       numTargets: 1
-      range: 1
+      objectTarget: true
+      radius: 1
+      range: 20
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 3
-      targetType: self
+      targetAllegiance: enemy
+      targetType: line
     - name: Destructive Rollout
       description: The war engine moves up to their speed in a straight line, automatically destroying unattended, mundane size 1 objects or walls in their path. A creature can choose to fall prone or take 10 damage the first time the war engine passes through their space during this movement.
       __typeName: ActivatedAbility
@@ -261,43 +302,13 @@ info:
       flavor: ""
       guid: 8c3231a5-8824-4138-8acf-1d28619d6dd9
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
       targetType: self
-    - name: Quickshot
-      description: The damage can't be reduced in any way.
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 8 damage; push 2
-        - 12 damage; push 5
-        - 16 damage; push 8
-      categorization: Heroic Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 1d63eac8-d989-484a-9dfb-0aab3a79e40e
-      iconid: ui-icons/skills/1.png
-      implementation: 3
-      keywords: []
-      modifiers: []
-      numTargets: 1
-      range: 20
-      repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 1
-      targetType: target
     - name: Quick Blast
       description: This damage can't be reduced in any way.
       __typeName: ActivatedAbility
@@ -310,7 +321,7 @@ info:
         - 8 damage; push 2
         - 12 damage; push 5
         - 16 damage; push 8
-      categorization: Heroic Ability
+      categorization: Trigger
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -319,16 +330,17 @@ info:
       flavor: ""
       guid: 69c31f2e-9724-4bba-9715-f1f18dec18ea
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Ranged: true
         Strike: true
         Weapon: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 20
       repeatTargets: false
-      resourceCost: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 1
       sourceReference:
         __typeName: SourceReference

@@ -129,7 +129,7 @@ info:
       domains:
         CharacterFeature:42803b58-7095-4bd4-8f27-05b6cb6eba41: true
       guid: 42803b58-7095-4bd4-8f27-05b6cb6eba41
-      implementation: 3
+      implementation: 1
       modifiers:
       - name: Foreseen Punishment
         description: ""
@@ -184,7 +184,7 @@ info:
             standardAbility: 49180e7f-0337-4a80-a98f-1543c67550bb
             standardAbilityParams:
               targetid: "<<Subject.id>>"
-          conditionFormula: Used Ability.Trigger
+          conditionFormula: Used Ability.Trigger and (Target = Self or (Friends(Self, Target) and Self.Distance(Target) <= 5))
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -200,11 +200,11 @@ info:
           range: 5
           repeatTargets: false
           strain: []
-          subject: selfandallies
+          subject: enemy
           subjectRange: "5"
           targetType: subject
           trigger: targetwithability
-          triggerPrompt: A creature uses an ability off-turn targeting the Green Seer or an ally within 5.
+          triggerPrompt: A creature uses a triggered action targeting the green seer or an ally within distance.
           whenActive: combat
       source: Character Feature
       tags:
@@ -278,7 +278,7 @@ info:
       flavor: ""
       guid: aae8ca3e-8be2-43b4-9957-10a4ae8c85af
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 3
+      implementation: 4
       keywords:
         Magic: true
         Ranged: true
@@ -295,7 +295,7 @@ info:
       strain: []
       targetType: target
     - name: The Natural Cycle
-      description: While bleeding or weakend from this ability, a target is covered in lichen.
+      description: While bleeding or weakened this way, a target is covered in lichen.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -305,7 +305,7 @@ info:
         tiers:
         - 2 damage
         - 4 damage; P<1 weakened (save ends)
-        - 6 damage; P<2 bleeding (save ends), target has a double bane on strikes (save ends)
+        - 6 damage; P<1 bleeding (save ends), target has a double bane on strikes (save ends)
       - __typeName: ActivatedAbilityApplyRidersBehavior
         conditionid: 567a3454-ead6-4416-b338-ed73d64b7805
         riderid: e4aa5b34-065d-49fc-8e16-3ae0632e68b0
@@ -336,6 +336,7 @@ info:
       keywords:
         Magic: true
         Ranged: true
+        Strike: true
       modifiers: []
       numTargets: 2
       persistence: []

@@ -117,7 +117,20 @@ info:
       domains:
         CharacterFeature:c5227c2d-b56f-468b-b88a-6654e843842e: true
       guid: c5227c2d-b56f-468b-b88a-6654e843842e
-      modifiers: []
+      implementation: 1
+      modifiers:
+      - name: Multiple Tongues
+        description: The kingfissure worm has three tongues. A tongue is a 5 x 1 line within 1 of the kingfissure worm, has 35 Stamina, psychic immunity all, and can't be force moved. Each tongue enables the kingfissure worm to grab one Size-3 or smaller creature or object, and can only be targeted by strikes and abilities while it's grabbing a target.
+        __typeName: CharacterModifier
+        attribute: 7a91dad1-97f4-4411-b326-425d58bb2bb2
+        behavior: attribute
+        domains:
+          CharacterFeature:c5227c2d-b56f-468b-b88a-6654e843842e: true
+        guid: 45f9a2f0-f35e-4c49-a2fb-5b0d500a3d0f
+        operation: max
+        source: Trait
+        sourceguid: c5227c2d-b56f-468b-b88a-6654e843842e
+        value: 3
       source: Trait
     - name: Titanic Tunneler
       description: The kingfissure worm can burrow through solid rock at half their burrowing speed and leaves a stable, size 3 tunnel in their wake.
@@ -125,6 +138,7 @@ info:
       domains:
         CharacterFeature:d396abf7-bc0c-4f46-9d8b-0bef6f451830: true
       guid: d396abf7-bc0c-4f46-9d8b-0bef6f451830
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Seismic King
@@ -133,6 +147,7 @@ info:
       domains:
         CharacterFeature:663cfb13-04a9-4c75-b65b-7d9dfd0dfc05: true
       guid: 663cfb13-04a9-4c75-b65b-7d9dfd0dfc05
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Swallowed
@@ -141,6 +156,7 @@ info:
       domains:
         CharacterFeature:31cff03a-ecbf-4da0-9a78-a96e9342b0d2: true
       guid: 31cff03a-ecbf-4da0-9a78-a96e9342b0d2
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Unstoppable Crawler
@@ -149,6 +165,7 @@ info:
       domains:
         CharacterFeature:5e819fe8-6852-4f04-a892-20c34bcfe1ea: true
       guid: 5e819fe8-6852-4f04-a892-20c34bcfe1ea
+      implementation: 1
       modifiers: []
       source: Trait
     - name: Solo Monster
@@ -315,6 +332,12 @@ info:
         - 13 damage; M<3 grabbed
         - 18 damage; M<4 grabbed
         - 22 damage; M<5 grabbed and the target takes a bane on the Escape Grab maneuver
+      - __typeName: ActivatedAbilityApplyRidersBehavior
+        conditionid: 70504ebe-3899-41d3-9f60-74b52ce35e39
+        filterTarget: not Cast.PassesPotency(Target, "M", 5)
+        riderid: 6906316a-26fe-4101-9a4b-60192b77c270
+        tiersSelected:
+        - 3
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -331,7 +354,7 @@ info:
         Strike: true
         Weapon: true
       modifiers: []
-      numTargets: 1
+      numTargets: 3
       range: 5
       repeatTargets: false
       targetType: target
@@ -386,7 +409,7 @@ info:
       flavor: ""
       guid: bdd8bdbd-2232-4b97-8edd-f4c2c87d4d19
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 2
       keywords:
         Charge: true
         Melee: true
@@ -410,32 +433,6 @@ info:
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 187
       targetType: target
-    - name: Swallow
-      description: The target becomes swallowed (see Swallowed).
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors: []
-      categorization: Heroic Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 5034f951-bccf-4157-a3dc-4f9b08fcf60e
-      iconid: ui-icons/skills/1.png
-      implementation: 0
-      keywords:
-        "%E2%80%93": true
-      modifiers: []
-      numTargets: "1"
-      range: 1
-      repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 2
-      targetType: self
     - name: Tongue Whip
       description: The kingfissure worm slams what they're grabbing against the target, dealing 13 damage to both. The kingfissure worm deals an additional 5 damage if they use the ranged distance and they release the grabbed creature or object.
       __typeName: ActivatedAbility
@@ -452,7 +449,7 @@ info:
       flavor: ""
       guid: b63ccac5-61ab-45e1-af79-2a6e5cb75187
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Melee: true
         Ranged: true
@@ -480,7 +477,7 @@ info:
       flavor: ""
       guid: c42fedf2-ed97-4dca-8f86-da706c202c32
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords: []
       modifiers: []
       numTargets: 1
@@ -503,7 +500,7 @@ info:
       flavor: ""
       guid: 6e00e9cf-b52f-4f65-88a4-89ad618cd069
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Area: true
         Weapon: true
@@ -534,7 +531,7 @@ info:
       flavor: ""
       guid: 0cee9b62-9161-47ca-8af4-b2a66155350d
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Weapon: true
       modifiers: []
@@ -570,15 +567,17 @@ info:
       flavor: ""
       guid: 8267f93b-f5d6-4a61-974e-79d959dcf7c4
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 1
       keywords:
         Area: true
         Weapon: true
       modifiers: []
       numTargets: 1
-      range: 1
+      objectTarget: true
+      range: 5
       repeatTargets: false
-      targetType: self
+      targetAllegiance: enemy
+      targetType: all
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -590,6 +589,7 @@ info:
         The target is swallowed (see Swallowed).
       __typeName: ActivatedAbility
       abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors: []
       categorization: Heroic Ability
       display:
@@ -600,14 +600,14 @@ info:
       flavor: ""
       guid: 482b3e17-500c-4d72-bf9b-26d0d42685af
       iconid: ui-icons/skills/1.png
-      implementation: 0
+      implementation: 1
       keywords:
         Melee: true
       modifiers: []
       numTargets: 1
       range: 1
       repeatTargets: false
-      resourceCost: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2
       sourceReference:
         __typeName: SourceReference
