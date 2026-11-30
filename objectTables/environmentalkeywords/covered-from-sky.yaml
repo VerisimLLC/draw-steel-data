@@ -1,0 +1,44 @@
+id: 1e58323c-302a-424b-882a-2a8072b4c7c9
+name: Covered From Sky
+description: Something overhead covers this area. Creatures here are not exposed to the sky, and weather does not reach it.
+_table: environmentalKeywords
+__typeName: EnvironmentalKeyword
+coversSky: true
+ctime: 1796034814462
+display:
+  bgcolor: "#5f7d96"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+guid: 1b532ef4-92fe-4086-805c-fbb97eef287f
+iconid: ui-icons/skills/1.png
+implementation: 4
+modifiers: []
+mtime: 1796034814462
+script: |-
+  --Covered From Sky: an awning, a roof, an overhang. The keyword's Covers the
+  --Sky flag keeps creatures here from being Exposed To Sky (so Rainfall does
+  --not soak them); this script also keeps weather off its tiles, so rain and
+  --snow stop at its edge. Client-local, like every zone script.
+
+  local def = {}
+
+  def.create = function(zone)
+    zone.data.shelter = dmhub.CreateWeatherShelter{ locs = zone.locs }
+  end
+
+  def.locsChanged = function(zone)
+    if zone.data.shelter ~= nil then
+      zone.data.shelter:SetLocs(zone.locs)
+    end
+  end
+
+  def.destroy = function(zone)
+    if zone.data.shelter ~= nil then
+      zone.data.shelter:Destroy()
+      zone.data.shelter = nil
+    end
+  end
+
+  return def
+source: Environmental Keyword
