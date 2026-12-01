@@ -41,6 +41,12 @@ diffed, and re-imported independently of the engine and the codex mod that surro
   `id:` field *inside* the file, not the filename.
 - Most files carry: `__typeName` (the DMHub C# type this deserializes into), `id`,
   `ctime`/`mtime` (creation/modification epoch millis), and a type-specific body.
+- **Bump `mtime` whenever you edit a file by hand.** Modules and games that override an
+  asset only receive our later rules changes when our `mtime` is newer than their copy, so
+  an edit that keeps the old `mtime` never reaches them. The app stamps it when it saves;
+  for hand edits, the codex repo's `tools/data/stamp_mtime.py` stamps every changed file,
+  and its `tools/data/git-hooks/install.sh` installs a pre-commit hook here that blocks
+  an edit committed without a new `mtime`.
 - A folder may contain a **`_meta.yaml`** (folder metadata, e.g. `id: classes`) — it is
   not a content item and is excluded from the manifest counts.
 
