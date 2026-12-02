@@ -71,16 +71,211 @@ info:
         baseValue: 2
     characterFeatures:
     - name: That's Our Opening!
-      description: The Director gains 1 malice whenever Aeolyxria inflicts a condition on an enemy.
+      description: The Director gains 1 Malice whenever Aeolyxria imposes a condition on an enemy.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:ae56a93e-da2d-4959-b464-28ac5dae5797: true
       guid: ae56a93e-da2d-4959-b464-28ac5dae5797
-      implementation: 1
-      modifiers: []
+      implementation: 4
+      modifiers:
+      - name: That's Our Opening!
+        description: The Director gains 1 Malice whenever Aeolyxria imposes a condition on an enemy.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:ae56a93e-da2d-4959-b464-28ac5dae5797: true
+        guid: acf60616-9a0c-46fa-a251-1b987097b15b
+        source: Trait
+        sourceguid: ae56a93e-da2d-4959-b464-28ac5dae5797
+        triggeredAbility:
+          name: That's Our Opening!
+          description: The Director gains 1 Malice whenever Aeolyxria imposes a condition on an enemy.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: caster
+            rule: the director gains 1 malice
+          conditionFormula: HasAttacker and Attacker.id = Self.id
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: c7a7f892-ae6a-4bea-b054-f4a5b9b91c2c
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 86
+          strain: []
+          subject: enemy
+          targetType: self
+          trigger: inflictcondition
+          triggerPrompt: "Aeolyxria imposed a condition on an enemy: the Director gains 1 Malice."
+          whenActive: combat
       source: Trait
+    - name: Blood For Blood
+      description: "Trigger: An ally is made bleeding by the target."
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:236223b0-e1e3-4b54-bb2f-8cc1cedc7636: true
+      guid: 236223b0-e1e3-4b54-bb2f-8cc1cedc7636
+      implementation: 4
+      modifiers:
+      - name: Blood For Blood
+        description: "Trigger: An ally is made bleeding by the target."
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:236223b0-e1e3-4b54-bb2f-8cc1cedc7636: true
+        guid: d351923f-2a4f-48a7-b8c2-a1369204b06e
+        source: Trait
+        sourceguid: 236223b0-e1e3-4b54-bb2f-8cc1cedc7636
+        triggeredAbility:
+          name: Blood For Blood
+          description: "Trigger: An ally is made bleeding by the target."
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityPowerRollBehavior
+            roll: 2d10 + Highest Characteristic
+            tiers:
+            - 7 poison damage; A<2 bleeding (save ends)
+            - 12 poison damage; A<3 bleeding (save ends)
+            - 15 poison damage; bleeding (save ends)
+          conditionFormula: Condition = "Bleeding" and HasAttacker and Attacker.Distance(Self) <= 5
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: dff45aed-ec87-4800-b0ef-9a33f7d3e9ea
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords:
+            Ranged: true
+            Weapon: true
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 5
+          repeatTargets: false
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 86
+          strain: []
+          subject: allies
+          targetType: attacker
+          trigger: inflictcondition
+          triggerPrompt: An ally was made bleeding by a creature within 5 squares. Use Blood For Blood against that creature?
+          whenActive: combat
+      source: Trait
+      tags:
+        Trigger: true
+    - name: Elevate (Additional Pillars)
+      description: "**1+ Malice:** Aeolyxria creates an additional pillar for each Malice spent."
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:629e2b6e-7b0d-4419-9c79-74ea6074a026: true
+      guid: 629e2b6e-7b0d-4419-9c79-74ea6074a026
+      implementation: 4
+      modifiers:
+      - name: Elevate (Additional Pillars)
+        description: "**1+ Malice:** Aeolyxria creates an additional pillar for each Malice spent."
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:629e2b6e-7b0d-4419-9c79-74ea6074a026: true
+        guid: 19040784-fb25-4c11-8b4d-52c64f5f170d
+        source: Trait
+        sourceguid: 629e2b6e-7b0d-4419-9c79-74ea6074a026
+        triggeredAbility:
+          name: Elevate - Additional Pillar
+          description: The ground in a 1-square area within 5 squares rises 5 squares, creating a pillar of dirt. Any creature in the area moves with the ground to its new elevation.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            applyto: caster
+            autoTarget: false
+            customAbility:
+              name: Additional Pillar
+              description: The ground in the area rises 5 squares, creating a pillar of dirt. Any creature in the area moves with the ground to its new elevation.
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityChangeElevationBehavior
+                height: "5"
+                recalculateElevation: true
+                shape: square
+              - __typeName: ActivatedAbilityChangeTerrainBehavior
+                shape: square
+                tileid: "-MBVQqKrE73ix3K9-MjS"
+              categorization: Ability
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 1730c565-80c4-4970-af33-87a4c02b9ad8
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              keywords:
+                Area: true
+                Ranged: true
+              modifiers: []
+              numTargets: "1"
+              range: 5
+              rangeTextOverride: 1 cube within 5
+              repeatTargets: false
+              resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+              resourceNumber: 1
+              targetTextOverride: Special
+              targetType: anyspace
+            promptText: Choose where the additional pillar rises.
+          conditionFormula: (Used Ability.Name = "Elevate" or Used Ability.Name = "Additional Pillar") and Malice >= 1
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 1732b0c3-2340-4f2e-927d-8d526ee346de
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 86
+          strain: []
+          targetType: self
+          trigger: finishability
+          triggerPrompt: "Spend 1+ Malice: Create an additional pillar for each 1 Malice spent."
+          whenActive: always
+      source: Trait
+      tags:
+        Hidden: true
     cr: 6
     creatureSize: 1M
+    innateLanguages:
+      9f8bf21e-a483-46e7-aa12-dbe63591d928: true # Caelian
+      ba8d6dd2-7a18-4b47-9c8e-c2e989f60765: true # The First Language
     damage_taken: 0
     equipment: []
     ev: 32
@@ -163,12 +358,17 @@ info:
       numTargets: 2
       range: 10
       repeatTargets: false
+      sourceReference:
+        __typeName: SourceReference
+        docid: cc66844a-04d0-49a0-8687-65ef83b15363
+        page: 86
       targetFilter: Enemy
       targetType: target
     - name: Experimental Treasure
       description: |-
         The first time in an encounter that Aeolyxria makes a power roll for this ability, she can subsequently use the outcome of that roll instead of rolling whenever she uses this ability until the end of the encounter.
-        **Spend Malice**: The ability targets one additional target for each 2 Malice spent.
+
+        **2+ Malice:** The ability targets one additional target for each 2 Malice spent.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -179,6 +379,19 @@ info:
         - The target regains 10 Stamina.
         - 12 corruption damage; A<2 weakened (save ends)
         - 12 lightning damage; A<2 bleeding (save ends)
+      - __typeName: ActivatedAbilityHealBehavior
+        applyto: targets
+        roll: "10"
+        tiersSelected:
+        - 1
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: eoe
+        filterTarget: Stacks("Experimental Treasure Stored Outcome") = 0
+        ongoingEffect: be98b0cd-96a3-4bd4-a03f-ed588ff7075d
+        ongoingEffectCustom: false
+        ongoingEffectSource: specific
+        stacks: Cast.Tier
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -188,60 +401,208 @@ info:
       flavor: ""
       guid: 9695ce45-e663-415c-aa98-b0f5a9a0a916
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 4
       keywords:
         Magic: true
         Ranged: true
         Strike: true
       modifiers: []
-      numTargets: 2
+      modeList:
+      - text: Roll
+        rules: Make the power roll against two creatures or objects.
+      - hasAbility: true
+        condition: Malice >= 2
+        rules: Make the power roll; the ability targets one additional target for each 2 Malice spent.
+        text: 2+ Malice
+        variation:
+          name: Experimental Treasure
+          description: |-
+            The first time in an encounter that Aeolyxria makes a power roll for this ability, she can subsequently use the outcome of that roll instead of rolling whenever she uses this ability until the end of the encounter.
+
+            **2+ Malice:** The ability targets one additional target for each 2 Malice spent.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+          behaviors:
+          - __typeName: ActivatedAbilityPowerRollBehavior
+            roll: 2d10 + Highest Characteristic
+            tiers:
+            - The target regains 10 Stamina.
+            - 12 corruption damage; A<2 weakened (save ends)
+            - 12 lightning damage; A<2 bleeding (save ends)
+          - __typeName: ActivatedAbilityHealBehavior
+            applyto: targets
+            roll: "10"
+            tiersSelected:
+            - 1
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            applyto: caster
+            duration: eoe
+            filterTarget: Stacks("Experimental Treasure Stored Outcome") = 0
+            ongoingEffect: be98b0cd-96a3-4bd4-a03f-ed588ff7075d
+            ongoingEffectCustom: false
+            ongoingEffectSource: specific
+            stacks: Cast.Tier
+          categorization: Ability
+          channelDescription: The ability targets one additional target for each 2 Malice spent.
+          channelIncrement: 2
+          channeledResource: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: 3e7d53ea-0d97-401f-b9d5-3eb557c979f4
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords:
+            Magic: true
+            Ranged: true
+            Strike: true
+          modifiers: []
+          numTargets: "2 + Charges"
+          objectTarget: true
+          range: 10
+          repeatTargets: false
+          resourceCost: none
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 86
+          targetType: target
+      - hasAbility: true
+        condition: Stacks("Experimental Treasure Stored Outcome") >= 1
+        rules: Use the stored outcome instead of rolling.
+        text: Use Stored Outcome
+        variation:
+          name: Experimental Treasure
+          description: |-
+            The first time in an encounter that Aeolyxria makes a power roll for this ability, she can subsequently use the outcome of that roll instead of rolling whenever she uses this ability until the end of the encounter.
+
+            **2+ Malice:** The ability targets one additional target for each 2 Malice spent.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+          behaviors:
+          - __typeName: ActivatedAbilityHealBehavior
+            applyto: targets
+            filterTarget: Caster.Stacks("Experimental Treasure Stored Outcome") = 1
+            roll: "10"
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: targets
+            filterTarget: Caster.Stacks("Experimental Treasure Stored Outcome") = 2
+            rule: 12 corruption damage; A<2 weakened (save ends)
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: targets
+            filterTarget: Caster.Stacks("Experimental Treasure Stored Outcome") >= 3
+            rule: 12 lightning damage; A<2 bleeding (save ends)
+          categorization: Ability
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: fca18acc-29df-4521-8957-57f6fb2fa8c1
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords:
+            Magic: true
+            Ranged: true
+            Strike: true
+          modifiers: []
+          numTargets: "2"
+          objectTarget: true
+          range: 10
+          repeatTargets: false
+          resourceCost: none
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 86
+          targetType: target
+      - hasAbility: true
+        condition: Stacks("Experimental Treasure Stored Outcome") >= 1 and Malice >= 2
+        rules: Use the stored outcome instead of rolling; one additional target for each 2 Malice spent.
+        text: Stored Outcome + 2+ Malice
+        variation:
+          name: Experimental Treasure
+          description: |-
+            The first time in an encounter that Aeolyxria makes a power roll for this ability, she can subsequently use the outcome of that roll instead of rolling whenever she uses this ability until the end of the encounter.
+
+            **2+ Malice:** The ability targets one additional target for each 2 Malice spent.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+          behaviors:
+          - __typeName: ActivatedAbilityHealBehavior
+            applyto: targets
+            filterTarget: Caster.Stacks("Experimental Treasure Stored Outcome") = 1
+            roll: "10"
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: targets
+            filterTarget: Caster.Stacks("Experimental Treasure Stored Outcome") = 2
+            rule: 12 corruption damage; A<2 weakened (save ends)
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: targets
+            filterTarget: Caster.Stacks("Experimental Treasure Stored Outcome") >= 3
+            rule: 12 lightning damage; A<2 bleeding (save ends)
+          categorization: Ability
+          channelDescription: The ability targets one additional target for each 2 Malice spent.
+          channelIncrement: 2
+          channeledResource: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: 5d0e3c1a-7b2f-4e8a-9c61-2f4b8d7a1e35
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords:
+            Magic: true
+            Ranged: true
+            Strike: true
+          modifiers: []
+          numTargets: "2 + Charges"
+          objectTarget: true
+          range: 10
+          repeatTargets: false
+          resourceCost: none
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 86
+          targetType: target
+      multipleModes: true
+      numTargets: "2"
       objectTarget: true
       range: 10
       repeatTargets: false
+      resourceCost: none
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 86
       targetType: target
-    - name: Blood For Blood
-      description: ""
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - 7 poison damage; A<2 bleeding (save ends)
-        - 12 poison damage; A<3 bleeding (save ends)
-        - 15 poison damage; bleeding (save ends)
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      flavor: ""
-      guid: f0d933ae-5e11-44fa-aa8b-b84977a5149e
-      iconid: ui-icons/skills/1.png
-      implementation: 4
-      keywords:
-        Ranged: true
-        Weapon: true
-      modifiers: []
-      numTargets: 1
-      range: 5
-      repeatTargets: false
-      targetType: target
     - name: Elevate
       description: |-
         The ground in the area rises 5 squares, creating a pillar of dirt. Any creature in the area moves with the ground to its new elevation.
 
-        **Spend Malice**: Aeolyxria creates an additional pillar for each Malice spent.
+        **1+ Malice:** Aeolyxria creates an additional pillar for each Malice spent.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityChangeElevationBehavior
+        height: "5"
+        recalculateElevation: true
+        shape: square
+      - __typeName: ActivatedAbilityChangeTerrainBehavior
+        shape: square
+        tileid: "-MBVQqKrE73ix3K9-MjS"
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -251,14 +612,14 @@ info:
       flavor: ""
       guid: b411d363-11c1-41ea-8092-d547b0152325
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
       keywords:
         Area: true
         Ranged: true
       modifiers: []
       numTargets: 1
-      radius: 1
       range: 5
+      rangeTextOverride: 1 cube within 5
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2
@@ -266,7 +627,8 @@ info:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 86
-      targetType: cube
+      targetTextOverride: Special
+      targetType: anyspace
     innateAttacks: []
     keywords:
       Draconian: true
@@ -311,6 +673,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 28c2009a-45ca-49bc-874a-ad4bedce74a3
-mtime: 1796066933000
+mtime: 1796143749847
 ord: 0
 parentFolder: 9c6966f1-7896-4854-a485-664d5d643aee
