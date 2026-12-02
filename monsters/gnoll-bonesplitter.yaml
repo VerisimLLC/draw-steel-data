@@ -274,7 +274,7 @@ info:
         __typeName: CharacterModifier
         activatedAbility:
           name: Bonesplitter's Cackletongue
-          description: Each target makes a melee free strike. Targets who haven't used a cackletongue maneuver on this turn use it immediately at no cost.
+          description: Up to three targets can make a free strike. If any target hasn't used their own Cackletongue maneuver on this turn, they can use it immediately at no cost.
           __typeName: ActivatedAbility
           abilityType: none
           actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -359,7 +359,8 @@ info:
           guid: 9345fe76-74ac-4950-bbff-950cf3f96229
           iconid: ui-icons/skills/1.png
           implementation: 4
-          keywords: []
+          keywords:
+            Area: true
           modifiers: []
           numTargets: 3
           objectTarget: false
@@ -456,7 +457,7 @@ info:
         - 8 damage; grabbed; M<2 the target takes a bane on the Escape Grab maneuver.
       - __typeName: ActivatedAbilityApplyRidersBehavior
         conditionid: 70504ebe-3899-41d3-9f60-74b52ce35e39
-        filterTarget: ""
+        filterTarget: not Passes Potency("M", Caster.Strong)
         riderid: 6906316a-26fe-4101-9a4b-60192b77c270
         tiersSelected:
         - 3
@@ -479,6 +480,7 @@ info:
       - condition: Number of Creatures Grabbed > 0
         hasAbility: true
         rules: While the bonesplitter has a target grabbed, they can’t use Three-Tail Flail against another target.
+        targetCondition: Target.Conditions has "Grabbed" and Target.ConditionCaster("Grabbed") = Self
         text: Creature Grabbed
         variation:
           name: Three-Tail Flail
@@ -496,6 +498,12 @@ info:
             - 5 damage; push 2
             - 6 damage; push 2
             - 8 damage; grabbed; M<2 the target takes a bane on the Escape Grab maneuver
+          - __typeName: ActivatedAbilityApplyRidersBehavior
+            conditionid: 70504ebe-3899-41d3-9f60-74b52ce35e39
+            filterTarget: not Passes Potency("M", Caster.Strong)
+            riderid: 6906316a-26fe-4101-9a4b-60192b77c270
+            tiersSelected:
+            - 3
           categorization: Signature Ability
           display:
             bgcolor: "#ffffffff"
@@ -513,7 +521,7 @@ info:
           reasonedFilters: []
           repeatTargets: false
           strain: []
-          targetFilter: Conditions has "Grabbed"
+          targetFilter: Conditions has "Grabbed" and ConditionCaster("Grabbed") = Caster
           targetType: target
       - condition: Number of Creatures Grabbed = 0
         rules: The normal use of this ability
@@ -580,6 +588,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: e2f72497-a713-4a5a-8feb-015ac4048f6d
-mtime: 1790317514000
+mtime: 1796170623347
 ord: 0
 parentFolder: 820ecf96-578b-4508-8e79-c0fee75ec35e

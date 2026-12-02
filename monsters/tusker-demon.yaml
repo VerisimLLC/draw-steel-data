@@ -115,7 +115,7 @@ info:
     availableTriggers: []
     characterFeatures:
     - name: Trample
-      description: The tusker demon can move through enemies and objects at normal speed. When the tusker enters a creature's space for the first time on their turn, the creature takes 5 damage. The tusker demon can end their turn in a prone size 1 creature's space, preventing the creature from getting up.
+      description: The tusker demon can move through enemies at normal speed. When the tusker enters a creature's space for the first time on their turn, the creature takes 5 damage. The tusker demon can end their turn in a prone size 1 creature's space, preventing the creature from getting up.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:88b17c7e-ddc9-4bb9-b3c8-bf13ac3a1135: true
@@ -123,7 +123,7 @@ info:
       implementation: 4
       modifiers:
       - name: Trample
-        description: The tusker demon moves through enemies and objects at normal speed.
+        description: The tusker demon moves through enemies at normal speed.
         __typeName: CharacterModifier
         attribute: 112b8524-f15d-4d3b-84d7-a8aaa5997bb8
         behavior: attribute
@@ -134,14 +134,12 @@ info:
         sourceguid: 88b17c7e-ddc9-4bb9-b3c8-bf13ac3a1135
         value: 1
       - name: Trample
-        description: The first creature the tusker demon moves through takes 5 damage.
+        description: A creature the tusker demon moves through takes 5 damage.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
           CharacterFeature:88b17c7e-ddc9-4bb9-b3c8-bf13ac3a1135: true
-        filterCondition: Self.Your Turn
         guid: e0f74914-4090-4045-a08f-403529626b34
-        resourceRefreshType: turn
         source: Trait
         sourceguid: 88b17c7e-ddc9-4bb9-b3c8-bf13ac3a1135
         triggeredAbility:
@@ -154,7 +152,6 @@ info:
             filterTarget: ""
             roll: "5"
           castImmediately: true
-          conditionFormula: First
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -163,6 +160,7 @@ info:
           guid: f4a99c43-99aa-49a7-be7e-56e3fd9ce0ec
           iconid: ui-icons/skills/1.png
           implementation: 4
+          mandatory: true
           modifiers: []
           numTargets: "1"
           objectTarget: false
@@ -171,11 +169,7 @@ info:
           strain: []
           targetType: target
           trigger: movethrough
-          triggerPrompt: The first creature the tusker demon moves through takes 5 damage.
-          usageLimitOptions:
-            charges: "1"
-            resourceRefreshType: turn
-            resourceid: e0f74914-4090-4045-a08f-403529626b34
+          triggerPrompt: A creature the tusker demon moves through takes 5 damage.
       - name: Trample
         description: A prone size 1 creature in the tusker demon's space cannot stand up.
         __typeName: CharacterModifier
@@ -271,7 +265,7 @@ info:
         CharacterFeature:06879000-252a-4718-bb69-c8ee35fe8c41: true
         CharacterFeature:308cf188-67ed-475e-906a-74e7a1659082: true
       guid: 06879000-252a-4718-bb69-c8ee35fe8c41
-      implementation: 4
+      implementation: 3
       modifiers:
       - name: Vengeful Tusker
         description: |-
@@ -364,7 +358,7 @@ info:
               targetType: self
             invokeOnCaster: true
             namedAbility: Charge
-          conditionFormula: Attacker.Distance(Self) <= 7
+          conditionFormula: Has Attacker and not Friends(Self, Attacker) and Attacker.Distance(Self) <= 7
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -558,6 +552,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 1a5d78c1-ed64-4197-bc59-ccffe0243738
-mtime: 1790317514000
+mtime: 1796170623347
 ord: 0
 parentFolder: 820ecf96-578b-4508-8e79-c0fee75ec35e

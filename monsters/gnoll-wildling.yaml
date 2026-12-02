@@ -93,7 +93,7 @@ info:
     availableTriggers: []
     characterFeatures:
     - name: Death Circle
-      description: Whenever a non-minion ally within 7 is reduced to 0 Stamina, the wildling moves up to their speed.
+      description: Whenever a non-minion ally within 7 squares of the wildling is reduced to 0 Stamina, the wildling can move up to their speed.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:b111171b-58d9-4dd2-9917-d61efb4ce802: true
@@ -101,7 +101,7 @@ info:
       implementation: 4
       modifiers:
       - name: Death Circle
-        description: Whenever a non-minion ally within 7 is reduced to 0 Stamina, the wildling moves up to their speed.
+        description: Whenever a non-minion ally within 7 squares of the wildling is reduced to 0 Stamina, the wildling can move up to their speed.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -259,31 +259,42 @@ info:
         - 3 damage
         - 5 damage; the wildling can make a free strike against a creature adjacent to the target
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
-        applyto: caster
+        applyto: targets
+        invokeOnCaster: true
+        rangeOrigin: parent_primary_target
+        tiersSelected:
+        - 3
+        promptText: Make a free strike against a creature adjacent to the target
+        standardAbilityParams:
+          targetid: "<<Target.ID>>"
         customAbility:
-          name: Invoked Ability
+          name: Flail Free Strike
           description: ""
           __typeName: ActivatedAbility
           abilityType: none
-          behaviors: []
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: standard
+            applyto: caster
+            invokeOnCaster: true
+            standardAbility: 491c36e6-a36b-47be-9134-788b071fa7ca
+            standardAbilityParams:
+              targetid: "<<Cast.PrimaryTarget.id>>"
+          categorization: Hidden
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: eb61449e-dd2f-44bf-b6cf-ec0c3bb47d55
+          guid: d3540ba4-2ea4-4fd4-9fdd-15ca494e73e2
           iconid: ui-icons/skills/1.png
           modifiers: []
           numTargets: "1"
+          objectTarget: false
           range: 1
           repeatTargets: false
-          targetType: self
-        invokeOnCaster: false
-        promptText: Make a free strike against a creature adjacent to the target
-        standardAbility: 0ca5fc04-6068-4f47-b5c6-936d3a595f24
-        tiersSelected:
-        - 3
+          targetFilter: not (Target.ID = <<targetid>>)
+          targetType: target
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -355,6 +366,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 19ca8795-4690-44a3-87c3-2b1763332c9d
-mtime: 1796066933000
+mtime: 1796170623347
 ord: 0
 parentFolder: 820ecf96-578b-4508-8e79-c0fee75ec35e
