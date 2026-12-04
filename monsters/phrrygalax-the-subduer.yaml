@@ -110,8 +110,707 @@ info:
           trigger: savefail
           whenActive: always
       source: Trait
+    - name: Armor of the Ancients
+      description: 'Trigger: Phrrygalax takes acid, cold, corruption, fire, lightning, or poison damage. Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.'
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+      guid: 11333e5a-6931-4bfa-b29e-778131d52133
+      implementation: 3
+      modifiers:
+      - name: Armor of the Ancients (Acid)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: 14b8203d-9edb-4494-9cff-499595296dc3
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients
+            applyto: caster
+            code: |
+              -- Armor of the Ancients. The losehitpoints trigger fires after the damage lands, so
+              -- this gives back what the hit took, heals the same amount, then moves his immunity to
+              -- the triggering damage type. A script because YAML cannot undo damage or retype immunity.
+              -- Each damage type has its own copy of this trigger (so its prompt can name the type);
+              -- all six run this same script.
+              local props = casterToken.properties
+              local lost = tonumber(symbols.damage) or 0
+              local full = tonumber(symbols.fulldamage) or lost
+              local dtype = string.lower(tostring(symbols.damagetype or ""))
+              if full <= 0 then
+                  return
+              end
+              local before = props:CurrentHitpoints()
+              local oldType = nil
+              local value = 0
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- Takes no damage: restore the Stamina and temporary Stamina the hit removed.
+                      props.damage_taken = math.max(0, props.damage_taken - lost)
+                      local absorbed = full - lost
+                      if absorbed > 0 then
+                          props:SetTemporaryHitpoints(props:TemporaryHitpoints() + absorbed, "Armor of the Ancients")
+                      end
+                      -- Instead regains the same amount of Stamina.
+                      props:Heal(full, "Armor of the Ancients")
+                      -- Swap: his immunity (a Damage Reduction entry) keeps its value, takes the new type.
+                      if dtype == "" or dtype == "untyped" then
+                          return
+                      end
+                      local list = {}
+                      for _, entry in ipairs(props:try_get("resistances") or {}) do
+                          if oldType == nil and entry.apply == "Damage Reduction" and (tonumber(entry.dr) or 0) > 0 then
+                              oldType = tostring(entry.damageType)
+                              value = tonumber(entry.dr) or 0
+                              local copy = DeepCopy(entry)
+                              copy.damageType = dtype
+                              list[#list + 1] = copy
+                          else
+                              list[#list + 1] = entry
+                          end
+                      end
+                      if oldType ~= nil then
+                          props.resistances = list
+                      end
+                  end,
+              }
+
+              -- Action log card + History line, so the table can see what the trigger did.
+              local regained = props:CurrentHitpoints() - before - lost
+              local note = string.format("Negated %d %s damage", full, dtype)
+              if regained > 0 then
+                  note = note .. string.format(" and regained %d Stamina", regained)
+              else
+                  note = note .. " (already at full Stamina, so none regained)"
+              end
+              if oldType ~= nil then
+                  note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
+              end
+              ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          conditionFormula: DamageType = "acid"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 6021da74-f30c-4812-b8a2-a7622c042195
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          targetType: self
+          trigger: losehitpoints
+          triggerPrompt: 'Phrrygalax took acid damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to acid {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+      - name: Armor of the Ancients (Cold)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: fb760408-d1c5-47a8-99e1-eaec0d5bb8b7
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients
+            applyto: caster
+            code: |
+              -- Armor of the Ancients. The losehitpoints trigger fires after the damage lands, so
+              -- this gives back what the hit took, heals the same amount, then moves his immunity to
+              -- the triggering damage type. A script because YAML cannot undo damage or retype immunity.
+              -- Each damage type has its own copy of this trigger (so its prompt can name the type);
+              -- all six run this same script.
+              local props = casterToken.properties
+              local lost = tonumber(symbols.damage) or 0
+              local full = tonumber(symbols.fulldamage) or lost
+              local dtype = string.lower(tostring(symbols.damagetype or ""))
+              if full <= 0 then
+                  return
+              end
+              local before = props:CurrentHitpoints()
+              local oldType = nil
+              local value = 0
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- Takes no damage: restore the Stamina and temporary Stamina the hit removed.
+                      props.damage_taken = math.max(0, props.damage_taken - lost)
+                      local absorbed = full - lost
+                      if absorbed > 0 then
+                          props:SetTemporaryHitpoints(props:TemporaryHitpoints() + absorbed, "Armor of the Ancients")
+                      end
+                      -- Instead regains the same amount of Stamina.
+                      props:Heal(full, "Armor of the Ancients")
+                      -- Swap: his immunity (a Damage Reduction entry) keeps its value, takes the new type.
+                      if dtype == "" or dtype == "untyped" then
+                          return
+                      end
+                      local list = {}
+                      for _, entry in ipairs(props:try_get("resistances") or {}) do
+                          if oldType == nil and entry.apply == "Damage Reduction" and (tonumber(entry.dr) or 0) > 0 then
+                              oldType = tostring(entry.damageType)
+                              value = tonumber(entry.dr) or 0
+                              local copy = DeepCopy(entry)
+                              copy.damageType = dtype
+                              list[#list + 1] = copy
+                          else
+                              list[#list + 1] = entry
+                          end
+                      end
+                      if oldType ~= nil then
+                          props.resistances = list
+                      end
+                  end,
+              }
+
+              -- Action log card + History line, so the table can see what the trigger did.
+              local regained = props:CurrentHitpoints() - before - lost
+              local note = string.format("Negated %d %s damage", full, dtype)
+              if regained > 0 then
+                  note = note .. string.format(" and regained %d Stamina", regained)
+              else
+                  note = note .. " (already at full Stamina, so none regained)"
+              end
+              if oldType ~= nil then
+                  note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
+              end
+              ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          conditionFormula: DamageType = "cold"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: d1e53804-9672-4ef9-9693-3f43b157d674
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          targetType: self
+          trigger: losehitpoints
+          triggerPrompt: 'Phrrygalax took cold damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to cold {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+      - name: Armor of the Ancients (Corruption)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: 7451a5d2-5e9a-4529-aa09-6e5e3327e30e
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients
+            applyto: caster
+            code: |
+              -- Armor of the Ancients. The losehitpoints trigger fires after the damage lands, so
+              -- this gives back what the hit took, heals the same amount, then moves his immunity to
+              -- the triggering damage type. A script because YAML cannot undo damage or retype immunity.
+              -- Each damage type has its own copy of this trigger (so its prompt can name the type);
+              -- all six run this same script.
+              local props = casterToken.properties
+              local lost = tonumber(symbols.damage) or 0
+              local full = tonumber(symbols.fulldamage) or lost
+              local dtype = string.lower(tostring(symbols.damagetype or ""))
+              if full <= 0 then
+                  return
+              end
+              local before = props:CurrentHitpoints()
+              local oldType = nil
+              local value = 0
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- Takes no damage: restore the Stamina and temporary Stamina the hit removed.
+                      props.damage_taken = math.max(0, props.damage_taken - lost)
+                      local absorbed = full - lost
+                      if absorbed > 0 then
+                          props:SetTemporaryHitpoints(props:TemporaryHitpoints() + absorbed, "Armor of the Ancients")
+                      end
+                      -- Instead regains the same amount of Stamina.
+                      props:Heal(full, "Armor of the Ancients")
+                      -- Swap: his immunity (a Damage Reduction entry) keeps its value, takes the new type.
+                      if dtype == "" or dtype == "untyped" then
+                          return
+                      end
+                      local list = {}
+                      for _, entry in ipairs(props:try_get("resistances") or {}) do
+                          if oldType == nil and entry.apply == "Damage Reduction" and (tonumber(entry.dr) or 0) > 0 then
+                              oldType = tostring(entry.damageType)
+                              value = tonumber(entry.dr) or 0
+                              local copy = DeepCopy(entry)
+                              copy.damageType = dtype
+                              list[#list + 1] = copy
+                          else
+                              list[#list + 1] = entry
+                          end
+                      end
+                      if oldType ~= nil then
+                          props.resistances = list
+                      end
+                  end,
+              }
+
+              -- Action log card + History line, so the table can see what the trigger did.
+              local regained = props:CurrentHitpoints() - before - lost
+              local note = string.format("Negated %d %s damage", full, dtype)
+              if regained > 0 then
+                  note = note .. string.format(" and regained %d Stamina", regained)
+              else
+                  note = note .. " (already at full Stamina, so none regained)"
+              end
+              if oldType ~= nil then
+                  note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
+              end
+              ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          conditionFormula: DamageType = "corruption"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 94085505-6aaf-4a4a-86c6-1735156776c7
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          targetType: self
+          trigger: losehitpoints
+          triggerPrompt: 'Phrrygalax took corruption damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to corruption {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+      - name: Armor of the Ancients (Fire)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: 7a1c0407-af9c-419a-877d-a2c5dc2256b7
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients
+            applyto: caster
+            code: |
+              -- Armor of the Ancients. The losehitpoints trigger fires after the damage lands, so
+              -- this gives back what the hit took, heals the same amount, then moves his immunity to
+              -- the triggering damage type. A script because YAML cannot undo damage or retype immunity.
+              -- Each damage type has its own copy of this trigger (so its prompt can name the type);
+              -- all six run this same script.
+              local props = casterToken.properties
+              local lost = tonumber(symbols.damage) or 0
+              local full = tonumber(symbols.fulldamage) or lost
+              local dtype = string.lower(tostring(symbols.damagetype or ""))
+              if full <= 0 then
+                  return
+              end
+              local before = props:CurrentHitpoints()
+              local oldType = nil
+              local value = 0
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- Takes no damage: restore the Stamina and temporary Stamina the hit removed.
+                      props.damage_taken = math.max(0, props.damage_taken - lost)
+                      local absorbed = full - lost
+                      if absorbed > 0 then
+                          props:SetTemporaryHitpoints(props:TemporaryHitpoints() + absorbed, "Armor of the Ancients")
+                      end
+                      -- Instead regains the same amount of Stamina.
+                      props:Heal(full, "Armor of the Ancients")
+                      -- Swap: his immunity (a Damage Reduction entry) keeps its value, takes the new type.
+                      if dtype == "" or dtype == "untyped" then
+                          return
+                      end
+                      local list = {}
+                      for _, entry in ipairs(props:try_get("resistances") or {}) do
+                          if oldType == nil and entry.apply == "Damage Reduction" and (tonumber(entry.dr) or 0) > 0 then
+                              oldType = tostring(entry.damageType)
+                              value = tonumber(entry.dr) or 0
+                              local copy = DeepCopy(entry)
+                              copy.damageType = dtype
+                              list[#list + 1] = copy
+                          else
+                              list[#list + 1] = entry
+                          end
+                      end
+                      if oldType ~= nil then
+                          props.resistances = list
+                      end
+                  end,
+              }
+
+              -- Action log card + History line, so the table can see what the trigger did.
+              local regained = props:CurrentHitpoints() - before - lost
+              local note = string.format("Negated %d %s damage", full, dtype)
+              if regained > 0 then
+                  note = note .. string.format(" and regained %d Stamina", regained)
+              else
+                  note = note .. " (already at full Stamina, so none regained)"
+              end
+              if oldType ~= nil then
+                  note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
+              end
+              ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          conditionFormula: DamageType = "fire"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 52b2e557-70f9-4176-86f3-a60b94d229ec
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          targetType: self
+          trigger: losehitpoints
+          triggerPrompt: 'Phrrygalax took fire damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to fire {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+      - name: Armor of the Ancients (Lightning)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: 3c215a68-0237-43a0-9517-a556167542d3
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients
+            applyto: caster
+            code: |
+              -- Armor of the Ancients. The losehitpoints trigger fires after the damage lands, so
+              -- this gives back what the hit took, heals the same amount, then moves his immunity to
+              -- the triggering damage type. A script because YAML cannot undo damage or retype immunity.
+              -- Each damage type has its own copy of this trigger (so its prompt can name the type);
+              -- all six run this same script.
+              local props = casterToken.properties
+              local lost = tonumber(symbols.damage) or 0
+              local full = tonumber(symbols.fulldamage) or lost
+              local dtype = string.lower(tostring(symbols.damagetype or ""))
+              if full <= 0 then
+                  return
+              end
+              local before = props:CurrentHitpoints()
+              local oldType = nil
+              local value = 0
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- Takes no damage: restore the Stamina and temporary Stamina the hit removed.
+                      props.damage_taken = math.max(0, props.damage_taken - lost)
+                      local absorbed = full - lost
+                      if absorbed > 0 then
+                          props:SetTemporaryHitpoints(props:TemporaryHitpoints() + absorbed, "Armor of the Ancients")
+                      end
+                      -- Instead regains the same amount of Stamina.
+                      props:Heal(full, "Armor of the Ancients")
+                      -- Swap: his immunity (a Damage Reduction entry) keeps its value, takes the new type.
+                      if dtype == "" or dtype == "untyped" then
+                          return
+                      end
+                      local list = {}
+                      for _, entry in ipairs(props:try_get("resistances") or {}) do
+                          if oldType == nil and entry.apply == "Damage Reduction" and (tonumber(entry.dr) or 0) > 0 then
+                              oldType = tostring(entry.damageType)
+                              value = tonumber(entry.dr) or 0
+                              local copy = DeepCopy(entry)
+                              copy.damageType = dtype
+                              list[#list + 1] = copy
+                          else
+                              list[#list + 1] = entry
+                          end
+                      end
+                      if oldType ~= nil then
+                          props.resistances = list
+                      end
+                  end,
+              }
+
+              -- Action log card + History line, so the table can see what the trigger did.
+              local regained = props:CurrentHitpoints() - before - lost
+              local note = string.format("Negated %d %s damage", full, dtype)
+              if regained > 0 then
+                  note = note .. string.format(" and regained %d Stamina", regained)
+              else
+                  note = note .. " (already at full Stamina, so none regained)"
+              end
+              if oldType ~= nil then
+                  note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
+              end
+              ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          conditionFormula: DamageType = "lightning"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 7cf993e3-d8a7-41c4-987e-cd40d4671686
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          targetType: self
+          trigger: losehitpoints
+          triggerPrompt: 'Phrrygalax took lightning damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to lightning {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+      - name: Armor of the Ancients (Poison)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: 78c5c417-bd83-4901-b3f2-fa9c3005391d
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax takes no damage and instead regains the same amount of Stamina. He then swaps his current damage immunity with the triggering damage type.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients
+            applyto: caster
+            code: |
+              -- Armor of the Ancients. The losehitpoints trigger fires after the damage lands, so
+              -- this gives back what the hit took, heals the same amount, then moves his immunity to
+              -- the triggering damage type. A script because YAML cannot undo damage or retype immunity.
+              -- Each damage type has its own copy of this trigger (so its prompt can name the type);
+              -- all six run this same script.
+              local props = casterToken.properties
+              local lost = tonumber(symbols.damage) or 0
+              local full = tonumber(symbols.fulldamage) or lost
+              local dtype = string.lower(tostring(symbols.damagetype or ""))
+              if full <= 0 then
+                  return
+              end
+              local before = props:CurrentHitpoints()
+              local oldType = nil
+              local value = 0
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- Takes no damage: restore the Stamina and temporary Stamina the hit removed.
+                      props.damage_taken = math.max(0, props.damage_taken - lost)
+                      local absorbed = full - lost
+                      if absorbed > 0 then
+                          props:SetTemporaryHitpoints(props:TemporaryHitpoints() + absorbed, "Armor of the Ancients")
+                      end
+                      -- Instead regains the same amount of Stamina.
+                      props:Heal(full, "Armor of the Ancients")
+                      -- Swap: his immunity (a Damage Reduction entry) keeps its value, takes the new type.
+                      if dtype == "" or dtype == "untyped" then
+                          return
+                      end
+                      local list = {}
+                      for _, entry in ipairs(props:try_get("resistances") or {}) do
+                          if oldType == nil and entry.apply == "Damage Reduction" and (tonumber(entry.dr) or 0) > 0 then
+                              oldType = tostring(entry.damageType)
+                              value = tonumber(entry.dr) or 0
+                              local copy = DeepCopy(entry)
+                              copy.damageType = dtype
+                              list[#list + 1] = copy
+                          else
+                              list[#list + 1] = entry
+                          end
+                      end
+                      if oldType ~= nil then
+                          props.resistances = list
+                      end
+                  end,
+              }
+
+              -- Action log card + History line, so the table can see what the trigger did.
+              local regained = props:CurrentHitpoints() - before - lost
+              local note = string.format("Negated %d %s damage", full, dtype)
+              if regained > 0 then
+                  note = note .. string.format(" and regained %d Stamina", regained)
+              else
+                  note = note .. " (already at full Stamina, so none regained)"
+              end
+              if oldType ~= nil then
+                  note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
+              end
+              ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          conditionFormula: DamageType = "poison"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 34d0ad20-1cd3-4786-a0cd-8e45a778d038
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          targetType: self
+          trigger: losehitpoints
+          triggerPrompt: 'Phrrygalax took poison damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to poison {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+      source: Trait
+      tags:
+        Trigger: true
+    - name: Still Your Tongue!
+      description: 'Trigger: Phrrygalax hears a creature within 5 squares reciting the oath of Good King Omund''s Dragon Phalanx. Phrrygalax shifts up to his speed and uses Baneful Blade against the triggering creature. That ability deals an extra 7 damage.'
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:98973f51-4904-48f0-a330-b3b038e7c87c: true
+      guid: 98973f51-4904-48f0-a330-b3b038e7c87c
+      implementation: 4
+      modifiers:
+      - name: Still Your Tongue!
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:98973f51-4904-48f0-a330-b3b038e7c87c: true
+        guid: 00d501f8-3bb3-4391-9a34-98e22664fedf
+        source: Trait
+        sourceguid: 98973f51-4904-48f0-a330-b3b038e7c87c
+        triggeredAbility:
+          name: Still Your Tongue!
+          description: Phrrygalax shifts up to his speed and uses Baneful Blade against the triggering creature. That ability deals an extra 7 damage.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: caster
+            rule: shift {Movement Speed}
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            customAbility:
+              name: Baneful Blade
+              description: ""
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityPowerRollBehavior
+                roll: 2d10 + Highest Characteristic
+                tiers:
+                - 17 damage
+                - 23 damage; M<1 bleeding (save ends)
+                - 26 damage; M<2 3 damage, bleeding (save ends)
+              categorization: Hidden
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 5623107d-d0ce-42df-a275-2c6d36702194
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              keywords:
+                Melee: true
+                Strike: true
+                Weapon: true
+              modifiers: []
+              numTargets: "1"
+              objectTarget: true
+              range: 1
+              repeatTargets: false
+              targetType: target
+            filterTarget: Distance(Caster, Target) <= 1
+            invokeOnCaster: true
+            promptText: Use Baneful Blade (+7 damage) against the creature that recited the oath
+            targeting: inherit
+          conditionFormula: Used Ability.Name = "Remember Your Oath"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 46a8504e-eceb-4c63-b496-eb8ccca23120
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          subject: any
+          subjectRange: "5"
+          targetType: subject
+          trigger: useability
+          triggerPrompt: A creature within 5 squares recited the Dragon Phalanx oath. Shift up to Phrrygalax's speed and use Baneful Blade (+7 damage) against them?
+      source: Trait
+      tags:
+        Trigger: true
     cr: 6
     creatureSize: 1L
+    innateLanguages:
+      9f8bf21e-a483-46e7-aa12-dbe63591d928: true # Caelian
+      ba97f286-6412-461e-b954-ae8fba88d0df: true # Vastariax
     damage_taken: 0
     equipment: []
     ev: 32
@@ -192,6 +891,7 @@ info:
         Weapon: true
       modifiers: []
       numTargets: 2
+      objectTarget: true
       range: 1
       repeatTargets: false
       targetType: target
@@ -220,7 +920,6 @@ info:
       keywords:
         Area: true
         Magic: true
-        Melee: true
       modifiers: []
       numTargets: 1
       range: 1
@@ -230,72 +929,70 @@ info:
       targetFilter: Enemy
       targetType: all
     - name: Heavy Landing
-      description: Phrrygalax flies up to his speed and lands in an unoccupied space on the ground. Each creature adjacent to where he lands is A<2 knocked prone.
+      description: Phrrygalax flies up to his speed and lands in an unoccupied space on the ground. Each creature adjacent to where he lands who has A<2 is knocked prone.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
-      categorization: Signature Ability
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: targets
+        promptText: Fly up to your speed and land on the ground
+        standardAbility: 8010820f-6bf3-422f-985b-2af02f620113
+        standardAbilityParams:
+          distance: <<Movement Speed>>
+      - __typeName: ActivatedAbilityScriptBehavior
+        name: Heavy Landing Touchdown
+        applyto: caster
+        code: |
+          -- Heavy Landing ends on the ground. The Jump keeps a flying creature's altitude and
+          -- move type, so this lands Phrrygalax (ground altitude, walking), then knocks prone
+          -- each adjacent creature with A<2. Targets are picked here, after landing: an
+          -- auto-targeted invoke measured from his take-off point and found no one.
+          local loc = casterToken.loc
+          if loc == nil then
+              return
+          end
+          local ground = loc.withGroundAltitude
+          if ground ~= nil and ground.altitude < loc.altitude then
+              casterToken:MoveVertical(ground.altitude)
+          end
+          if casterToken.properties:CurrentMoveType() == "fly" then
+              casterToken.properties:SetAndUploadCurrentMoveType("walk")
+          end
+
+          local targets = {}
+          for _, tok in ipairs(dmhub.allTokens) do
+              if tok.valid and tok.charid ~= casterToken.charid and not tok.isObject and not tok.isCorpse
+                      and tok.loc.floor == casterToken.loc.floor and casterToken:Distance(tok) <= 1 then
+                  targets[#targets + 1] = { token = tok }
+              end
+          end
+          if #targets == 0 then
+              return
+          end
+
+          -- Run the prone rule as a step of this cast, the way power roll tier text runs, so the
+          -- targets, their Agility checks (resisted or not) and prone all show on Heavy Landing's
+          -- History row. powerRollPass "target" is what makes each potency check report.
+          local prone = ActivatedAbilityDrawSteelCommandBehavior.new{ rule = "A<2 prone", applyto = "targets" }
+          local priorPass = options.powerRollPass
+          options.powerRollPass = "target"
+          prone:Cast(ability, casterToken, targets, options)
+          options.powerRollPass = priorPass
+      castImmediately: true
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
         hueshift: 0
         saturation: 1
-      effectImplemented: false
       flavor: ""
       guid: 9e2ed181-9f09-4197-9c30-79278cb8eb43
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
       keywords:
         Area: true
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      targetType: self
-    - name: Armor of the Ancients
-      description: Phrrygalax absorbs the damage instead, recovering Stamina equal to the damage dealt. Phrrygalax swaps his current immunity with the triggering damage type.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 43227afe-c715-497b-a8d3-747d0030e8ff
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 2
-      targetType: self
-    - name: Still Your Tongue!
-      description: Phrrygalax shifts up to his speed and uses Baneful Blade against the enemy, dealing an additional 7 damage.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 8e23128e-6bb1-496a-a286-915bd0b07df7
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
       modifiers: []
       numTargets: 1
       range: 1
@@ -343,6 +1040,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 41d833ef-6bb5-4c07-ad26-75b3d3dd0b56
-mtime: 1796066933000
+mtime: 1796385820479
 ord: 0
 parentFolder: 9c6966f1-7896-4854-a485-664d5d643aee
