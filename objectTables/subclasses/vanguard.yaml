@@ -194,7 +194,7 @@ levels:
           class:506d41b6-816b-45c5-8f28-765f29d6f8ae: true
           class:b3170b46-50b6-419f-8fe4-99089df0d74d: true
         guid: ae6cf706-a647-4679-875c-2835ce10a117
-        implementation: 3
+        implementation: 4
         modifiers:
         - name: No Dying on My Watch
           description: ""
@@ -280,6 +280,7 @@ levels:
                   vicinityFilter: enemy
                 - __typeName: ActivatedAbilityRememberBehavior
                   calculation: "1"
+                  filterTarget: "1"
                   memoryName: NoDyingOnMyWatch
                 display:
                   bgcolor: "#ffffffff"
@@ -291,44 +292,13 @@ levels:
                 modifiers: []
                 numTargets: "1"
                 persistence: []
-                range: Walking Speed
+                range: Movement Speed
                 repeatTargets: false
                 strain: []
                 targetType: emptyspace
                 targeting: straightpath
-              promptText: Move as close to your ally as possible.
+              promptText: Move toward the triggering ally, ending adjacent to them or as close as you can.
               standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
-            - __typeName: ActivatedAbilityPowerRollBehavior
-              applyto: original_targets
-              filterTarget: ""
-              roll: 2d10 + Might
-              tiers:
-              - R < weak, the target is frightened of the triggering ally (save ends)
-              - R < average, the target is frightened of the triggering ally (save ends)
-              - R < strong, the target is frightened of the triggering ally (save ends)
-            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-              applyto: original_targets
-              filterTarget: not target.Passes Potency("R", caster.Weak)
-              rule: Frightened (save ends)
-              tiersSelected:
-              - 1
-            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-              applyto: original_targets
-              filterTarget: not target.Passes Potency("R", caster.Average)
-              rule: Frightened (save ends)
-              tiersSelected:
-              - 2
-            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-              applyto: original_targets
-              filterTarget: not target.Passes Potency("R", caster.Strong)
-              guid: f7907d49-c104-4ff8-a6ae-fa30c300bcd7
-              rule: Frightened (save ends)
-              tiersSelected:
-              - 1
-              - 3
-            - __typeName: ActivatedAbilityConditionSourceBehavior
-              applyto: subject
-              condid: 1211270f-bfce-45a6-b937-d72f0e8a06a8
             - __typeName: ActivatedAbilityGrantTemporaryStaminaBehavior
               applyto: subject
               stamina: (Cast.Memory("NoDyingOnMyWatch")) * 5
@@ -355,8 +325,38 @@ levels:
                 targetType: self
               standardAbility: f57cb6f7-13b9-4ebb-8e88-88ead0a9c203
               standardAbilityParams:
-                numrecoveries: "{Cast.Memory(\"NoDyingOnMyWatch\")}"
-            conditionFormula: HasAttacker
+                numrecoveries: "1"
+            - __typeName: ActivatedAbilityPowerRollBehavior
+              applyto: original_targets
+              filterTarget: ""
+              roll: 2d10 + Might
+              tiers:
+              - R < weak, the target is frightened of the triggering ally (save ends)
+              - R < average, the target is frightened of the triggering ally (save ends)
+              - R < strong, the target is frightened of the triggering ally (save ends)
+            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+              applyto: original_targets
+              filterTarget: not target.Passes Potency("R", caster.Weak)
+              rule: Frightened (save ends)
+              tiersSelected:
+              - 1
+            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+              applyto: original_targets
+              filterTarget: not target.Passes Potency("R", caster.Average)
+              rule: Frightened (save ends)
+              tiersSelected:
+              - 2
+            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+              applyto: original_targets
+              filterTarget: not target.Passes Potency("R", caster.Strong)
+              guid: f7907d49-c104-4ff8-a6ae-fa30c300bcd7
+              rule: Frightened (save ends)
+              tiersSelected:
+              - 3
+            - __typeName: ActivatedAbilityConditionSourceBehavior
+              applyto: subject
+              condid: 1211270f-bfce-45a6-b937-d72f0e8a06a8
+            conditionFormula: HasAttacker and Distance(Attacker) <= 5 + Kit.Distance
             display:
               bgcolor: "#ffffffff"
               brightness: 1
@@ -368,11 +368,16 @@ levels:
             guid: cc630a76-53d4-4ae5-81a4-7d12c048513e
             hasManualVersion: false
             iconid: ui-icons/skills/1.png
+            implementation: 4
+            keywords:
+              Ranged: true
+              Strike: true
+              Weapon: true
             mandatory: false
             modifiers: []
             numTargets: "1"
             persistence: []
-            range: 1
+            range: 5+Kit.Distance
             repeatTargets: false
             resourceCost: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
             resourceNumber: 5
@@ -383,7 +388,6 @@ levels:
               type: pdf
             strain: []
             subject: allies
-            subjectRange: 5+Kit.Distance
             targetFilter: ""
             targetType: attacker
             trigger: losehitpoints
@@ -1830,5 +1834,5 @@ levels:
       class:506d41b6-816b-45c5-8f28-765f29d6f8ae: true
       class:b3170b46-50b6-419f-8fe4-99089df0d74d: true
     features: []
-mtime: 1796005796000
+mtime: 1796380919177
 primaryClassId: 506d41b6-816b-45c5-8f28-765f29d6f8ae
