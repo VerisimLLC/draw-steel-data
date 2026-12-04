@@ -116,7 +116,7 @@ info:
       domains:
         CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
       guid: 11333e5a-6931-4bfa-b29e-778131d52133
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Armor of the Ancients (Acid)
         description: ""
@@ -198,6 +198,72 @@ info:
                   note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
               end
               ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+            runOnAccept: false
+            runOnDismiss: true
           conditionFormula: DamageType = "acid"
           display:
             bgcolor: "#ffffffff"
@@ -206,8 +272,7 @@ info:
             saturation: 1
           guid: 6021da74-f30c-4812-b8a2-a7622c042195
           iconid: ui-icons/skills/1.png
-          implementation: 3
-          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          implementation: 4
           mandatory: false
           modifiers: []
           numTargets: "1"
@@ -217,7 +282,7 @@ info:
           resourceNumber: 2
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: 'Phrrygalax took acid damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to acid {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+          triggerPrompt: 'Whenever Phrrygalax takes acid damage they can spend 2 Malice to negate the damage, regain that Stamina and swap their immunity from {"Acid" when Immunities("acid") > 0 else "Cold" when Immunities("cold") > 0 else "Corruption" when Immunities("corruption") > 0 else "Fire" when Immunities("fire") > 0 else "Lightning" when Immunities("lightning") > 0 else "Poison" when Immunities("poison") > 0 else "none"} to Acid.'
       - name: Armor of the Ancients (Cold)
         description: ""
         __typeName: CharacterModifier
@@ -298,6 +363,72 @@ info:
                   note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
               end
               ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+            runOnAccept: false
+            runOnDismiss: true
           conditionFormula: DamageType = "cold"
           display:
             bgcolor: "#ffffffff"
@@ -306,8 +437,7 @@ info:
             saturation: 1
           guid: d1e53804-9672-4ef9-9693-3f43b157d674
           iconid: ui-icons/skills/1.png
-          implementation: 3
-          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          implementation: 4
           mandatory: false
           modifiers: []
           numTargets: "1"
@@ -317,7 +447,7 @@ info:
           resourceNumber: 2
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: 'Phrrygalax took cold damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to cold {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+          triggerPrompt: 'Whenever Phrrygalax takes cold damage they can spend 2 Malice to negate the damage, regain that Stamina and swap their immunity from {"Acid" when Immunities("acid") > 0 else "Cold" when Immunities("cold") > 0 else "Corruption" when Immunities("corruption") > 0 else "Fire" when Immunities("fire") > 0 else "Lightning" when Immunities("lightning") > 0 else "Poison" when Immunities("poison") > 0 else "none"} to Cold.'
       - name: Armor of the Ancients (Corruption)
         description: ""
         __typeName: CharacterModifier
@@ -398,6 +528,72 @@ info:
                   note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
               end
               ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+            runOnAccept: false
+            runOnDismiss: true
           conditionFormula: DamageType = "corruption"
           display:
             bgcolor: "#ffffffff"
@@ -406,8 +602,7 @@ info:
             saturation: 1
           guid: 94085505-6aaf-4a4a-86c6-1735156776c7
           iconid: ui-icons/skills/1.png
-          implementation: 3
-          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          implementation: 4
           mandatory: false
           modifiers: []
           numTargets: "1"
@@ -417,7 +612,7 @@ info:
           resourceNumber: 2
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: 'Phrrygalax took corruption damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to corruption {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+          triggerPrompt: 'Whenever Phrrygalax takes corruption damage they can spend 2 Malice to negate the damage, regain that Stamina and swap their immunity from {"Acid" when Immunities("acid") > 0 else "Cold" when Immunities("cold") > 0 else "Corruption" when Immunities("corruption") > 0 else "Fire" when Immunities("fire") > 0 else "Lightning" when Immunities("lightning") > 0 else "Poison" when Immunities("poison") > 0 else "none"} to Corruption.'
       - name: Armor of the Ancients (Fire)
         description: ""
         __typeName: CharacterModifier
@@ -498,6 +693,72 @@ info:
                   note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
               end
               ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+            runOnAccept: false
+            runOnDismiss: true
           conditionFormula: DamageType = "fire"
           display:
             bgcolor: "#ffffffff"
@@ -506,8 +767,7 @@ info:
             saturation: 1
           guid: 52b2e557-70f9-4176-86f3-a60b94d229ec
           iconid: ui-icons/skills/1.png
-          implementation: 3
-          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          implementation: 4
           mandatory: false
           modifiers: []
           numTargets: "1"
@@ -517,7 +777,7 @@ info:
           resourceNumber: 2
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: 'Phrrygalax took fire damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to fire {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+          triggerPrompt: 'Whenever Phrrygalax takes fire damage they can spend 2 Malice to negate the damage, regain that Stamina and swap their immunity from {"Acid" when Immunities("acid") > 0 else "Cold" when Immunities("cold") > 0 else "Corruption" when Immunities("corruption") > 0 else "Fire" when Immunities("fire") > 0 else "Lightning" when Immunities("lightning") > 0 else "Poison" when Immunities("poison") > 0 else "none"} to Fire.'
       - name: Armor of the Ancients (Lightning)
         description: ""
         __typeName: CharacterModifier
@@ -598,6 +858,72 @@ info:
                   note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
               end
               ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+            runOnAccept: false
+            runOnDismiss: true
           conditionFormula: DamageType = "lightning"
           display:
             bgcolor: "#ffffffff"
@@ -606,8 +932,7 @@ info:
             saturation: 1
           guid: 7cf993e3-d8a7-41c4-987e-cd40d4671686
           iconid: ui-icons/skills/1.png
-          implementation: 3
-          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          implementation: 4
           mandatory: false
           modifiers: []
           numTargets: "1"
@@ -617,7 +942,7 @@ info:
           resourceNumber: 2
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: 'Phrrygalax took lightning damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to lightning {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+          triggerPrompt: 'Whenever Phrrygalax takes lightning damage they can spend 2 Malice to negate the damage, regain that Stamina and swap their immunity from {"Acid" when Immunities("acid") > 0 else "Cold" when Immunities("cold") > 0 else "Corruption" when Immunities("corruption") > 0 else "Fire" when Immunities("fire") > 0 else "Lightning" when Immunities("lightning") > 0 else "Poison" when Immunities("poison") > 0 else "none"} to Lightning.'
       - name: Armor of the Ancients (Poison)
         description: ""
         __typeName: CharacterModifier
@@ -698,6 +1023,72 @@ info:
                   note = note .. string.format(". Immunity swapped from %s %d to %s %d", oldType, value, dtype, value)
               end
               ActionLogNoteChatMessage.Post(casterToken, "Armor of the Ancients", note .. ".")
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+            runOnAccept: false
+            runOnDismiss: true
           conditionFormula: DamageType = "poison"
           display:
             bgcolor: "#ffffffff"
@@ -706,8 +1097,7 @@ info:
             saturation: 1
           guid: 34d0ad20-1cd3-4786-a0cd-8e45a778d038
           iconid: ui-icons/skills/1.png
-          implementation: 3
-          implementationDetails: Script-driven (Lua Script behavior in this ability). Not automated - a hit that reduces Phrrygalax to 0 Stamina kills him before this trigger resolves, so it cannot absorb a killing blow.
+          implementation: 4
           mandatory: false
           modifiers: []
           numTargets: "1"
@@ -717,7 +1107,112 @@ info:
           resourceNumber: 2
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: 'Phrrygalax took poison damage. Spend 2 Malice to take no damage, regain that much Stamina, and swap his immunity from {"acid" when Immunities("acid") > 0 else "cold" when Immunities("cold") > 0 else "corruption" when Immunities("corruption") > 0 else "fire" when Immunities("fire") > 0 else "lightning" when Immunities("lightning") > 0 else "poison" when Immunities("poison") > 0 else "none"} {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")} to poison {Immunities("acid") + Immunities("cold") + Immunities("corruption") + Immunities("fire") + Immunities("lightning") + Immunities("poison")}?'
+          triggerPrompt: 'Whenever Phrrygalax takes poison damage they can spend 2 Malice to negate the damage, regain that Stamina and swap their immunity from {"Acid" when Immunities("acid") > 0 else "Cold" when Immunities("cold") > 0 else "Corruption" when Immunities("corruption") > 0 else "Fire" when Immunities("fire") > 0 else "Lightning" when Immunities("lightning") > 0 else "Poison" when Immunities("poison") > 0 else "none"} to Poison.'
+      - name: Armor of the Ancients (Hold Death)
+        description: Phrrygalax does not die at 0 Stamina while Armor of the Ancients could still save him.
+        __typeName: CharacterModifier
+        attribute: killthreshold
+        behavior: attribute
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: dfbbdeb3-7ba1-42a8-9503-65154cc649aa
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        value: 999 when Malice >= 2 and Resources.Trigger > 0 else 0
+      - name: Armor of the Ancients (Other Damage)
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:11333e5a-6931-4bfa-b29e-778131d52133: true
+        guid: 6a3bd9ff-b7f3-47df-ab5b-5765d5e37acf
+        source: Trait
+        sourceguid: 11333e5a-6931-4bfa-b29e-778131d52133
+        triggeredAbility:
+          name: Armor of the Ancients
+          description: Phrrygalax was reduced to 0 Stamina by damage Armor of the Ancients cannot absorb, so he dies.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Armor of the Ancients Not Used
+            applyto: caster
+            code: |
+              -- Armor of the Ancients keeps Phrrygalax standing at 0 Stamina while he could still use it
+              -- (the Kill Threshold modifier on this feature). It was not used this time, so he dies now:
+              -- death triggers, Monster Death removal, and kill credit for whoever hit him.
+              local props = casterToken.properties
+              if props:CurrentHitpoints() > 0 then
+                  return
+              end
+              -- killingDamageType is set when a death has already run (the engine's or this script's).
+              -- Dead without it means the hold dropped mid-prompt (Malice spent elsewhere): finish it here.
+              if props:IsDead() and props:try_get("killingDamageType") ~= nil then
+                  return
+              end
+              local killer = nil
+              if symbols.hasattacker then
+                  killer = symbols.attacker
+              end
+              local dtype = string.lower(tostring(symbols.damagetype or "untyped"))
+              local triggeredAction = "b9bc06dd-80f1-4f33-bc55-25c114e3300c"
+              casterToken:ModifyProperties{
+                  description = "Armor of the Ancients",
+                  execute = function()
+                      -- End the hold: it lasts while his triggered action is unspent. Invalidate drops the
+                      -- cached Kill Threshold so he counts as dead straight away (Monster Death checks it).
+                      if (props:GetResources()[triggeredAction] or 0) > 0 then
+                          props:ConsumeResource(triggeredAction, "round", 1, "Armor of the Ancients")
+                      end
+                      props:Invalidate()
+                      if not props:IsDead() then
+                          return
+                      end
+                      -- The steps the engine takes when a hit kills a creature (MCDMCreature
+                      -- InflictDamageInstance), which the hold skipped when the hit landed.
+                      local event = {
+                          attacker = killer,
+                          hasattacker = killer ~= nil,
+                          damage = symbols.damage,
+                          damagetype = dtype,
+                      }
+                      GameSystem.NotifyPlayObservers("threshold", props, "killed", { source = "Armor of the Ancients not used" })
+                      props.killingDamageType = dtype
+                      props:RemoveAurasOnDeath()
+                      props:ResetDeathSavingThrowStatus()
+                      props:DispatchEvent("zerohitpoints", event)
+                      if killer ~= nil then
+                          pcall(function()
+                              killer:TriggerEvent("kill", { victim = props, attacker = killer, hasattacker = true, damage = symbols.damage, damagetype = dtype })
+                          end)
+                          pcall(function() MonsterKnowledge.RecordKill(props, killer, 1) end)
+                          pcall(function()
+                              local killerToken = dmhub.LookupToken(killer)
+                              if killerToken ~= nil then
+                                  LiveEncounter.TrackHeroStats(killerToken.charid, "kills")
+                              end
+                          end)
+                      end
+                      pcall(function() LiveEncounter.TrackHeroStats(casterToken.charid, "deaths") end)
+                      props:DispatchEvent("creaturedeath", event)
+                      props:CancelConcentration()
+                  end,
+              }
+          conditionFormula: Stamina <= 0 and not (DamageType = "acid" or DamageType = "cold" or DamageType = "corruption" or DamageType = "fire" or DamageType = "lightning" or DamageType = "poison")
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 279e6cef-e4e5-4b0b-a8d2-ff066644151c
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+          trigger: losehitpoints
       source: Trait
       tags:
         Trigger: true
@@ -1040,6 +1535,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 41d833ef-6bb5-4c07-ad26-75b3d3dd0b56
-mtime: 1796385820479
+mtime: 1796388778454
 ord: 0
 parentFolder: 9c6966f1-7896-4854-a485-664d5d643aee
