@@ -1,0 +1,87 @@
+id: 59f8e73e-2442-473b-9adb-f91bb6ff00b6
+name: Shift Including Vertically
+description: ""
+_table: standardAbilities
+__typeName: ActivatedAbility
+abilityType: none
+behaviors:
+- name: Ability Duration Effect
+  __typeName: ActivatedAbilityApplyAbilityDurationEffect
+  applyto: caster
+  momentaryEffect:
+    id: b6049eed-61e8-4955-86fa-bf82fbaa5d0e
+    name: Shifting Including Vertically
+    description: This creature is shifting up to <<distance>> squares, including vertically.
+    __typeName: CharacterOngoingEffect
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: b6049eed-61e8-4955-86fa-bf82fbaa5d0e
+    iconid: ui-icons/skills/1.png
+    implementation: 3
+    modifiers:
+    - name: Shifting Including Vertically
+      description: Can shift in difficult terrain.
+      __typeName: CharacterModifier
+      attribute: 6a081cac-d26a-4e1e-a26b-2ace8c92fb58
+      behavior: attribute
+      guid: b9f71916-beb3-4b3d-9b66-0e865aca41f6
+      source: Ongoing Effect
+      sourceguid: b6049eed-61e8-4955-86fa-bf82fbaa5d0e
+      value: 1
+    - name: Shifting Including Vertically
+      description: Ignores difficult terrain.
+      __typeName: CharacterModifier
+      attribute: b6c7c0b4-4584-4889-a2de-1f62aa9df2ce
+      behavior: attribute
+      guid: 556724b0-2934-414e-a1a1-a1fe609eb063
+      source: Ongoing Effect
+      sourceguid: b6049eed-61e8-4955-86fa-bf82fbaa5d0e
+      value: 1
+    - name: Shifting Including Vertically
+      description: Climbs at full speed.
+      __typeName: CharacterModifier
+      attribute: climb
+      behavior: attribute
+      guid: 865d9d42-8bc6-4489-a8ca-95b4cbd59c44
+      operation: set
+      source: Ongoing Effect
+      sourceguid: b6049eed-61e8-4955-86fa-bf82fbaa5d0e
+      value: Walking Speed
+    - name: Shifting Including Vertically
+      description: Must end this movement adjacent to the creature with id targetid (0 for none).
+      __typeName: CharacterModifier
+      attribute: 3b730c1c-2818-4876-b6d1-949969e04572
+      behavior: attribute
+      guid: 23a15df2-08df-4fd4-a45f-0858c6ecd9f7
+      operation: set
+      source: Ongoing Effect
+      sourceguid: b6049eed-61e8-4955-86fa-bf82fbaa5d0e
+      value: "<<targetid>>"
+    source: Ongoing Effect
+- __typeName: ActivatedAbilityRelocateCreatureBehavior
+  movementType: shift
+categorization: Hidden
+ctime: 1796373202277
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+documentation: "Prompts the creature to shift up to the distance parameter in squares, including vertically: while it moves it climbs at full speed and can shift in and ignore difficult terrain. Set the targetid parameter to a creature's id (for example Caster.ID in double angle brackets) to make it end adjacent to that creature, or to 0 for no such limit. The effect is applied by this ability itself, so it is in place on whichever client runs the move (invoke it with Target Player Casts on). Used by the Duelist's Classic Chandelier Stunt."
+guid: c83b7bde-01be-4aa1-90f1-f86182df398e
+iconid: ui-icons/skills/1.png
+implementation: 4
+modifiers: []
+mtime: 1796373202277
+numTargets: "1"
+persistence: []
+range: "<<distance>>"
+repeatTargets: false
+source: Monster
+strain: []
+targetFilter: "<<targetfilter>>"
+targetType: emptyspace
+targeting: pathfind
