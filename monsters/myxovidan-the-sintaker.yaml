@@ -31,13 +31,12 @@ info:
     floor: null
     loc: []
     map: null
-    mountedOn: null
-    mountedOnObject: null
     mountedSaddle: 0
     path: null
     pos:
       x: 0
       y: 0
+    rewindAnimId: null
     rotation: 0
     summonLoc: []
     summonLocCleared: null
@@ -78,28 +77,28 @@ info:
       - name: Stench of Death
         description: Whenever an enemy regains Stamina while within 5 of Myxovidan, they regain 3 less Stamina.
         __typeName: CharacterModifier
-        behavior: aura
-        domains:
-          CharacterFeature:279a0bfb-a4c7-4c0f-ae84-a831c5fd199b: true
-        guid: bb50a06f-1e9c-424d-bd34-13b61d00c1ee
-        radius: "5"
-        source: Trait
-        sourceguid: 279a0bfb-a4c7-4c0f-ae84-a831c5fd199b
         aura:
-          __typeName: Aura
           name: Stench of Death
-          guid: b845f7a5-2224-4c2f-b3a9-145afde71ff9
+          __typeName: Aura
           applyto: enemies
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: b845f7a5-2224-4c2f-b3a9-145afde71ff9
+          iconid: f140adc6-a18f-42d9-9a3f-87ac58606475
+          implementation: 4
           modifiers:
           - name: Stench of Death
             description: ""
             __typeName: CharacterModifier
-            behavior: attribute
             attribute: 8fdd4e0e-a78a-43b8-b2f7-bce0949e2221
-            value: 3
+            behavior: attribute
             guid: fb8bcbdc-be27-4d76-af9f-a3180efb86cb
             source: Stench of Death
             sourceguid: b845f7a5-2224-4c2f-b3a9-145afde71ff9
+            value: 3
           - name: Stench of Death Grumble
             description: ""
             __typeName: CharacterModifier
@@ -113,8 +112,8 @@ info:
               __typeName: TriggeredAbility
               abilityType: none
               behaviors:
-              - __typeName: ActivatedAbilityScriptBehavior
-                name: StenchOfDeathGrumble
+              - name: StenchOfDeathGrumble
+                __typeName: ActivatedAbilityScriptBehavior
                 applyto: caster
                 code: |
                   -- Stench of Death. Runs on an enemy in the aura each time it regains Stamina (the
@@ -183,16 +182,17 @@ info:
               range: 1
               repeatTargets: false
               strain: []
-              targetType: self
               subject: self
+              targetType: self
               trigger: regainhitpoints
           source: Stench of Death
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          iconid: ui-icons/skills/1.png
+        behavior: aura
+        domains:
+          CharacterFeature:279a0bfb-a4c7-4c0f-ae84-a831c5fd199b: true
+        guid: bb50a06f-1e9c-424d-bd34-13b61d00c1ee
+        radius: "5"
+        source: Trait
+        sourceguid: 279a0bfb-a4c7-4c0f-ae84-a831c5fd199b
       source: Trait
     - name: Anyone Can Do That
       description: |-
@@ -221,95 +221,95 @@ info:
           abilityType: none
           actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
           behaviors:
-          - __typeName: ActivatedAbilityScriptBehavior
-            name: AnyoneCanDoThat
+          - name: AnyoneCanDoThat
+            __typeName: ActivatedAbilityScriptBehavior
             applyto: caster
             code: |
-                -- Anyone Can Do That. Myxovidan copies the melee ability that just damaged him and
-                -- uses it on the creature that used it. The copy's power roll is 2d10 + his highest
-                -- characteristic. If his tier beats the tier that creature got against him, the
-                -- Director gains 2 Malice. A script because YAML cannot copy another creature's ability.
-                local MALICE_GAIN = 2
+              -- Anyone Can Do That. Myxovidan copies the melee ability that just damaged him and
+              -- uses it on the creature that used it. The copy's power roll is 2d10 + his highest
+              -- characteristic. If his tier beats the tier that creature got against him, the
+              -- Director gains 2 Malice. A script because YAML cannot copy another creature's ability.
+              local MALICE_GAIN = 2
 
-                -- The losehitpoints trigger hands over the attacker's own cast. symbols.ability is
-                -- this triggered ability by now, so the damaging ability is read from the cast.
-                local attackCast = symbols.cast
-                if attackCast == nil then
-                    return
-                end
-                local used = attackCast:try_get("ability")
-                if type(used) ~= "table" then
-                    return
-                end
+              -- The losehitpoints trigger hands over the attacker's own cast. symbols.ability is
+              -- this triggered ability by now, so the damaging ability is read from the cast.
+              local attackCast = symbols.cast
+              if attackCast == nil then
+                  return
+              end
+              local used = attackCast:try_get("ability")
+              if type(used) ~= "table" then
+                  return
+              end
 
-                local attacker = symbols.attacker
-                if type(attacker) == "function" then
-                    attacker = attacker("self")
-                end
-                local attackerToken = attacker ~= nil and dmhub.LookupToken(attacker) or nil
-                if attackerToken == nil or not attackerToken.valid then
-                    return
-                end
+              local attacker = symbols.attacker
+              if type(attacker) == "function" then
+                  attacker = attacker("self")
+              end
+              local attackerToken = attacker ~= nil and dmhub.LookupToken(attacker) or nil
+              if attackerToken == nil or not attackerToken.valid then
+                  return
+              end
 
-                -- Tier the attacker got against Myxovidan (nil or -1 when the ability had no roll).
-                local theirTier = attackCast:try_get("tokenToTier", {})[casterToken.charid]
+              -- Tier the attacker got against Myxovidan (nil or -1 when the ability had no roll).
+              local theirTier = attackCast:try_get("tokenToTier", {})[casterToken.charid]
 
-                -- A fresh copy: the cast's ability can itself be a one-off clone shared with the
-                -- attacker's cast, so it must not be edited in place.
-                local copy = DeepCopy(used)
-                copy._tmp_temporaryClone = true
+              -- A fresh copy: the cast's ability can itself be a one-off clone shared with the
+              -- attacker's cast, so it must not be edited in place.
+              local copy = DeepCopy(used)
+              copy._tmp_temporaryClone = true
 
-                -- Myxovidan rolls with his own highest characteristic, whatever the original used.
-                -- A test the target makes (resistanceRoll) is the target's roll, so it is left alone.
-                local hasOwnRoll = false
-                for _, behavior in ipairs(copy.behaviors or {}) do
-                    if behavior.typeName == "ActivatedAbilityPowerRollBehavior" and not behavior:try_get("resistanceRoll", false) then
-                        hasOwnRoll = true
-                        behavior.roll = "2d10 + Highest Characteristic"
-                        behavior.attrid = nil
-                    end
-                end
+              -- Myxovidan rolls with his own highest characteristic, whatever the original used.
+              -- A test the target makes (resistanceRoll) is the target's roll, so it is left alone.
+              local hasOwnRoll = false
+              for _, behavior in ipairs(copy.behaviors or {}) do
+                  if behavior.typeName == "ActivatedAbilityPowerRollBehavior" and not behavior:try_get("resistanceRoll", false) then
+                      hasOwnRoll = true
+                      behavior.roll = "2d10 + Highest Characteristic"
+                      behavior.attrid = nil
+                  end
+              end
 
-                local myTier = nil
-                local invokeSymbols = {}
-                copy.OnFinishCast = function(_, finishOptions)
-                    local c = finishOptions ~= nil and finishOptions.symbols ~= nil and finishOptions.symbols.cast or nil
-                    if c ~= nil then
-                        myTier = c:try_get("tokenToTier", {})[attackerToken.charid]
-                    end
-                end
+              local myTier = nil
+              local invokeSymbols = {}
+              copy.OnFinishCast = function(_, finishOptions)
+                  local c = finishOptions ~= nil and finishOptions.symbols ~= nil and finishOptions.symbols.cast or nil
+                  if c ~= nil then
+                      myTier = c:try_get("tokenToTier", {})[attackerToken.charid]
+                  end
+              end
 
-                -- "inherit" casts on exactly the given target: the triggering creature. Fresh
-                -- symbols (no cast) so the copy gets its own cast and its own tier record.
-                ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(casterToken, copy, casterToken, "inherit", invokeSymbols, {
-                    targets = {{ token = attackerToken, loc = attackerToken.loc }},
-                })
+              -- "inherit" casts on exactly the given target: the triggering creature. Fresh
+              -- symbols (no cast) so the copy gets its own cast and its own tier record.
+              ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(casterToken, copy, casterToken, "inherit", invokeSymbols, {
+                  targets = {{ token = attackerToken, loc = attackerToken.loc }},
+              })
 
-                if myTier == nil and invokeSymbols.cast ~= nil then
-                    myTier = invokeSymbols.cast:try_get("tokenToTier", {})[attackerToken.charid]
-                end
+              if myTier == nil and invokeSymbols.cast ~= nil then
+                  myTier = invokeSymbols.cast:try_get("tokenToTier", {})[attackerToken.charid]
+              end
 
-                if hasOwnRoll and type(myTier) == "number" and type(theirTier) == "number"
-                    and theirTier > 0 and myTier > theirTier then
-                    CharacterResource.SetMalice(CharacterResource.GetMalice() + MALICE_GAIN, "Anyone Can Do That")
+              if hasOwnRoll and type(myTier) == "number" and type(theirTier) == "number"
+                  and theirTier > 0 and myTier > theirTier then
+                  CharacterResource.SetMalice(CharacterResource.GetMalice() + MALICE_GAIN, "Anyone Can Do That")
 
-                    -- He gloats instead of a floating number. The jibe about heroes is only for a
-                    -- hero who rolled a tier 1 against him.
-                    local lines = {"Anything you can do, I can do better!", "Anyone can do what you just did"}
-                    if theirTier == 1 and attackerToken.properties:IsHero() then
-                        lines[#lines + 1] = "You call yourself a Hero!?"
-                    end
-                    local line = lines[math.random(1, #lines)]
-                    -- Said to the heroes, so in the language most of them know (as Monster AI taunts are).
-                    local language = casterToken.properties:LanguageForHeroes()
-                    casterToken:ModifyProperties{
-                        description = "Speech",
-                        undoable = false,
-                        execute = function()
-                            casterToken.properties:CharacterSpeech{ text = line, langid = language }
-                        end,
-                    }
-                end
+                  -- He gloats instead of a floating number. The jibe about heroes is only for a
+                  -- hero who rolled a tier 1 against him.
+                  local lines = {"Anything you can do, I can do better!", "Anyone can do what you just did"}
+                  if theirTier == 1 and attackerToken.properties:IsHero() then
+                      lines[#lines + 1] = "You call yourself a Hero!?"
+                  end
+                  local line = lines[math.random(1, #lines)]
+                  -- Said to the heroes, so in the language most of them know (as Monster AI taunts are).
+                  local language = casterToken.properties:LanguageForHeroes()
+                  casterToken:ModifyProperties{
+                      description = "Speech",
+                      undoable = false,
+                      execute = function()
+                          casterToken.properties:CharacterSpeech{ text = line, langid = language }
+                      end,
+                  }
+              end
           conditionFormula: HasAttacker and HasAbility and Distance(Attacker) <= 1 and (Ability.Keywords has "Melee")
           display:
             bgcolor: "#ffffffff"
@@ -391,9 +391,6 @@ info:
       source: Trait
     cr: 6
     creatureSize: 1M
-    innateLanguages:
-      9f8bf21e-a483-46e7-aa12-dbe63591d928: true # Caelian
-      648e3016-4c43-484d-8cc7-f63877cb9a80: true # Axiomatic
     damage_taken: 0
     equipment: []
     ev: 32
@@ -456,8 +453,8 @@ info:
         - 10 damage; M<1 weakened (save ends)
         - 15 damage; M<2 weakened (save ends)
         - 18 corruption damage; M<3 weakened (save ends)
-      - __typeName: ActivatedAbilityScriptBehavior
-        name: BreakingPalmOffer
+      - name: BreakingPalmOffer
+        __typeName: ActivatedAbilityScriptBehavior
         applyto: caster
         code: |
           -- Breaking Palm's Malice clause, offered as a "!" prompt instead of a pop-up that
@@ -539,58 +536,58 @@ info:
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
-      - __typeName: ActivatedAbilityScriptBehavior
-        name: StepAndSwap
+      - name: StepAndSwap
+        __typeName: ActivatedAbilityScriptBehavior
         code: |
-            -- Step and Swap. Myxovidan and the target trade places, and also trade heights and
-            -- flying: if the target was flying 2 squares up, Myxovidan ends up flying there and
-            -- the target lands on the ground where he stood. The engine's swap only trades
-            -- squares, so a script finishes the job. Runs as a YAML script so it needs no codex change.
-            local target = targets[1] ~= nil and targets[1].token or nil
-            if target == nil or not target.valid or target.charid == casterToken.charid then
-                return
-            end
+          -- Step and Swap. Myxovidan and the target trade places, and also trade heights and
+          -- flying: if the target was flying 2 squares up, Myxovidan ends up flying there and
+          -- the target lands on the ground where he stood. The engine's swap only trades
+          -- squares, so a script finishes the job. Runs as a YAML script so it needs no codex change.
+          local target = targets[1] ~= nil and targets[1].token or nil
+          if target == nil or not target.valid or target.charid == casterToken.charid then
+              return
+          end
 
-            -- Where each one was before the swap: absolute altitude and how it was moving.
-            local function Snapshot(tok)
-                return { altitude = tok.altitude, moveType = tok.properties:CurrentMoveType() }
-            end
-            local casterWas = Snapshot(casterToken)
-            local targetWas = Snapshot(target)
+          -- Where each one was before the swap: absolute altitude and how it was moving.
+          local function Snapshot(tok)
+              return { altitude = tok.altitude, moveType = tok.properties:CurrentMoveType() }
+          end
+          local casterWas = Snapshot(casterToken)
+          local targetWas = Snapshot(target)
 
-            casterToken:SwapPositions(target)
+          casterToken:SwapPositions(target)
 
-            -- Give tok the height and way of moving the other creature had in this square. A
-            -- creature that can't fly can't take a flier's place in the air, so it stands on the
-            -- ground beneath instead (a shift never makes anyone fall).
-            local function TakeOver(tok, was)
-                if not tok.valid then
-                    return
-                end
-                local ground = tok.loc.withGroundAltitude.altitude
-                if was.moveType == "fly" and tok.properties:CanFly() then
-                    if tok.properties:CurrentMoveType() ~= "fly" then
-                        tok.properties:SetAndUploadCurrentMoveType("fly")
-                    end
-                    if tok.altitude ~= was.altitude then
-                        tok:MoveVertical(math.max(ground, was.altitude))
-                    end
-                    return
-                end
-                local moveType = was.moveType
-                if moveType == "fly" then
-                    moveType = "walk"
-                end
-                if tok.properties:CurrentMoveType() ~= moveType then
-                    tok.properties:SetAndUploadCurrentMoveType(moveType)
-                end
-                if tok.altitude ~= ground then
-                    tok:MoveVertical(ground)
-                end
-            end
+          -- Give tok the height and way of moving the other creature had in this square. A
+          -- creature that can't fly can't take a flier's place in the air, so it stands on the
+          -- ground beneath instead (a shift never makes anyone fall).
+          local function TakeOver(tok, was)
+              if not tok.valid then
+                  return
+              end
+              local ground = tok.loc.withGroundAltitude.altitude
+              if was.moveType == "fly" and tok.properties:CanFly() then
+                  if tok.properties:CurrentMoveType() ~= "fly" then
+                      tok.properties:SetAndUploadCurrentMoveType("fly")
+                  end
+                  if tok.altitude ~= was.altitude then
+                      tok:MoveVertical(math.max(ground, was.altitude))
+                  end
+                  return
+              end
+              local moveType = was.moveType
+              if moveType == "fly" then
+                  moveType = "walk"
+              end
+              if tok.properties:CurrentMoveType() ~= moveType then
+                  tok.properties:SetAndUploadCurrentMoveType(moveType)
+              end
+              if tok.altitude ~= ground then
+                  tok:MoveVertical(ground)
+              end
+          end
 
-            TakeOver(casterToken, targetWas)
-            TakeOver(target, casterWas)
+          TakeOver(casterToken, targetWas)
+          TakeOver(target, casterWas)
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -610,6 +607,9 @@ info:
       targetAllegiance: ally
       targetType: target
     innateAttacks: []
+    innateLanguages:
+      648e3016-4c43-484d-8cc7-f63877cb9a80: true
+      9f8bf21e-a483-46e7-aa12-dbe63591d928: true
     keywords:
       Draconian: true
       Dragon: true
@@ -633,6 +633,7 @@ info:
     savingThrowRatings: []
     skillRatings: []
     stability: 2
+    titles: []
     traitNames: []
     walkingSpeed: 5
   settings:
@@ -650,7 +651,7 @@ info:
   size: -1
   summonerid: null
   tokenType: null
-  updateid: 0758e3c6-bba7-4605-80ed-94ebb89846fb
-mtime: 1796317110791
+  updateid: 6c838e52-9393-4a56-9d1c-3188682ba474
+mtime: 1796380981229
 ord: 0
 parentFolder: 9c6966f1-7896-4854-a485-664d5d643aee
