@@ -1,9 +1,9 @@
 id: 18ff50ab-053b-49d2-a456-927f8e4f9cf9
 name: Bleeding
 description: |-
-  While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can’t be prevented in any way, and only happens once per action.
+  While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can't be prevented in any way, and only happens once per action.
 
-  You take damage from this condition when you use a main action off your turn. For example, a signature ability used as a free triggered action with the assistance of the tactician’s Strike Now ability triggers the damage from the bleeding condition.
+  You take damage from this condition when you use a main action off your turn. For example, a signature ability used as a free triggered action with the assistance of the tactician's Strike Now ability triggers the damage from the bleeding condition.
 _table: charConditions
 __typeName: CharacterCondition
 ctime: 1785748610362
@@ -18,7 +18,7 @@ immunityPossible: false
 implementation: 4
 modifiers:
 - name: Bleeding
-  description: 'While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can’t be prevented in any way, and only happens once per action.'
+  description: 'While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can''t be prevented in any way, and only happens once per action.'
   __typeName: CharacterModifier
   behavior: trigger
   domains:
@@ -28,7 +28,7 @@ modifiers:
   sourceguid: 9fb25aff-bd2b-465f-a17a-af24eda29dcb
   triggeredAbility:
     name: Bleeding
-    description: While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can’t be prevented in any way.
+    description: While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can't be prevented in any way.
     __typeName: TriggeredAbility
     abilityType: none
     behaviors:
@@ -39,7 +39,7 @@ modifiers:
       cannotBeReduced: true
       filterTarget: Caster.Conditions has "Bleeding"
       roll: 1d6+Level
-    conditionFormula: (not Ignores Bleeding) and (not Part Of Another Ability) and (not (Used Ability.Name is "Use Maneuver" or Used Ability.Name is "Use Move Action")) and (Used Ability.Main Action or Used Ability.Trigger or Used Ability.Keywords has "Strike" or ((Used Ability.Characteristics has "Might" or Used Ability.Characteristics has "Agility") and not (Used Ability.Characteristics has "Reason" or Used Ability.Characteristics has "Intuition" or Used Ability.Characteristics has "Presence")) or (Used Ability.Characteristics has "Highest" and not (Highest Characteristic = max(Reason,max(Intuition,Presence)))))
+    conditionFormula: (not Ignores Bleeding) and (not Used Ability.Trigger) and (not (Used Ability.Name is "Use Maneuver" or Used Ability.Name is "Use Move Action")) and (Used Ability.Main Action or Used Ability.Keywords has "Strike" or ((Used Ability.Characteristics has "Might" or Used Ability.Characteristics has "Agility") and not (Used Ability.Characteristics has "Reason" or Used Ability.Characteristics has "Intuition" or Used Ability.Characteristics has "Presence")) or (Used Ability.Characteristics has "Highest" and not (Highest Characteristic = max(Reason,max(Intuition,Presence))))) and ((not Part Of Another Ability) or not (Outer Ability.Main Action or Outer Ability.Trigger or Outer Ability.Keywords has "Strike" or ((Outer Ability.Characteristics has "Might" or Outer Ability.Characteristics has "Agility") and not (Outer Ability.Characteristics has "Reason" or Outer Ability.Characteristics has "Intuition" or Outer Ability.Characteristics has "Presence")) or (Outer Ability.Characteristics has "Highest" and not (Highest Characteristic = max(Reason,max(Intuition,Presence))))))
     display:
       bgcolor: "#ffffffff"
       brightness: 1
@@ -59,7 +59,49 @@ modifiers:
     targetType: self
     trigger: finishability
     whenActive: always
-mtime: 1796220621874
+- name: Bleeding (Triggered Action)
+  description: 'While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can''t be prevented in any way, and only happens once per action.'
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterCondition:18ff50ab-053b-49d2-a456-927f8e4f9cf9: true
+  guid: e42ae03b-c686-4127-acf0-88ebd882f9e1
+  source: Condition
+  sourceguid: 9fb25aff-bd2b-465f-a17a-af24eda29dcb
+  triggeredAbility:
+    name: Bleeding
+    description: While a creature is bleeding, whenever they use a main action, use a triggered action, make a strike, or make a test or ability roll using Might or Agility, they lose Stamina equal to 1d6 + their level after the main action, triggered action, strike, or power roll is resolved. This Stamina loss can't be prevented in any way.
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityDelayBehavior
+      delay: "0.5"
+    - __typeName: ActivatedAbilityDamageBehavior
+      applyto: caster
+      cannotBeReduced: true
+      filterTarget: Caster.Conditions has "Bleeding"
+      roll: 1d6+Level
+    conditionFormula: (not Ignores Bleeding) and Resource = "Trigger" and Quantity > 0
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: f997380a-36a1-491a-8407-68d8c02183aa
+    hostile: true
+    iconid: bd44e33a-fb70-490c-acac-882da0d34642
+    implementation: 4
+    mandatory: false
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+    trigger: useresource
+    whenActive: always
+mtime: 1796275329551
 powertable: true
 stackable: false
 trackCaster: true
