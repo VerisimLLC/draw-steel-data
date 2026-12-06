@@ -367,7 +367,7 @@ info:
       domains:
         CharacterFeature:9f73aede-ee50-4395-9351-f18a6ca27ac5: true
       guid: 9f73aede-ee50-4395-9351-f18a6ca27ac5
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: "No"
         description: |-
@@ -407,20 +407,21 @@ info:
           activationCondition: false
           behavior: power
           changeTarget: true
-          changeTargetFilter: monster.type is "orc rampart"
-          changeTargetRange: ability
+          changeTargetFilter: Target = Triggerer
+          changeTargetRange: none
           guid: 7b9e86e5-1413-4c55-a5d4-acb098874924
           keywords: []
           modtype: none
           rollType: ability_power_roll
           rules: ""
           source: Trigger
-        range: "1"
+        range: ""
         rules: If an ally adjacent to the rampart is targeted by an ability that doesn't also target the rampart; then the rampart can choose to become the target of the triggering ability instead
         source: Character Feature
         sourceguid: 9f73aede-ee50-4395-9351-f18a6ca27ac5
-        targetType: ally
-        trigger: takedamage
+        targetFilter: Target.Distance(Triggerer) <= 1 and Friends(Target, Triggerer) and (not Cast.HasTarget(Triggerer))
+        targetType: enemy
+        trigger: powerroll
         type: trigger
       source: Character Feature
       tags:
@@ -651,6 +652,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 6a32694a-48b7-4fb3-8af9-086c642e34fd
-mtime: 1796066933000
+mtime: 1796527562766
 ord: 0
 parentFolder: f43667d5-4db9-4db9-8378-2563caa1fbc0
