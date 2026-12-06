@@ -22,7 +22,7 @@ domains:
 guid: a36cadba-7069-4982-a542-35bda34b8811
 hiddenFromEnemies: true
 iconid: 7b697bac-911c-45ea-8989-ac7cd5d2db80
-implementation: 3
+implementation: 4
 modifiers:
 - name: Not What I Seem
   description: You are disguised as a minion. You get a double edge on your first Main Action this encounter and then reveal yourself.
@@ -38,7 +38,7 @@ modifiers:
 - name: Not What I Seem
   description: You are disguised as a minion. You get a double edge on your first Main Action this encounter and then reveal yourself.
   __typeName: CharacterModifier
-  activationCondition: true
+  activationCondition: Ability.MainAction
   behavior: power
   customTrigger:
     name: New Ability
@@ -74,5 +74,43 @@ modifiers:
   rollType: ability_power_roll
   source: Ongoing Effect
   sourceguid: a36cadba-7069-4982-a542-35bda34b8811
-mtime: 1751613802711
+- name: Not What I Seem
+  description: You are disguised as a minion. You get a double edge on your first Main Action this encounter and then reveal yourself.
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:a36cadba-7069-4982-a542-35bda34b8811: true
+  guid: 588ddfac-de48-4a61-809b-7ec4563318ed
+  source: Ongoing Effect
+  sourceguid: a36cadba-7069-4982-a542-35bda34b8811
+  triggeredAbility:
+    name: Not What I Seem
+    description: The venator reveals themself after their first main action.
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityPurgeEffectsBehavior
+      applyto: caster
+      conditions: []
+      mode: effect
+      ongoingEffect: a36cadba-7069-4982-a542-35bda34b8811
+    conditionFormula: Used Ability.Main Action and not Part Of Another Ability
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    domains:
+      CharacterOngoingEffect:a36cadba-7069-4982-a542-35bda34b8811: true
+    guid: 80c09636-b22d-4cc6-bb1d-83d702291d10
+    iconid: ui-icons/skills/1.png
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+    trigger: finishability
+mtime: 1796427631222
 source: Ongoing Effect

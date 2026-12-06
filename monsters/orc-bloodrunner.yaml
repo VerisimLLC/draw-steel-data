@@ -348,8 +348,19 @@ info:
         CharacterFeature:a2f87047-4854-4f8f-862a-4543f29a90c2: true
         CharacterFeature:bc8f6f09-d816-489f-ad69-0b94b9ff9078: true
       guid: bc8f6f09-d816-489f-ad69-0b94b9ff9078
-      implementation: 3
+      implementation: 4
       modifiers:
+      - name: Unimpeded
+        description: The bloodrunner can end their movement in a prone creature's space.
+        __typeName: CharacterModifier
+        attribute: 6c13916c-c052-4d6b-aa95-e3d46661af52
+        behavior: attribute
+        domains:
+          CharacterFeature:bc8f6f09-d816-489f-ad69-0b94b9ff9078: true
+        guid: 6770a99d-c8dc-442b-b50c-37b0b4fc8bd2
+        source: Trait
+        sourceguid: bc8f6f09-d816-489f-ad69-0b94b9ff9078
+        value: 1
       - name: Unimpeded
         description: |-
           The bloodrunner can end their movement in a prone creature's space.
@@ -362,7 +373,7 @@ info:
           CharacterFeature:a2f87047-4854-4f8f-862a-4543f29a90c2: true
           CharacterFeature:bc8f6f09-d816-489f-ad69-0b94b9ff9078: true
         guid: 53067033-f90b-4dec-b014-4c893c1176d3
-        resourceRefreshType: round
+        resourceRefreshType: turn
         source: Trait
         sourceguid: 2a43fffb-7e1a-4a09-a162-230cc8b6ff27
         triggeredAbility:
@@ -399,7 +410,7 @@ info:
           trigger: movethrough
           usageLimitOptions:
             charges: "1"
-            resourceRefreshType: round
+            resourceRefreshType: turn
             resourceid: 53067033-f90b-4dec-b014-4c893c1176d3
           whenActive: combat
       - name: Unimpeded
@@ -471,7 +482,7 @@ info:
     initiativeGrouping: 31cbc073-b49b-4253-8e9b-cbf0cedf5040
     innateActivatedAbilities:
     - name: Shield Bash
-      description: Push X is equal to the number of squares the bloodrunner moved on their turn before using this ability.
+      description: The forced movement distance is equal to the number of squares the bloodrunner moved on their turn before using this ability. An ally targeted by this ability ignores the damage and can move up to that same distance.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -482,87 +493,15 @@ info:
         - 1
         roll: 2d10 + Highest Characteristic
         tiers:
-        - 7 damage; push X
-        - 10 damage; push X
-        - 13 damage; push X or prone
+        - 7 damage; push {Moved This Turn}
+        - 10 damage; push {Moved This Turn}
+        - 13 damage; push {Moved This Turn} or prone
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         duration: 0
         filterTarget: ""
-        ongoingEffect: d39102f7-8044-4ad7-86e6-76a68d32b936
-        ongoingEffectCustom: d39102f7-8044-4ad7-86e6-76a68d32b936
-        stacks: Moved This Turn
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors: []
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: b3f54cdb-af50-4e63-8c27-cd835625112d
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          targetType: self
         modesSelected:
-        - 1
-        standardAbility: d850ed29-a923-4d94-ae76-1994ce2a7cb9
-        targeting: prompt
-      categorization: Signature Ability
-      channeledResource: none
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: d3d9443b-8efb-46fe-99e4-f34475dd9f4a
-      iconid: d20a12c1-a699-44bd-bf88-622413ddbd48
-      implementation: 3
-      implementationDetails: Push or Prone effect on Tier 3 unsupported.
-      keywords:
-        Melee: true
-        Strike: true
-        Weapon: true
-      modeList:
-      - condition: ""
-        rules: Damage + Push an Enemy
-        text: Target Enemy
-      - rules: Move Ally
-        text: Target Ally
-      - condition: Resources.malice >=2
-        rules: Move Ally + Free Strike
-        text: Target Ally; +2 Malice
-      modifiers: []
-      multipleModes: false
-      numTargets: 1
-      objectTarget: true
-      persistence: []
-      range: 1
-      repeatTargets: false
-      sourceReference:
-        __typeName: SourceReference
-        docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 217
-      strain: []
-      targetType: target
-    - name: Shield Bash (Allies)
-      description: Push X is equal to the number of squares the bloodrunner moved on their turn before using this ability.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors:
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        duration: 0
-        filterTarget: ""
+        - 2
+        - 3
         ongoingEffect: d39102f7-8044-4ad7-86e6-76a68d32b936
         ongoingEffectCustom: d39102f7-8044-4ad7-86e6-76a68d32b936
         stacks: Moved This Turn
@@ -590,7 +529,6 @@ info:
         modesSelected:
         - 2
         - 3
-        - 1
         standardAbility: dd666b48-1f8c-41b7-8156-10022b92c023
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: standard
@@ -612,20 +550,10 @@ info:
           range: 1
           repeatTargets: false
           targetType: self
-        filterTarget: Resources.malice >=2
+        filterTarget: ""
         modesSelected:
         - 3
-        - 2
-        promptText: Making a Free Strike will cost 2 Malice, or select Skip.
         standardAbility: 6ff06550-b5f4-4259-8146-57f377d16dd9
-      - __typeName: ActivatedAbilityReplenishBehavior
-        filterTarget: Resources.malice >=2
-        mode: expend
-        modesSelected:
-        - 3
-        - 2
-        quantity: "2"
-        resourceid: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       categorization: Signature Ability
       channeledResource: none
       display:
@@ -635,28 +563,35 @@ info:
         saturation: 1
       effectImplemented: false
       flavor: ""
-      guid: 47660757-3031-4393-a665-3d6cb59e0ef7
+      guid: d3d9443b-8efb-46fe-99e4-f34475dd9f4a
       iconid: d20a12c1-a699-44bd-bf88-622413ddbd48
-      implementation: 3
+      implementation: 4
       keywords:
         Melee: true
         Strike: true
         Weapon: true
       modeList:
       - condition: ""
+        rules: Damage + Push an Enemy
+        text: Target Enemy
+      - rules: Move Ally
+        text: Target Ally
+      - condition: Malice >= 2
         rules: Move Ally + Free Strike
         text: Target Ally; +2 Malice
       modifiers: []
-      multipleModes: false
+      multipleModes: true
       numTargets: 1
       objectTarget: true
       persistence: []
       range: 1
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 2 when Mode = 3 else 0
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 218
+        page: 217
       strain: []
       targetType: target
     innateAttacks: []
@@ -740,6 +675,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d73b4a2b-529a-4bf9-bb23-233a7c92b1d4
-mtime: 1796066933000
+mtime: 1796428039200
 ord: 0
 parentFolder: f43667d5-4db9-4db9-8378-2563caa1fbc0

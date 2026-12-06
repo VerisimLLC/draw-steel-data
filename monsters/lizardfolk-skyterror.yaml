@@ -103,7 +103,7 @@ info:
       domains:
         CharacterFeature:266ae4dc-09cc-4662-b382-796fa3779431: true
       guid: 266ae4dc-09cc-4662-b382-796fa3779431
-      implementation: 2
+      implementation: 3
       modifiers:
       - name: Glider
         description: The skyterror adds the flying keyword to their movement until the end of their next turn whenever they move at least 2 squares along the ground or fall at least 2 squares.
@@ -142,6 +142,42 @@ info:
           trigger: fall
           triggerPrompt: Whenever the skyterror moves 2 or more squares along the ground or falls 2 or more squares, they can fly until the end of their next turn.
       - name: Glider
+        description: The skyterror adds the flying keyword to their movement until the end of their next turn whenever they move at least 2 squares along the ground or fall at least 2 squares.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:266ae4dc-09cc-4662-b382-796fa3779431: true
+        guid: 14d32297-79ab-467f-8440-ea5cc9667731
+        source: Trait
+        sourceguid: 266ae4dc-09cc-4662-b382-796fa3779431
+        triggeredAbility:
+          name: Glider
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            ongoingEffect: 606dcd33-446b-49ed-829b-5ff4a3a64a1e
+            ongoingEffectCustom: false
+            ongoingEffectSource: specific
+            duration: end_of_next_turn
+          conditionFormula: Path.Squares >= 2 and not Path.Forced and MovementType = "Walk"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 521fedf0-3568-44f2-b8c1-a2c53bb72b93
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+          trigger: finishmove
+          triggerPrompt: Whenever the skyterror moves 2 or more squares along the ground or falls 2 or more squares, they can fly until the end of their next turn.
+      - name: Glider
         __typeName: CharacterModifier
         behavior: activated
         guid: e2965953-3cb8-4f20-80fd-ecd6ff13be21
@@ -172,9 +208,9 @@ info:
           repeatTargets: false
           targetType: self
           implementation: 2
-          implementationDetails: Activate after moving at least 2 squares along the ground, or during a qualifying fall. Ground distance and mid-fall timing require Director adjudication.
+          implementationDetails: Activate during a fall of 2 or more squares to fly before landing.
       source: Trait
-      implementationDetails: Flight and expiry are automated. Qualifying falls are detected on landing. Ground-distance detection and activation during a fall need Lua support; use the Glider ability when eligible.
+      implementationDetails: Flying during a fall is manual; use the Glider ability.
     - name: Reptilian Escape
       description: While the lizardfolk still has a tail, whenever they are grabbed, slowed, weakened, or knocked prone, they can lose their tail to immediately end the effect and shift 2.
       __typeName: CharacterFeature
@@ -671,6 +707,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: dbdf9be5-d53b-46d6-953c-79600ca11d70
-mtime: 1796066933000
+mtime: 1796427631222
 ord: 0
 parentFolder: 40714605-54b3-4a20-b782-f427973a5a25

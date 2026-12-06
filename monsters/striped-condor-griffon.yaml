@@ -98,10 +98,10 @@ info:
       domains:
         CharacterFeature:a892bd55-8aa7-418f-979c-a090b179ec5b: true
       guid: a892bd55-8aa7-418f-979c-a090b179ec5b
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Beast of Prey
-        description: While grabbed by the griffon, a creature has a double bane on the Escape Grab maneuver..
+        description: While grabbed by the griffon, a creature has a double bane on the Escape Grab maneuver.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -575,7 +575,7 @@ info:
       targetType: target
     - name: Bound Ahead
       description: |
-        The griffon shifts up to their speed along the ground in straight line. Each enemy who comes adjacent to the griffon during this shift can choose to either take 5 damage or be knocked prone.
+        The griffon shifts up to their speed along the ground in a straight line. Each enemy who comes adjacent to the griffon during this shift can choose to either take 5 damage or be knocked prone.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -585,77 +585,33 @@ info:
         targetMoveVicinity: true
         vicinity: 1
         vicinityFilter: enemy
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        ongoingEffect: 8e7e6bd0-9eca-4c46-84de-56466f66b515
-        ongoingEffectCustom: 8e7e6bd0-9eca-4c46-84de-56466f66b515
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
         applyto: targets
+        castPromptText: Take 5 Damage or Be Knocked Prone
         customAbility:
           name: Invoked Ability
           description: ""
           __typeName: ActivatedAbility
           abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            customAbility:
-              name: Bound Ahead Player Choice
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityDamageBehavior
-                chatMessage: Bound Ahead Take 5 Damage
-                modesSelected:
-                - 1
-                roll: "5"
-              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-                modesSelected:
-                - 2
-                ongoingEffect: c885a4ba-bb51-4676-977d-95df9aa19d85
-                ongoingEffectCustom: false
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 86cff822-dabb-4692-b244-c5fe3ad26790
-              iconid: ui-icons/skills/1.png
-              modeList:
-              - text: Take 5 Damage
-              - condition: Self.Conditions has not "prone"
-                text: Knocked Prone
-              modifiers: []
-              multipleModes: variations
-              numTargets: "1"
-              persistence: []
-              range: 1
-              repeatTargets: false
-              sourceReference:
-                __typeName: SourceReference
-                docid: cc66844a-04d0-49a0-8687-65ef83b15363
-                page: 168
-              strain: []
-              targetType: self
+          behaviors: []
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: 5d83797c-39a1-4a12-b735-afd5a3359801
+          guid: ecc4b38e-9889-4ba4-88d5-b512a7e02976
           iconid: ui-icons/skills/1.png
+          implementation: 4
           modifiers: []
           numTargets: "1"
-          persistence: []
-          range: "25"
+          range: 1
           repeatTargets: false
-          sourceReference:
-            __typeName: SourceReference
-            docid: cc66844a-04d0-49a0-8687-65ef83b15363
-            page: 167
-          strain: []
-          targetFilter: target.Ongoing Effects has "Bound Ahead"
-          targetType: all
-        filterTarget: Target.Ongoing Effects has "bound ahead"
+          targetType: self
+        promptCard: true
+        promptCardTitle: Bound Ahead
+        promptText: Each enemy who comes adjacent to the griffon during this shift can choose to either take 5 damage or be knocked prone.
+        standardAbility: 16268157-04cd-4939-ba10-575fe572f61b
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -666,9 +622,14 @@ info:
       flavor: ""
       guid: 0ddea4c4-245f-4549-820d-2caf55a6afe7
       iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-      implementation: 3
+      implementation: 4
       keywords: []
+      modeList:
+      - condition: not (Self.Movement Type = "Fly" and Self.Altitude > 0)
+        rules: "Special: The griffon must be on the ground."
+        text: Standard
       modifiers: []
+      multipleModes: true
       numTargets: 1
       persistence: []
       preDescription: The griffon shifts up to their speed along the ground in a straight line. Each enemy who comes adjacent to the griffon during this shift can choose to either take 5 damage or be knocked prone.
@@ -684,6 +645,7 @@ info:
       strain: []
       targetTextOverride: Self
       targetType: emptyspace
+      targeting: straightpath
     - name: Power Wing Buffet
       description: ""
       __typeName: ActivatedAbility
@@ -973,6 +935,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 2a10092a-b389-495d-a0a0-6df9249f183d
-mtime: 1796066933000
+mtime: 1796427365648
 ord: 0
 parentFolder: f7ab9ad0-44d0-4780-96de-36a39f555b3a

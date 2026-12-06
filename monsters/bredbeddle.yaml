@@ -147,6 +147,31 @@ info:
         sourceguid: c0cc2631-ddbf-4477-b248-83c94057652b
         value: 1
       source: Trait
+    - name: Turn Green
+      description: The bredbeddle has a double edge on power rolls against any target turned green this way.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:645f86c7-1c5c-4e92-9d50-a1459c63140b: true
+      guid: 645f86c7-1c5c-4e92-9d50-a1459c63140b
+      implementation: 4
+      modifiers:
+      - name: Turn Green
+        description: The bredbeddle has a double edge on power rolls against any target turned green this way.
+        __typeName: CharacterModifier
+        activationCondition: Target.OngoingEffects has "Green"
+        behavior: power
+        displayCondition: Target.OngoingEffects has "Green"
+        domains:
+          CharacterFeature:645f86c7-1c5c-4e92-9d50-a1459c63140b: true
+        guid: c5ec1cbe-d41c-44da-a804-28df9078890e
+        keywords: []
+        modtype: double_edge
+        rollType: ability_power_roll
+        source: Trait
+        sourceguid: 645f86c7-1c5c-4e92-9d50-a1459c63140b
+      source: Trait
+      tags:
+        Hidden: true
     cr: 3
     creatureSize: "2"
     damage_taken: 0
@@ -244,14 +269,27 @@ info:
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
+        abilityType: custom
         applyto: caster
+        autoTarget: false
         customAbility:
-          name: Invoked Ability
-          description: ""
+          name: Executioner's Swing Shift
+          description: The bredbeddle shifts up to 2 squares, and can target additional enemies who come within distance of this ability during the shift.
           __typeName: ActivatedAbility
           abilityType: none
-          behaviors: []
+          behaviors:
+          - __typeName: ActivatedAbilityRelocateCreatureBehavior
+            movementType: shift
+            targetMoveVicinity: true
+            vicinity: 2
+            vicinityFilter: Enemy
+          - __typeName: ActivatedAbilityPowerRollBehavior
+            roll: 2d10 + Highest Characteristic
+            tiers:
+            - 2 damage; A<1 bleeding (save ends)
+            - 4 damage; A<2 bleeding (save ends)
+            - 5 damage; M<2 dazed (save ends); A<3 bleeding (save ends)
+          categorization: Hidden
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -259,18 +297,23 @@ info:
             saturation: 1
           guid: 10d32ae1-493c-46a6-b1b7-18ac32d09c79
           iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords:
+            Area: true
+            Weapon: true
           modifiers: []
           numTargets: "1"
-          range: 1
+          range: "2"
           repeatTargets: false
-          targetType: self
-        invokeOnCaster: true
+          targetType: emptyspace
+          targeting: pathfind
+        guid: 38c8ffd3-b9d3-48c4-bfce-33b5c4b7d6f8
         modesSelected:
         - 2
-        standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
-        standardAbilityParams:
-          distance: "2"
+        promptText: The bredbeddle shifts up to 2 squares, and can target additional enemies who come within distance of this ability during the shift.
       - __typeName: ActivatedAbilityPowerRollBehavior
+        modesSelected:
+        - 1
         roll: 2d10 + Highest Characteristic
         tiers:
         - 2 damage; A<1 bleeding (save ends)
@@ -285,7 +328,7 @@ info:
       flavor: ""
       guid: 57d6856d-ebc0-4fe1-b661-26f166d39a29
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 4
       keywords:
         Area: true
         Weapon: true
@@ -436,6 +479,33 @@ info:
         - P<1 the target turns green (save ends)
         - P<2 the target turns green (save ends)
         - P<3 the target turns green until the end of the encounter
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: save_ends
+        filterTarget: not Cast.PassesPotency(Target, "P", 1)
+        guid: 3b85934a-cdc1-4751-8832-de2ad4c52896
+        ongoingEffect: b4151d23-a1c3-4365-87a1-eb89872d624d
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 1
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: save_ends
+        filterTarget: not Cast.PassesPotency(Target, "P", 2)
+        guid: 24576e41-c7cb-4762-a589-3748026a80a6
+        ongoingEffect: b4151d23-a1c3-4365-87a1-eb89872d624d
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 2
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: eoe
+        filterTarget: not Cast.PassesPotency(Target, "P", 3)
+        guid: 6dcbf256-eb8f-4c2f-bf75-a1bbebd7c03b
+        ongoingEffect: b4151d23-a1c3-4365-87a1-eb89872d624d
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 3
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -446,7 +516,7 @@ info:
       flavor: ""
       guid: 78ea7f27-04ce-439f-b2ce-17502beb3758
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
       keywords:
         Area: true
         Magic: true
@@ -571,6 +641,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d5788c3a-3f9c-4a6d-ad6c-0b4c3816545f
-mtime: 1796066933000
+mtime: 1796427720385
 ord: 0
 parentFolder: 3d6bd08f-6a79-4258-adf3-7cebe5cc1a06

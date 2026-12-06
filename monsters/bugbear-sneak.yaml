@@ -73,7 +73,7 @@ info:
       domains:
         CharacterFeature:7a2e91c3-5f84-4d1b-b3e7-8c91d4f2a6e0: true
       guid: 7a2e91c3-5f84-4d1b-b3e7-8c91d4f2a6e0
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Catcher
         description: " "
@@ -96,7 +96,7 @@ info:
             distance: 1
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
             rule: grabbed
-          conditionFormula: ((Not Friends(self, Subject)) and Path.DistanceToCreature(Self) <= 1 and path.Forced) or (Friends(self, subject) and Path.DistanceToCreature(Self) <= 1)
+          conditionFormula: (Subject.Size <= 4 and (Not Friends(self, Subject)) and Path.DistanceToCreature(Self) <= 1 and path.Forced) or (Subject.Size <= 4 and Friends(self, subject) and Path.DistanceToCreature(Self) <= 1)
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -118,6 +118,51 @@ info:
           trigger: finishmove
           triggerPrompt: A size 1 creature or object is force moved within distance, or a size 1 ally willingly moves within distance.
           whenActive: combat
+      - name: Catcher
+        description: |-
+          Trigger: A size 1 object is force moved and ends that movement within distance.
+          Effect: The target is grabbed by the sneak.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:7a2e91c3-5f84-4d1b-b3e7-8c91d4f2a6e0: true
+        guid: d93600bc-6d28-4aee-bebb-e9e32a161d5e
+        source: Character Feature
+        sourceguid: 7a2e91c3-5f84-4d1b-b3e7-8c91d4f2a6e0
+        triggeredAbility:
+          name: Catcher
+          description: The target is grabbed by the sneak.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            rule: grabbed
+          conditionFormula: Subject.Object and Subject.Size <= 4 and Distance(Subject) <= 1
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:7a2e91c3-5f84-4d1b-b3e7-8c91d4f2a6e0: true
+          guid: d3883334-d143-4c27-8b3e-bfe15505f531
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Melee: true
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          objectTarget: true
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          subject: other
+          subjectRange: "20"
+          targetType: subject
+          trigger: forcemove
+          triggerPrompt: A size 1 object ended its forced movement within distance and can be grabbed by the sneak.
+          whenActive: combat
       source: Character Feature
       tags:
         Trigger: true
@@ -127,7 +172,7 @@ info:
       domains:
         CharacterFeature:8e4b21a7-6c93-4f5d-b8e1-3d72a0f95c48: true
       guid: 8e4b21a7-6c93-4f5d-b8e1-3d72a0f95c48
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Clever Trick
         description: ""
@@ -255,6 +300,14 @@ info:
         - 7 damage; M<0 bleeding (save ends)
         - 11 damage; M<1 bleeding (save ends)
         - 14 damage; M<2 bleeding (save ends)
+      - __typeName: ActivatedAbilityApplyRidersBehavior
+        conditionid: 18ff50ab-053b-49d2-a456-927f8e4f9cf9
+        guid: a77afdd3-b7c4-4898-9d00-1b229aabf7d4
+        riderid: eb35fa56-c4fb-4e82-a21b-e2ee36c4b4bb
+        tiersSelected:
+        - 1
+        - 2
+        - 3
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -265,7 +318,7 @@ info:
       flavor: ""
       guid: 0812f88d-804e-4ab9-96d0-302c51025f9a
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Ranged: true
         Strike: true
@@ -321,7 +374,7 @@ info:
             value: 1
           source: Ongoing Effect
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        rule: vertical push 4; allies ignore stability
+        rule: vertical push 4
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -332,7 +385,7 @@ info:
       flavor: ""
       guid: fe7a140d-9cca-433c-aa95-bc923e65e704
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Melee: true
         Strike: true
@@ -356,6 +409,28 @@ info:
         - 8 damage; A<1 grabbed
         - 13 damage; A<2 grabbed
         - 16 damage; grabbed
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: daeb66e0-9cb8-4441-903e-3f62e12a8e48
+        modifier:
+          name: Started Turn Hidden
+          description: If the sneak started their turn hidden from the target, this ability deals an extra 4 damage.
+          __typeName: CharacterModifier
+          activationCondition: OngoingEffects has "Started their turn Hidden" and (Target.IgnoreHiddenWithinRange <= 0 or Distance(Target) > Target.IgnoreHiddenWithinRange)
+          behavior: power
+          damageModifier: "4"
+          displayCondition: OngoingEffects has "Started their turn Hidden"
+          domains: []
+          guid: 718f628f-0397-41e5-bd67-91aea402c616
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: daeb66e0-9cb8-4441-903e-3f62e12a8e48
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: endround
+        guid: 86d30e69-28aa-4c16-b48b-554de7ac2e0e
+        ongoingEffect: 4dadd12e-2887-430c-8f3b-40909bbfa85b
+        ongoingEffectCustom: false
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -365,7 +440,7 @@ info:
       flavor: ""
       guid: ca3f085a-ff2e-4ec2-a77e-da3154e2eff7
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 4
       keywords:
         Melee: true
         Strike: true
@@ -478,6 +553,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: dd49f3e2-2c30-45bb-a50e-dc16bbe2aa89
-mtime: 1796066933000
+mtime: 1796427720385
 ord: 0
 parentFolder: 48e8f60e-8ed1-400a-83c2-e4170481f4b4

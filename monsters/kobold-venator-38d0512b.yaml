@@ -126,7 +126,7 @@ info:
       domains:
         CharacterFeature:3daa319b-b99d-4184-a364-e8a54ecba3e1: true
       guid: 3daa319b-b99d-4184-a364-e8a54ecba3e1
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Lost in the Crowd
         description: |-
@@ -162,6 +162,18 @@ info:
         modifyDescription: "**Lost in the Crowd:** Since the Venator is adjacent to an ally who is not hidden, they may hide as though they had concealment, even if observed."
         source: Trait
         sourceguid: 3daa319b-b99d-4184-a364-e8a54ecba3e1
+      - name: Lost in the Crowd
+        description: While the venator is adjacent to any ally who is not hiding, the venator can attempt to hide as if they had concealment, even if observed.
+        __typeName: CharacterModifier
+        attribute: ca68d527-0d5c-4139-94db-5f3b4f02c177
+        behavior: attribute
+        domains:
+          CharacterFeature:3daa319b-b99d-4184-a364-e8a54ecba3e1: true
+        filterCondition: CountNearbyFriends(1, "~hidden") > 0
+        guid: f1313eae-5792-4a53-9d4f-cdd81af718a8
+        source: Trait
+        sourceguid: 3daa319b-b99d-4184-a364-e8a54ecba3e1
+        value: 1
       source: Trait
     - name: Not What I Seem
       description: The venator begins the encounter disguised as a minion. The venator has a double edge on their first action of the encounter, when they reveal themselves.
@@ -169,7 +181,7 @@ info:
       domains:
         CharacterFeature:2508becf-f7ee-4eb1-9ec9-7c6b1624b25e: true
       guid: 2508becf-f7ee-4eb1-9ec9-7c6b1624b25e
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Not What I Seem
         description: The venator begins the encounter disguised as a minion. The venator has a double edge on their first action of the encounter, when they reveal themselves.
@@ -199,7 +211,7 @@ info:
             CharacterFeature:2508becf-f7ee-4eb1-9ec9-7c6b1624b25e: true
           guid: 018c82db-fe2c-4740-aa75-26bab0b13cb3
           iconid: a1f8b8ab-a695-4b99-af22-02986221aec6
-          implementation: 3
+          implementation: 4
           modifiers: []
           numTargets: "1"
           objectTarget: false
@@ -215,6 +227,68 @@ info:
         guid: cb9c9db1-c5cf-437a-8069-dcef954288ac
         source: Trait
         sourceguid: 2508becf-f7ee-4eb1-9ec9-7c6b1624b25e
+      - name: Not What I Seem
+        description: The venator begins the encounter disguised as a minion. The venator has a double edge on their first action of the encounter, when they reveal themselves.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:2508becf-f7ee-4eb1-9ec9-7c6b1624b25e: true
+        guid: d2c25655-9b79-4629-ad72-d2c4b6b90324
+        source: Trait
+        sourceguid: 2508becf-f7ee-4eb1-9ec9-7c6b1624b25e
+        triggeredAbility:
+          name: Not What I Seem
+          description: Choose a minion for the venator to disguise as.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            customAbility:
+              name: Not What I Seem
+              description: Choose a minion to disguise as. You will be disguised as that minion until your first main action of the encounter.
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityDisguiseBehavior
+              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+                applyto: caster
+                ongoingEffect: a36cadba-7069-4982-a542-35bda34b8811
+                ongoingEffectCustom: false
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 889b63d6-3c01-49c4-b6e3-06d8e168d529
+              iconid: a1f8b8ab-a695-4b99-af22-02986221aec6
+              implementation: 4
+              modifiers: []
+              numTargets: "1"
+              objectTarget: false
+              range: "100"
+              repeatTargets: false
+              targetFilter: target.minion
+              targetType: target
+            promptText: Choose a minion for the venator to disguise as.
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:2508becf-f7ee-4eb1-9ec9-7c6b1624b25e: true
+          guid: 0bd08196-8c8a-43e5-918e-7f958ed1a11f
+          iconid: a1f8b8ab-a695-4b99-af22-02986221aec6
+          implementation: 4
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+          trigger: rollinitiative
+          whenActive: combat
       source: Trait
     - name: Shield? Shield!
       description: The venator has cover, a Stability of 1, and can act as cover for allies when adjacent to an ally who also has this trait.
@@ -422,6 +496,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 8838d416-f5f6-4408-ab14-a56fa8fb17cf
-mtime: 1796066933000
+mtime: 1796427631222
 ord: 0
 parentFolder: a8626206-e35d-433a-b952-61ebe7374625
