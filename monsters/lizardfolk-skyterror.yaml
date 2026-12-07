@@ -54,13 +54,12 @@ info:
     - 1
     - 1
     map: 4e36960b-231d-482c-a3c5-a0a1e90d40da
-    mountedOn: null
-    mountedOnObject: null
     mountedSaddle: 0
     path: null
     pos:
       x: 0
       y: 0
+    rewindAnimId: null
     rotation: 0
     summonLoc: []
     summonLocCleared: null
@@ -104,6 +103,7 @@ info:
         CharacterFeature:266ae4dc-09cc-4662-b382-796fa3779431: true
       guid: 266ae4dc-09cc-4662-b382-796fa3779431
       implementation: 3
+      implementationDetails: Flying during a fall is manual; use the Glider ability.
       modifiers:
       - name: Glider
         description: The skyterror adds the flying keyword to their movement until the end of their next turn whenever they move at least 2 squares along the ground or fall at least 2 squares.
@@ -121,10 +121,10 @@ info:
           abilityType: none
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: end_of_next_turn
             ongoingEffect: 606dcd33-446b-49ed-829b-5ff4a3a64a1e
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: end_of_next_turn
           conditionFormula: Speed >= 2
           display:
             bgcolor: "#ffffffff"
@@ -157,10 +157,10 @@ info:
           abilityType: none
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: end_of_next_turn
             ongoingEffect: 606dcd33-446b-49ed-829b-5ff4a3a64a1e
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: end_of_next_turn
           conditionFormula: Path.Squares >= 2 and not Path.Forced and MovementType = "Walk"
           display:
             bgcolor: "#ffffffff"
@@ -179,10 +179,6 @@ info:
           triggerPrompt: Whenever the skyterror moves 2 or more squares along the ground or falls 2 or more squares, they can fly until the end of their next turn.
       - name: Glider
         __typeName: CharacterModifier
-        behavior: activated
-        guid: e2965953-3cb8-4f20-80fd-ecd6ff13be21
-        sourceguid: 266ae4dc-09cc-4662-b382-796fa3779431
-        source: Trait
         activatedAbility:
           name: Glider
           description: The skyterror adds the flying keyword to their movement until the end of their next turn whenever they move at least 2 squares along the ground or fall at least 2 squares.
@@ -191,26 +187,29 @@ info:
           actionResourceId: none
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: end_of_next_turn
             ongoingEffect: 606dcd33-446b-49ed-829b-5ff4a3a64a1e
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: end_of_next_turn
           display:
-            bgcolor: '#ffffffff'
+            bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
           guid: 73fc4187-9e15-4836-a811-22ff2599efac
           iconid: ui-icons/skills/1.png
+          implementation: 2
+          implementationDetails: Activate during a fall of 2 or more squares to fly before landing.
           modifiers: []
-          numTargets: '1'
+          numTargets: "1"
           range: 1
           repeatTargets: false
           targetType: self
-          implementation: 2
-          implementationDetails: Activate during a fall of 2 or more squares to fly before landing.
+        behavior: activated
+        guid: e2965953-3cb8-4f20-80fd-ecd6ff13be21
+        source: Trait
+        sourceguid: 266ae4dc-09cc-4662-b382-796fa3779431
       source: Trait
-      implementationDetails: Flying during a fall is manual; use the Glider ability.
     - name: Reptilian Escape
       description: While the lizardfolk still has a tail, whenever they are grabbed, slowed, weakened, or knocked prone, they can lose their tail to immediately end the effect and shift 2.
       __typeName: CharacterFeature
@@ -237,12 +236,12 @@ info:
           description: ""
           __typeName: TriggeredAbility
           abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
             ongoingEffect: 781acd64-b717-43a2-b02e-ab9665d1efeb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: indefinite
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
             chatMessage: Reptilian Escape
             conditions:
@@ -298,7 +297,6 @@ info:
           targetType: self
           trigger: inflictcondition
           triggerPrompt: Lose your tail to end grabbed, then shift up to 2 squares.
-          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       - name: Reptilian Escape
         description: While the lizardfolk still has a tail, whenever they are grabbed, slowed, weakened, or knocked prone, they can lose their tail to immediately end the effect and shift 2.
         __typeName: CharacterModifier
@@ -315,12 +313,12 @@ info:
           description: ""
           __typeName: TriggeredAbility
           abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
             ongoingEffect: 781acd64-b717-43a2-b02e-ab9665d1efeb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: indefinite
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
             chatMessage: Reptilian Escape
             conditions:
@@ -376,7 +374,6 @@ info:
           targetType: self
           trigger: inflictcondition
           triggerPrompt: Lose your tail to end prone, then shift up to 2 squares.
-          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       - name: Reptilian Escape
         description: While the lizardfolk still has a tail, whenever they are grabbed, slowed, weakened, or knocked prone, they can lose their tail to immediately end the effect and shift 2.
         __typeName: CharacterModifier
@@ -393,12 +390,12 @@ info:
           description: ""
           __typeName: TriggeredAbility
           abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
             ongoingEffect: 781acd64-b717-43a2-b02e-ab9665d1efeb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: indefinite
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
             chatMessage: Reptilian Escape
             conditions:
@@ -454,7 +451,6 @@ info:
           targetType: self
           trigger: inflictcondition
           triggerPrompt: Lose your tail to end slowed, then shift up to 2 squares.
-          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       - name: Reptilian Escape
         description: While the lizardfolk still has a tail, whenever they are grabbed, slowed, weakened, or knocked prone, they can lose their tail to immediately end the effect and shift 2.
         __typeName: CharacterModifier
@@ -471,12 +467,12 @@ info:
           description: ""
           __typeName: TriggeredAbility
           abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
             ongoingEffect: 781acd64-b717-43a2-b02e-ab9665d1efeb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: indefinite
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
             chatMessage: Reptilian Escape
             conditions:
@@ -532,7 +528,6 @@ info:
           targetType: self
           trigger: inflictcondition
           triggerPrompt: Lose your tail to end weakened, then shift up to 2 squares.
-          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
       source: Trait
     cr: 1
     creatureSize: 1S
@@ -593,11 +588,11 @@ info:
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: standard
         applyto: caster
+        filterTarget: Caster.MovementType = "Fly"
         invokeOnCaster: true
         standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
-        filterTarget: Caster.MovementType = "Fly"
         standardAbilityParams:
-          distance: '4'
+          distance: "4"
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -615,6 +610,7 @@ info:
         Weapon: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 1
       repeatTargets: false
       sourceReference:
@@ -623,7 +619,6 @@ info:
         page: 200
       strain: []
       targetType: target
-      objectTarget: true
     - name: Poison Blow Dart
       description: Any creature who ends their turn adjacent to a target weakened this way is weakened until the end of their next turn.
       __typeName: ActivatedAbility
@@ -655,6 +650,7 @@ info:
         Weapon: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 5
       repeatTargets: false
       sourceReference:
@@ -663,7 +659,6 @@ info:
         page: 200
       strain: []
       targetType: target
-      objectTarget: true
     innateAttacks: []
     keywords:
       Humanoid: true
@@ -707,6 +702,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: dbdf9be5-d53b-46d6-953c-79600ca11d70
-mtime: 1796427631222
+mtime: 1796622086903
 ord: 0
 parentFolder: 40714605-54b3-4a20-b782-f427973a5a25

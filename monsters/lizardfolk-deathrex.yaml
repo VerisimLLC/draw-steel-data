@@ -32,13 +32,12 @@ info:
     floor: null
     loc: []
     map: null
-    mountedOn: null
-    mountedOnObject: null
     mountedSaddle: 0
     path: null
     pos:
       x: 0
       y: 0
+    rewindAnimId: null
     rotation: 0
     summonLoc: []
     summonLocCleared: null
@@ -78,6 +77,7 @@ info:
         CharacterFeature:c7378ee5-76c3-41c2-82f6-d267e06a8dcc: true
       guid: c7378ee5-76c3-41c2-82f6-d267e06a8dcc
       implementation: 3
+      implementationDetails: Condition application offers an escape prompt; use the granted ability for non-condition effects. Select the newly applied eligible effect. Tail consumption and shift are automated. Exact application events and effect-instance targeting require Lua support.
       modifiers:
       - name: Rex Reptilian Escape
         description: While the deathrex still has a tail, whenever the deathrex is inflicted with an EoT or save ends effect, the deathrex can lose their tail to immediately end the effect and shift 2.
@@ -93,22 +93,22 @@ info:
           description: ""
           __typeName: TriggeredAbility
           abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           behaviors:
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
-            mode: conditions
+            chatMessage: Rex Reptilian Escape
             conditions: []
+            mode: conditions
             purgeType: one
             targetDuration: save|eot
-            chatMessage: Rex Reptilian Escape
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            filterTarget: Cast.PurgedConditions > 0
             ongoingEffect: 781acd64-b717-43a2-b02e-ab9665d1efeb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: indefinite
-            filterTarget: Cast.PurgedConditions > 0
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-            rule: Shift 2
             filterTarget: Cast.PurgedConditions > 0
+            rule: Shift 2
           conditionFormula: not (Self.OngoingEffects has "Lost Tail")
           display:
             bgcolor: "#ffffffff"
@@ -117,6 +117,7 @@ info:
             saturation: 1
           guid: f26fafc2-7a07-4b2f-b364-05cf35e1bb19
           iconid: ui-icons/skills/1.png
+          mandatory: false
           modifiers: []
           numTargets: "1"
           range: 1
@@ -124,40 +125,33 @@ info:
           strain: []
           targetType: self
           trigger: inflictcondition
-          mandatory: false
-          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           triggerPrompt: If the newly inflicted condition ends on a save or at the end of your turn, lose your tail to end it and shift 2.
       - name: Rex Reptilian Escape
         __typeName: CharacterModifier
-        behavior: activated
-        guid: 37495997-d660-4810-a1e7-c78ba3c26a09
-        sourceguid: c7378ee5-76c3-41c2-82f6-d267e06a8dcc
-        source: Trait
-        filterCondition: not (Self.OngoingEffects has "Lost Tail")
         activatedAbility:
           name: Rex Reptilian Escape
-          description: "While the deathrex still has a tail, whenever the deathrex is inflicted with an EoT or save ends effect, the deathrex can lose their tail to immediately end the effect and shift 2."
+          description: While the deathrex still has a tail, whenever the deathrex is inflicted with an EoT or save ends effect, the deathrex can lose their tail to immediately end the effect and shift 2.
           __typeName: ActivatedAbility
           abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
           behaviors:
           - __typeName: ActivatedAbilityRememberBehavior
-            memoryName: rexEffectsBefore
             calculation: Self.Conditions.Size + Self.OngoingEffects.Size
+            memoryName: rexEffectsBefore
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
-            mode: conditions_and_effects
+            chatMessage: Rex Reptilian Escape
             conditions: []
+            mode: conditions_and_effects
             purgeType: one
             targetDuration: save|eot
-            chatMessage: Rex Reptilian Escape
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            filterTarget: (Self.Conditions.Size + Self.OngoingEffects.Size) < Cast.Memory("rexEffectsBefore")
             ongoingEffect: 781acd64-b717-43a2-b02e-ab9665d1efeb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: indefinite
-            filterTarget: (Self.Conditions.Size + Self.OngoingEffects.Size) < Cast.Memory("rexEffectsBefore")
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-            rule: Shift 2
             filterTarget: (Self.Conditions.Size + Self.OngoingEffects.Size) < Cast.Memory("rexEffectsBefore")
+            rule: Shift 2
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -165,17 +159,20 @@ info:
             saturation: 1
           guid: b7a15d40-6023-4efc-a406-47bf5020e3c7
           iconid: ui-icons/skills/1.png
+          implementation: 2
+          implementationDetails: Activate when an eligible effect is applied and select that effect. Purge, tail consumption, and shift resolve automatically; exact trigger timing and effect-instance selection remain manual.
           modifiers: []
           numTargets: "1"
           range: 1
           repeatTargets: false
           strain: []
           targetType: self
-          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
-          implementation: 2
-          implementationDetails: Activate when an eligible effect is applied and select that effect. Purge, tail consumption, and shift resolve automatically; exact trigger timing and effect-instance selection remain manual.
+        behavior: activated
+        filterCondition: not (Self.OngoingEffects has "Lost Tail")
+        guid: 37495997-d660-4810-a1e7-c78ba3c26a09
+        source: Trait
+        sourceguid: c7378ee5-76c3-41c2-82f6-d267e06a8dcc
       source: Trait
-      implementationDetails: Condition application offers an escape prompt; use the granted ability for non-condition effects. Select the newly applied eligible effect. Tail consumption and shift are automated. Exact application events and effect-instance targeting require Lua support.
     - name: Swat the Fly
       description: |-
         Trigger: A creature or object within distance moves or shifts away from the deathrex.
@@ -187,6 +184,7 @@ info:
         CharacterFeature:f35af20b-3215-40f6-8342-ee5d29e4fdb2: true
       guid: f35af20b-3215-40f6-8342-ee5d29e4fdb2
       implementation: 4
+      implementationDetails: Creature departures trigger automatically and spend the once-per-round triggered action. Object departures require the manual fallback because movement triggers are only dispatched for creatures.
       modifiers:
       - name: Swat the Fly
         description: |-
@@ -259,13 +257,9 @@ info:
           whenActive: combat
       - name: Swat the Fly
         __typeName: CharacterModifier
-        behavior: activated
-        guid: 22c1df62-a749-45a8-ace5-203016b6b223
-        sourceguid: f35af20b-3215-40f6-8342-ee5d29e4fdb2
-        source: Trait
         activatedAbility:
           name: Swat the Fly
-          description: 'Trigger: An adjacent creature or object moves or shifts away. Slide the triggering target up to 5 squares. Resolve before it leaves adjacency.'
+          description: "Trigger: An adjacent creature or object moves or shifts away. Slide the triggering target up to 5 squares. Resolve before it leaves adjacency."
           __typeName: ActivatedAbility
           abilityType: none
           actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
@@ -273,23 +267,26 @@ info:
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
             rule: Slide 5
           display:
-            bgcolor: '#ffffffff'
+            bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
           guid: c98be147-bd82-4999-a425-036b26c8775d
           iconid: ui-icons/skills/1.png
+          implementation: 4
           modifiers: []
-          numTargets: '1'
+          numTargets: "1"
+          objectTarget: true
           range: 1
           repeatTargets: false
           targetType: target
-          objectTarget: true
-          implementation: 4
+        behavior: activated
+        guid: 22c1df62-a749-45a8-ace5-203016b6b223
+        source: Character Feature
+        sourceguid: f35af20b-3215-40f6-8342-ee5d29e4fdb2
       source: Character Feature
       tags:
         Trigger: true
-      implementationDetails: Creature departures trigger automatically and spend the once-per-round triggered action. Object departures require the manual fallback because movement triggers are only dispatched for creatures.
     cr: 1
     creatureSize: "2"
     creatureTemplates: []
@@ -395,10 +392,10 @@ info:
           actionResourceId: none
           behaviors:
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: eoe
             ongoingEffect: db8d0b4f-28e4-456f-bfd2-3198ae3a46eb
             ongoingEffectCustom: false
             ongoingEffectSource: specific
-            duration: eoe
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -413,6 +410,7 @@ info:
           range: 1
           repeatTargets: false
           resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 1
           sourceReference:
             __typeName: SourceReference
             docid: cc66844a-04d0-49a0-8687-65ef83b15363
@@ -421,7 +419,6 @@ info:
           targetAllegiance: enemy
           targetFilter: Cast.HasTarget(Target)
           targetType: target
-          resourceNumber: 1
         invokeOnCaster: true
         namedAbility: grab
         promptText: "Spend 1 Malice: One target adjacent to the deathrex is grabbed in the deathrex's mouth."
@@ -441,6 +438,7 @@ info:
         Weapon: true
       modifiers: []
       numTargets: 2
+      objectTarget: true
       persistence: []
       range: 3
       repeatTargets: false
@@ -450,7 +448,6 @@ info:
         page: 201
       strain: []
       targetType: target
-      objectTarget: true
     - name: Death Roll
       description: The target is released from the grab and slides 5.
       __typeName: ActivatedAbility
@@ -467,8 +464,8 @@ info:
         chatMessage: no longer grabbed
         conditions:
         - 70504ebe-3899-41d3-9f60-74b52ce35e39
-        reminderText: ""
         fromCaster: Caster
+        reminderText: ""
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
         rule: Slide 5
       categorization: Heroic Ability
@@ -546,18 +543,17 @@ info:
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: custom
         applyto: targets
-        invokeOnCaster: false
         customAbility:
           name: Snack Attack - Participant
-          description: ''
+          description: ""
           __typeName: ActivatedAbility
           abilityType: none
           actionResourceId: none
           behaviors:
           - __typeName: ActivatedAbilityRememberBehavior
             applyto: caster
-            memoryName: lizardSnackDamageStart
             calculation: Cast.DamageDealt
+            memoryName: lizardSnackDamageStart
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
             applyto: caster
@@ -568,25 +564,26 @@ info:
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
             applyto: caster
-            invokeOnCaster: true
-            standardAbility: 6ff06550-b5f4-4259-8146-57f377d16dd9
             autoTarget: false
+            invokeOnCaster: true
             promptText: You may make a free strike.
+            standardAbility: 6ff06550-b5f4-4259-8146-57f377d16dd9
           - __typeName: ActivatedAbilityGrantTemporaryStaminaBehavior
             applyto: caster
             stamina: Cast.DamageDealt - Cast.Memory("lizardSnackDamageStart")
           display:
-            bgcolor: '#ffffffff'
+            bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
           guid: 09bd12be-858d-4056-960f-9823e67916bc
           iconid: ui-icons/skills/1.png
           modifiers: []
-          numTargets: '1'
+          numTargets: "1"
           range: 1
           repeatTargets: false
           targetType: self
+        invokeOnCaster: false
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -615,8 +612,8 @@ info:
       targetAllegiance: ally
       targetType: all
       usageLimitOptions:
+        charges: "1"
         resourceRefreshType: encounter
-        charges: '1'
         resourceid: 49fd7631-a9ea-43b0-a8ef-c6582b491c29
       villainAction: Villain Action 1
     - name: 'Shed Some Skin '
@@ -679,8 +676,8 @@ info:
       strain: []
       targetType: self
       usageLimitOptions:
+        charges: "1"
         resourceRefreshType: encounter
-        charges: '1'
         resourceid: 584ed95d-b653-4a29-8006-f993c869efae
       villainAction: Villain Action 2
     - name: Thresher Thrasher
@@ -712,6 +709,7 @@ info:
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
       implementation: 2
+      implementationDetails: Initial movement and adjacent start-of-turn free strikes are automated. Use the granted Thresher Thrasher ability when a creature enters adjacency; precise entry detection requires Lua support.
       keywords:
         Area: true
       modifiers: []
@@ -728,11 +726,10 @@ info:
       targetAllegiance: ally
       targetType: all
       usageLimitOptions:
+        charges: "1"
         resourceRefreshType: encounter
-        charges: '1'
         resourceid: a113c2c1-5961-41bf-b109-7df16902ada8
       villainAction: Villain Action 3
-      implementationDetails: Initial movement and adjacent start-of-turn free strikes are automated. Use the granted Thresher Thrasher ability when a creature enters adjacency; precise entry detection requires Lua support.
     innateAttacks: []
     inventory: []
     keywords:
@@ -776,6 +773,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b82d0114-7142-43f9-b431-21c8e0f4c8c6
-mtime: 1796427631222
+mtime: 1796622086950
 ord: 0
 parentFolder: 40714605-54b3-4a20-b782-f427973a5a25
