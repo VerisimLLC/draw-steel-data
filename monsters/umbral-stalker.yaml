@@ -78,7 +78,7 @@ info:
         CharacterFeature:2a43fffb-7e1a-4a09-a162-230cc8b6ff27: true
         CharacterFeature:9f5d60a2-25c8-4d37-8c2d-89b98db92b5a: true
       guid: 9f5d60a2-25c8-4d37-8c2d-89b98db92b5a
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Corruptive Phasing
         description: The umbral stalker can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the umbral stalker moves through a creature, that creature takes 2 corruption damage. The umbral stalker doesn't take damage from being force moved into objects.
@@ -150,7 +150,7 @@ info:
             resourceRefreshType: round
             resourceid: 91a78ee3-31d5-43bc-be05-1b765bee9979
       - name: Corruptive Phasing
-        description: The ghost can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
+        description: The umbral stalker can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the umbral stalker moves through a creature, that creature takes 2 corruption damage. The umbral stalker doesn't take damage from being force moved into objects.
         __typeName: CharacterModifier
         attribute: 8e55aa4a-aae4-4df7-85b7-07ce1b93a6c9
         behavior: attribute
@@ -162,7 +162,7 @@ info:
         sourceguid: f492943e-a198-49cb-8715-3f704c13bea4
         value: 1
       - name: Corruptive Phasing
-        description: The ghost can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
+        description: The umbral stalker can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the umbral stalker moves through a creature, that creature takes 2 corruption damage. The umbral stalker doesn't take damage from being force moved into objects.
         __typeName: CharacterModifier
         behavior: movementtext
         color: green
@@ -333,33 +333,8 @@ info:
       abilityType: none
       actionResourceId: d81ce1e9-96a3-4705-9180-1c80f72a86cf
       behaviors:
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
-        applyto: caster
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors: []
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 214dd692-9d96-4e64-8fb7-5eb1af1e7e18
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          targetType: self
-        invokeOnCaster: true
-        promptText: The umbral stalker teleports to an unoccupied space in an area of concealment within 10 squares.
-        standardAbility: 1de07d8e-11c3-4621-9055-bb8e26c9a40f
-        standardAbilityParams:
-          range: "10"
-      castImmediately: true
+      - __typeName: ActivatedAbilityRelocateCreatureBehavior
+        movementType: teleport
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -367,15 +342,16 @@ info:
         saturation: 1
       guid: bace921a-00e0-455f-a317-454f30020f7b
       iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-      implementation: 3
+      implementation: 4
       modifiers: []
       numTargets: 1
       persistence: []
-      range: 1
+      range: "10"
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       strain: []
-      targetType: self
+      targetFilter: target.Concealment
+      targetType: emptyspace
     innateAttacks: []
     keywords:
       Undead: true
@@ -422,6 +398,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 46c60610-85d1-427d-b97d-133890b389b2
-mtime: 1796066933000
+mtime: 1796427365648
 ord: 10
 parentFolder: 3060d052-424f-414c-969f-12c5a80bd2f7

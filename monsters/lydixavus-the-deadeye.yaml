@@ -68,14 +68,698 @@ info:
         baseValue: 3
     characterFeatures:
     - name: Scorekeeping Scales
-      description: Lydixavus knows the location of every creature who has ever dealt damage to them and has line of effect to each of these creatures while they're within 20 of Lydixavus.
+      description: Lydixavus knows the location of every creature who has ever dealt damage to them. If any of those creatures are within 20 squares of Lydixavus, Lydixavus always has line of effect to them as long as a size 1 opening exists between Lydixavus and the target.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:cb3c0105-f920-4217-8ab7-273531ed3d75: true
       guid: cb3c0105-f920-4217-8ab7-273531ed3d75
-      implementation: 1
-      modifiers: []
+      implementation: 4
+      implementationDetails: Monster AI and Area abilities still use ordinary line of effect, so the director must apply this trait by hand for them. A size 1 opening is checked as a flying path for Lydixavus that reaches a square next to the target, ignoring creatures. After a Lua reload (F4), the trait takes effect again at Lydixavus's next turn start or the next time they take damage.
+      modifiers:
+      - name: Scorekeeping Scales
+        description: Lydixavus knows the location of every creature who has ever dealt damage to them. If any of those creatures are within 20 squares of Lydixavus, Lydixavus always has line of effect to them as long as a size 1 opening exists between Lydixavus and the target.
+        __typeName: CharacterModifier
+        activationAfterRoll: false
+        activationCondition: "0"
+        behavior: power
+        displayCondition: "0"
+        domains:
+          CharacterFeature:cb3c0105-f920-4217-8ab7-273531ed3d75: true
+        guid: b5235aa8-23b8-4b7c-aa3f-cafe5b906288
+        keywords: {}
+        modtype: none
+        rollType: ability_power_roll
+        source: Trait
+        sourceguid: cb3c0105-f920-4217-8ab7-273531ed3d75
+      - name: Scorekeeping Scales
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:cb3c0105-f920-4217-8ab7-273531ed3d75: true
+        guid: 877d6f44-f45f-4024-b9df-0ebc86040170
+        source: Trait
+        sourceguid: cb3c0105-f920-4217-8ab7-273531ed3d75
+        triggeredAbility:
+          name: Scorekeeping Scales (Turn Start)
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: ScorekeepingScales
+            applyto: caster
+            code: |
+                -- Scorekeeping Scales. This script does two jobs each time it runs:
+                -- 1. Saves on Lydixavus a list of every creature that has ever damaged them. The engine's
+                --    damage history only keeps the last 8 hits, so new attackers are copied out of it.
+                -- 2. Wraps rules functions so that, for creatures on that list, Lydixavus ignores Hidden
+                --    and has line of effect within 20 squares whenever a size 1 path reaches them. In the
+                --    power roll dialog against them, Cover is dropped and a Scorekeeping Scales note shows.
+                -- The wrappers live in memory only: a Lua reload (F4) drops them, and Lydixavus's next turn
+                -- start or next damage puts them back. The Monster AI and area abilities ask the engine for
+                -- line of sight directly, so they do not see this rule.
+                local FIELD = "scorekeepingDamagers"
+                local RANGE = 20
+
+                local props = casterToken.properties
+
+                -- Job 1: record new attackers.
+                local known = props:try_get(FIELD) or {}
+                local newIds = {}
+                local okHist, entries = pcall(function() return props:GetStatHistory("stamina").entries end)
+                if okHist and type(entries) == "table" then
+                    for _, entry in pairs(entries) do
+                        local id = type(entry) == "table" and rawget(entry, "attackerid") or nil
+                        if type(id) == "string" and id ~= casterToken.charid and not known[id] then
+                            newIds[#newIds + 1] = id
+                        end
+                    end
+                end
+                if #newIds > 0 then
+                    casterToken:ModifyProperties{
+                        description = "Scorekeeping Scales",
+                        undoable = false,
+                        execute = function()
+                            local list = DeepCopy(props:try_get(FIELD) or {})
+                            for _, id in ipairs(newIds) do
+                                list[id] = true
+                            end
+                            props[FIELD] = list
+                        end,
+                    }
+                end
+
+                -- Job 2: install the wrappers (skipped when the live functions are already ours).
+                local hooks = rawget(_G, "ScorekeepingScalesHooks")
+                if hooks == nil then
+                    hooks = {}
+                    rawset(_G, "ScorekeepingScalesHooks", hooks)
+                end
+
+                -- Path results per pair of positions; flooding a path costs about a quarter second.
+                hooks.cache = {}
+
+                local function Knows(viewer, target)
+                    if viewer == nil or target == nil or viewer.properties == nil then
+                        return false
+                    end
+                    local list = nil
+                    pcall(function() list = viewer.properties:try_get(FIELD) end)
+                    return type(list) == "table" and list[target.charid] == true
+                end
+
+                local function InRange(viewer, target)
+                    return viewer:Distance(target) / dmhub.unitsPerSquare <= RANGE
+                end
+
+                -- Dazzled and similar "line of effect only within N squares" limits still apply.
+                local function LimitBlocks(viewer, target)
+                    local squares = viewer:Distance(target) / dmhub.unitsPerSquare
+                    for _, tok in ipairs({viewer, target}) do
+                        local limit = 0
+                        pcall(function() limit = tok.properties:CalculateNamedCustomAttribute("Line Of Effect Limit") or 0 end)
+                        if limit > 0 and squares > limit then
+                            return true
+                        end
+                    end
+                    return false
+                end
+
+                local function LocKey(loc)
+                    return string.format("%d,%d,%s", loc.x, loc.y, tostring(loc.floor))
+                end
+
+                -- "A size 1 opening exists": Lydixavus is size 1, so flood a flying path out from
+                -- Lydixavus (ignoring creatures) and look for a square touching the target.
+                local function HasOpening(viewer, target)
+                    local key = LocKey(viewer.loc) .. "|" .. LocKey(target.loc)
+                    local cached = hooks.cache[key]
+                    if cached ~= nil then
+                        return cached
+                    end
+                    local result = false
+                    pcall(function()
+                        local area = viewer:CalculatePathfindingArea((RANGE + 10) * 10, {"IgnoreOtherCreatures", "CanFly"})
+                        local occupied = target.locsOccupying
+                        for _, step in pairs(area) do
+                            local loc = step.loc
+                            for _, occ in ipairs(occupied) do
+                                if loc.floor == occ.floor and math.abs(loc.x - occ.x) <= 1 and math.abs(loc.y - occ.y) <= 1 then
+                                    result = true
+                                    return
+                                end
+                            end
+                        end
+                    end)
+                    hooks.cache[key] = result
+                    return result
+                end
+
+                -- True when Scorekeeping Scales gives viewer line of effect the walls took away.
+                local function Grants(viewer, target)
+                    if not Knows(viewer, target) or not InRange(viewer, target) then
+                        return false
+                    end
+                    if LimitBlocks(viewer, target) or RuleUtils.LineOfEffectBlocker(viewer, target) ~= nil then
+                        return false
+                    end
+                    return HasOpening(viewer, target)
+                end
+
+                -- Rules-side line of effect (retargeting, squads, GoblinScript HasLineOfEffectTo).
+                if RuleUtils.HasLineOfEffect ~= hooks.loe then
+                    local base = RuleUtils.HasLineOfEffect
+                    hooks.loe = function(toka, tokb, ability)
+                        if base(toka, tokb, ability) then
+                            return true
+                        end
+                        local isArea = ability ~= nil and (ability:HasKeyword("Area") or ability.targetType == "map")
+                        if (not isArea) and RuleUtils.LineOfEffectDenialReason(toka, tokb) ~= nil then
+                            return false
+                        end
+                        return Grants(toka, tokb)
+                    end
+                    RuleUtils.HasLineOfEffect = hooks.loe
+                end
+
+                -- The action bar's target picker: a nil reason means the target can be picked.
+                local bar = rawget(_G, "DrawSteelActionBar")
+                if bar ~= nil and bar.LineOfEffectFailReason ~= hooks.fail then
+                    local base = bar.LineOfEffectFailReason
+                    hooks.fail = function(sourceToken, targetToken, originToken)
+                        local reason = base(sourceToken, targetToken, originToken)
+                        if reason == nil or reason == "Beyond Line of Effect" then
+                            return reason
+                        end
+                        if Knows(sourceToken, targetToken) and Grants(originToken or sourceToken, targetToken) then
+                            return nil
+                        end
+                        return reason
+                    end
+                    bar.LineOfEffectFailReason = hooks.fail
+                end
+
+                -- "Knows the location": attackers on the list can't hide from Lydixavus at any range.
+                if RuleUtils.SeesPastHidden ~= hooks.hidden then
+                    local base = RuleUtils.SeesPastHidden
+                    hooks.hidden = function(viewerToken, targetToken)
+                        if Knows(viewerToken, targetToken) then
+                            return true
+                        end
+                        return base(viewerToken, targetToken)
+                    end
+                    RuleUtils.SeesPastHidden = hooks.hidden
+                end
+
+                -- Power roll dialog. Against a creature on the list within 20 squares, the Cover bane is
+                -- dropped (when a size 1 opening reaches them) and the Scorekeeping Scales note shows.
+                -- The note is a modifier on the trait whose YAML conditions are "0", so it stays hidden
+                -- whenever these wrappers are not installed.
+                local NOTE_MODIFIER = "b5235aa8-23b8-4b7c-aa3f-cafe5b906288"
+                local COVER_MODIFIER = "e77d603e-01da-40a0-8253-002677d0273e"
+
+                -- The creature rolling and the creature the roll is against, as tokens.
+                local function RollTokens(creature, options)
+                    if creature == nil or options == nil or options.target == nil then
+                        return nil, nil
+                    end
+                    local roller, target = nil, nil
+                    pcall(function()
+                        roller = dmhub.LookupToken(creature)
+                        target = dmhub.LookupToken(options.target)
+                    end)
+                    return roller, target
+                end
+
+                local function NoteApplies(creature, options)
+                    local roller, target = RollTokens(creature, options)
+                    return roller ~= nil and target ~= nil and Knows(roller, target) and InRange(roller, target)
+                end
+
+                local function CoverIgnored(creature, options)
+                    local roller, target = RollTokens(creature, options)
+                    if roller == nil or target == nil or not Knows(roller, target) or not InRange(roller, target) then
+                        return false
+                    end
+                    return (not LimitBlocks(roller, target)) and HasOpening(roller, target)
+                end
+
+                local power = CharacterModifier.TypeInfo.power
+                if power.hintPowerRoll ~= hooks.hint then
+                    local base = power.hintPowerRoll
+                    hooks.hint = function(modifier, creature, rollType, options)
+                        local guid = rawget(modifier, "guid")
+                        if guid == COVER_MODIFIER and CoverIgnored(creature, options) then
+                            return { result = false, justification = {"Scorekeeping Scales: Lydixavus ignores this creature's cover."} }
+                        end
+                        if guid == NOTE_MODIFIER then
+                            return { result = NoteApplies(creature, options), justification = {} }
+                        end
+                        return base(modifier, creature, rollType, options)
+                    end
+                    power.hintPowerRoll = hooks.hint
+                end
+
+                if power.shouldShowInPowerRollDialog ~= hooks.show then
+                    local base = power.shouldShowInPowerRollDialog
+                    hooks.show = function(modifier, creature, rollType, roll, options)
+                        local guid = rawget(modifier, "guid")
+                        if guid == COVER_MODIFIER and CoverIgnored(creature, options) then
+                            return false
+                        end
+                        if guid == NOTE_MODIFIER then
+                            return rollType == "ability_power_roll" and NoteApplies(creature, options)
+                        end
+                        return base(modifier, creature, rollType, roll, options)
+                    end
+                    power.shouldShowInPowerRollDialog = hooks.show
+                end
+          castImmediately: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:cb3c0105-f920-4217-8ab7-273531ed3d75: true
+          guid: 0040e428-354c-48f3-a4f1-642c1277ab43
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          silent: true
+          strain: []
+          subject: self
+          targetType: self
+          trigger: beginturn
+      - name: Scorekeeping Scales
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:cb3c0105-f920-4217-8ab7-273531ed3d75: true
+        guid: 9680086c-1d07-4b2e-af79-078f0310f415
+        source: Trait
+        sourceguid: cb3c0105-f920-4217-8ab7-273531ed3d75
+        triggeredAbility:
+          name: Scorekeeping Scales (Damaged)
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: ScorekeepingScales
+            applyto: caster
+            code: |
+                -- Scorekeeping Scales. This script does two jobs each time it runs:
+                -- 1. Saves on Lydixavus a list of every creature that has ever damaged them. The engine's
+                --    damage history only keeps the last 8 hits, so new attackers are copied out of it.
+                -- 2. Wraps rules functions so that, for creatures on that list, Lydixavus ignores Hidden
+                --    and has line of effect within 20 squares whenever a size 1 path reaches them. In the
+                --    power roll dialog against them, Cover is dropped and a Scorekeeping Scales note shows.
+                -- The wrappers live in memory only: a Lua reload (F4) drops them, and Lydixavus's next turn
+                -- start or next damage puts them back. The Monster AI and area abilities ask the engine for
+                -- line of sight directly, so they do not see this rule.
+                local FIELD = "scorekeepingDamagers"
+                local RANGE = 20
+
+                local props = casterToken.properties
+
+                -- Job 1: record new attackers.
+                local known = props:try_get(FIELD) or {}
+                local newIds = {}
+                local okHist, entries = pcall(function() return props:GetStatHistory("stamina").entries end)
+                if okHist and type(entries) == "table" then
+                    for _, entry in pairs(entries) do
+                        local id = type(entry) == "table" and rawget(entry, "attackerid") or nil
+                        if type(id) == "string" and id ~= casterToken.charid and not known[id] then
+                            newIds[#newIds + 1] = id
+                        end
+                    end
+                end
+                if #newIds > 0 then
+                    casterToken:ModifyProperties{
+                        description = "Scorekeeping Scales",
+                        undoable = false,
+                        execute = function()
+                            local list = DeepCopy(props:try_get(FIELD) or {})
+                            for _, id in ipairs(newIds) do
+                                list[id] = true
+                            end
+                            props[FIELD] = list
+                        end,
+                    }
+                end
+
+                -- Job 2: install the wrappers (skipped when the live functions are already ours).
+                local hooks = rawget(_G, "ScorekeepingScalesHooks")
+                if hooks == nil then
+                    hooks = {}
+                    rawset(_G, "ScorekeepingScalesHooks", hooks)
+                end
+
+                -- Path results per pair of positions; flooding a path costs about a quarter second.
+                hooks.cache = {}
+
+                local function Knows(viewer, target)
+                    if viewer == nil or target == nil or viewer.properties == nil then
+                        return false
+                    end
+                    local list = nil
+                    pcall(function() list = viewer.properties:try_get(FIELD) end)
+                    return type(list) == "table" and list[target.charid] == true
+                end
+
+                local function InRange(viewer, target)
+                    return viewer:Distance(target) / dmhub.unitsPerSquare <= RANGE
+                end
+
+                -- Dazzled and similar "line of effect only within N squares" limits still apply.
+                local function LimitBlocks(viewer, target)
+                    local squares = viewer:Distance(target) / dmhub.unitsPerSquare
+                    for _, tok in ipairs({viewer, target}) do
+                        local limit = 0
+                        pcall(function() limit = tok.properties:CalculateNamedCustomAttribute("Line Of Effect Limit") or 0 end)
+                        if limit > 0 and squares > limit then
+                            return true
+                        end
+                    end
+                    return false
+                end
+
+                local function LocKey(loc)
+                    return string.format("%d,%d,%s", loc.x, loc.y, tostring(loc.floor))
+                end
+
+                -- "A size 1 opening exists": Lydixavus is size 1, so flood a flying path out from
+                -- Lydixavus (ignoring creatures) and look for a square touching the target.
+                local function HasOpening(viewer, target)
+                    local key = LocKey(viewer.loc) .. "|" .. LocKey(target.loc)
+                    local cached = hooks.cache[key]
+                    if cached ~= nil then
+                        return cached
+                    end
+                    local result = false
+                    pcall(function()
+                        local area = viewer:CalculatePathfindingArea((RANGE + 10) * 10, {"IgnoreOtherCreatures", "CanFly"})
+                        local occupied = target.locsOccupying
+                        for _, step in pairs(area) do
+                            local loc = step.loc
+                            for _, occ in ipairs(occupied) do
+                                if loc.floor == occ.floor and math.abs(loc.x - occ.x) <= 1 and math.abs(loc.y - occ.y) <= 1 then
+                                    result = true
+                                    return
+                                end
+                            end
+                        end
+                    end)
+                    hooks.cache[key] = result
+                    return result
+                end
+
+                -- True when Scorekeeping Scales gives viewer line of effect the walls took away.
+                local function Grants(viewer, target)
+                    if not Knows(viewer, target) or not InRange(viewer, target) then
+                        return false
+                    end
+                    if LimitBlocks(viewer, target) or RuleUtils.LineOfEffectBlocker(viewer, target) ~= nil then
+                        return false
+                    end
+                    return HasOpening(viewer, target)
+                end
+
+                -- Rules-side line of effect (retargeting, squads, GoblinScript HasLineOfEffectTo).
+                if RuleUtils.HasLineOfEffect ~= hooks.loe then
+                    local base = RuleUtils.HasLineOfEffect
+                    hooks.loe = function(toka, tokb, ability)
+                        if base(toka, tokb, ability) then
+                            return true
+                        end
+                        local isArea = ability ~= nil and (ability:HasKeyword("Area") or ability.targetType == "map")
+                        if (not isArea) and RuleUtils.LineOfEffectDenialReason(toka, tokb) ~= nil then
+                            return false
+                        end
+                        return Grants(toka, tokb)
+                    end
+                    RuleUtils.HasLineOfEffect = hooks.loe
+                end
+
+                -- The action bar's target picker: a nil reason means the target can be picked.
+                local bar = rawget(_G, "DrawSteelActionBar")
+                if bar ~= nil and bar.LineOfEffectFailReason ~= hooks.fail then
+                    local base = bar.LineOfEffectFailReason
+                    hooks.fail = function(sourceToken, targetToken, originToken)
+                        local reason = base(sourceToken, targetToken, originToken)
+                        if reason == nil or reason == "Beyond Line of Effect" then
+                            return reason
+                        end
+                        if Knows(sourceToken, targetToken) and Grants(originToken or sourceToken, targetToken) then
+                            return nil
+                        end
+                        return reason
+                    end
+                    bar.LineOfEffectFailReason = hooks.fail
+                end
+
+                -- "Knows the location": attackers on the list can't hide from Lydixavus at any range.
+                if RuleUtils.SeesPastHidden ~= hooks.hidden then
+                    local base = RuleUtils.SeesPastHidden
+                    hooks.hidden = function(viewerToken, targetToken)
+                        if Knows(viewerToken, targetToken) then
+                            return true
+                        end
+                        return base(viewerToken, targetToken)
+                    end
+                    RuleUtils.SeesPastHidden = hooks.hidden
+                end
+
+                -- Power roll dialog. Against a creature on the list within 20 squares, the Cover bane is
+                -- dropped (when a size 1 opening reaches them) and the Scorekeeping Scales note shows.
+                -- The note is a modifier on the trait whose YAML conditions are "0", so it stays hidden
+                -- whenever these wrappers are not installed.
+                local NOTE_MODIFIER = "b5235aa8-23b8-4b7c-aa3f-cafe5b906288"
+                local COVER_MODIFIER = "e77d603e-01da-40a0-8253-002677d0273e"
+
+                -- The creature rolling and the creature the roll is against, as tokens.
+                local function RollTokens(creature, options)
+                    if creature == nil or options == nil or options.target == nil then
+                        return nil, nil
+                    end
+                    local roller, target = nil, nil
+                    pcall(function()
+                        roller = dmhub.LookupToken(creature)
+                        target = dmhub.LookupToken(options.target)
+                    end)
+                    return roller, target
+                end
+
+                local function NoteApplies(creature, options)
+                    local roller, target = RollTokens(creature, options)
+                    return roller ~= nil and target ~= nil and Knows(roller, target) and InRange(roller, target)
+                end
+
+                local function CoverIgnored(creature, options)
+                    local roller, target = RollTokens(creature, options)
+                    if roller == nil or target == nil or not Knows(roller, target) or not InRange(roller, target) then
+                        return false
+                    end
+                    return (not LimitBlocks(roller, target)) and HasOpening(roller, target)
+                end
+
+                local power = CharacterModifier.TypeInfo.power
+                if power.hintPowerRoll ~= hooks.hint then
+                    local base = power.hintPowerRoll
+                    hooks.hint = function(modifier, creature, rollType, options)
+                        local guid = rawget(modifier, "guid")
+                        if guid == COVER_MODIFIER and CoverIgnored(creature, options) then
+                            return { result = false, justification = {"Scorekeeping Scales: Lydixavus ignores this creature's cover."} }
+                        end
+                        if guid == NOTE_MODIFIER then
+                            return { result = NoteApplies(creature, options), justification = {} }
+                        end
+                        return base(modifier, creature, rollType, options)
+                    end
+                    power.hintPowerRoll = hooks.hint
+                end
+
+                if power.shouldShowInPowerRollDialog ~= hooks.show then
+                    local base = power.shouldShowInPowerRollDialog
+                    hooks.show = function(modifier, creature, rollType, roll, options)
+                        local guid = rawget(modifier, "guid")
+                        if guid == COVER_MODIFIER and CoverIgnored(creature, options) then
+                            return false
+                        end
+                        if guid == NOTE_MODIFIER then
+                            return rollType == "ability_power_roll" and NoteApplies(creature, options)
+                        end
+                        return base(modifier, creature, rollType, roll, options)
+                    end
+                    power.shouldShowInPowerRollDialog = hooks.show
+                end
+          castImmediately: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:cb3c0105-f920-4217-8ab7-273531ed3d75: true
+          guid: 93dba52b-e886-492e-b447-3c1e547379f2
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          silent: true
+          strain: []
+          subject: self
+          targetType: self
+          trigger: losehitpoints
       source: Trait
+    - name: Wasn't Aiming For You
+      description: |-
+        Trigger: Lydixavus obtains a tier 1 outcome on their signature ability.
+
+        Effect: Lydixavus uses their signature ability again, targeting a creature within 5 squares of the original target.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:f8487f0e-21b9-4e54-89cc-c0314adb5bda: true
+      guid: f8487f0e-21b9-4e54-89cc-c0314adb5bda
+      implementation: 4
+      modifiers:
+      - name: Wasn't Aiming For You
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:f8487f0e-21b9-4e54-89cc-c0314adb5bda: true
+        guid: d8663375-52df-4bfc-97f1-314ee1e552fb
+        source: Trait
+        sourceguid: f8487f0e-21b9-4e54-89cc-c0314adb5bda
+        triggeredAbility:
+          name: Wasn't Aiming For You
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: WasntAimingForYou
+            applyto: caster
+            code: |
+                -- Wasn't Aiming For You. Uses whichever signature ability was just rolled again, so the
+                -- trait keeps working if a different ability is made Lydixavus's signature ability.
+                -- The trigger hands over the ability that was used and its cast; the cast's first
+                -- target is the original target.
+                local RANGE_FROM_ORIGINAL = 5
+
+                -- symbols.ability can arrive as a lookup closure rather than the ability itself.
+                local used = symbols.ability
+                if type(used) == "function" then
+                    for i = 1, 10 do
+                        local name, value = debug.getupvalue(used, i)
+                        if name == nil then
+                            break
+                        end
+                        if name == "self" then
+                            used = value
+                            break
+                        end
+                    end
+                end
+                if type(used) ~= "table" then
+                    return
+                end
+
+                -- Prefer Lydixavus's own copy of the ability over the one-off copy the first cast used.
+                local template = used
+                local usedGuid = rawget(used, "guid")
+                for _, candidate in ipairs(casterToken.properties:GetActivatedAbilities{bindCaster = true}) do
+                    if usedGuid ~= nil and candidate.guid == usedGuid then
+                        template = candidate
+                        break
+                    end
+                end
+
+                local originalToken = nil
+                local cast = symbols.cast
+                if cast ~= nil then
+                    for _, entry in ipairs(cast:try_get("targets", {})) do
+                        if entry.token ~= nil and entry.token.valid then
+                            originalToken = entry.token
+                            break
+                        end
+                    end
+                end
+                if originalToken == nil then
+                    return
+                end
+
+                -- Store the original target for the "Stashed Target" symbol the filters below read.
+                ActivatedAbilityStashTargetBehavior.Cast(nil, ability, casterToken, {{ token = originalToken }}, options)
+
+                -- The second use targets one creature that is not the original target and is within
+                -- 5 squares of it. The plain target filter (no reason) means nobody can pick the
+                -- original target; the 5 square rule shows its reason in the target picker.
+                local followUp = DeepCopy(template)
+                local filter = trim(followUp:try_get("targetFilter", "") or "")
+                if filter == "" then
+                    followUp.targetFilter = "Target != Caster.StashedTarget"
+                else
+                    followUp.targetFilter = string.format("(%s) and Target != Caster.StashedTarget", filter)
+                end
+                local reasoned = DeepCopy(followUp:try_get("reasonedFilters", {}))
+                reasoned[#reasoned + 1] = {
+                    reason = "Must be within 5 squares of the original target.",
+                    formula = string.format("Target.Distance(Caster.StashedTarget) <= %d", RANGE_FROM_ORIGINAL),
+                }
+                followUp.reasonedFilters = reasoned
+                if followUp.targetType == "target" then
+                    followUp.numTargets = "1"
+                end
+
+                local invoke = ActivatedAbilityInvokeAbilityBehavior.new{
+                    abilityType = "custom",
+                    applyto = "caster",
+                    customAbility = followUp,
+                    invokeOnCaster = true,
+                    targeting = "prompt",
+                    promptText = string.format("Choose a different creature within 5 squares of the original target for %s.", followUp.name),
+                }
+                invoke:Cast(ability, casterToken, {{ token = casterToken }}, options)
+          conditionFormula: Cast.Tier = 1
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:f8487f0e-21b9-4e54-89cc-c0314adb5bda: true
+          guid: 45ba1666-674b-46fc-84dc-f67cf9b27cfe
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          subject: self
+          targetType: self
+          trigger: castsignature
+          triggerPrompt: When Lydixavus rolls a Tier 1 on their signature ability, they may use it again against another creature within 5 squares of the original target.
+      source: Trait
+      tags:
+        Trigger: true
     cr: 6
     creatureSize: 1M
     innateLanguages:
@@ -137,7 +821,7 @@ info:
         tiers:
         - 10 cold damage
         - 16 cold damage; the target takes a bane on their next strike
-        - 19 cold damage; the target takes a double bane on their next strike
+        - 19 cold damage; the target has a double bane on their next strike
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         ongoingEffect: 08c87dfe-4f31-4ccb-8ba4-4d7024da9619
         ongoingEffectCustom: false
@@ -145,7 +829,7 @@ info:
         tiersSelected:
         - 2
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        ongoingEffect: 36a31c85-a0bc-4baa-996a-4ecd4a3ddfec
+        ongoingEffect: bf1d8d63-c423-4c10-ac14-eb010f4fff5e
         ongoingEffectCustom: false
         ongoingEffectSource: specific
         tiersSelected:
@@ -159,7 +843,7 @@ info:
       flavor: ""
       guid: 4e291836-39aa-4fc0-9d61-07c60d38f2e4
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Ranged: true
         Strike: true
@@ -191,7 +875,7 @@ info:
       flavor: ""
       guid: 127d4dda-069b-4124-9252-e76fee609c22
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Area: true
         Magic: true
@@ -205,45 +889,177 @@ info:
       targetAllegiance: enemy
       targetType: cube
     - name: Parting Gift
-      description: Lydixavus flies up to their speed, leaving a size 1S ice mine in the square they took off from. The ice mine explodes when an enemy enters a square containing it. Lydixavus rolls power for an exploding ice mine as if they used their Ice Lob ability, targeting the triggering creature and each creature and object within 1 of the ice mine.
+      description: Lydixavus flies up to their speed, leaving a size 1S ice mine in the space they took off from. The ice mine explodes when an enemy enters its space, using the power roll for the Ice Lob ability, and targeting the triggering creature and each creature and object adjacent to the ice mine.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityAuraBehavior
+        aliveafterdeath: true
+        aura:
+          name: Ice Mine
+          description: A size 1S ice mine. It explodes when an enemy of Lydixavus enters its space, using the Ice Lob power roll against the triggering creature and each creature and object adjacent to the mine.
+          __typeName: Aura
+          applyto: enemies
+          creatureFilter: ""
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: b4b74131-d85e-4167-9dd9-c38f863d128d
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          modifiers: []
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+          source: Parting Gift
+          triggers:
+          - ability:
+              name: Ice Mine
+              description: The ice mine explodes.
+              __typeName: TriggeredAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityScriptBehavior
+                name: IceMineTargets
+                applyto: targets
+                code: |
+                  -- Ice Mine. The trigger fires while the entering creature's move is still being
+                  -- planned, so its own target list is measured from where that creature started.
+                  -- Rebuild it here: the creature that set the mine off, plus every creature and
+                  -- object within 1 square of the mine.
+                  local RADIUS = 1
+
+                  -- symbols.aura is a lookup closure; its "self" upvalue is the mine's aura instance.
+                  local function UpvalueNamed(fn, wanted)
+                      if type(fn) ~= "function" then
+                          return nil
+                      end
+                      for i = 1, 10 do
+                          local name, value = debug.getupvalue(fn, i)
+                          if name == nil then
+                              return nil
+                          end
+                          if name == wanted then
+                              return value
+                          end
+                      end
+                      return nil
+                  end
+
+                  local mineLoc = nil
+                  local mineObjectId = nil
+                  pcall(function()
+                      local aura = UpvalueNamed(symbols.aura, "self")
+                      if aura ~= nil then
+                          mineLoc = TriggeredAbility.AreaCenterLoc(aura:GetArea())
+                          -- The mine's own object shows up as a token with id "OBJ:<floor>-<object>".
+                          if aura:has_key("object") then
+                              mineObjectId = string.format("OBJ:%s-%s", aura.object.floorid, aura.object.objid)
+                          end
+                      end
+                  end)
+
+                  local enteringToken = nil
+                  if symbols.subject ~= nil then
+                      enteringToken = dmhub.LookupToken(symbols.subject)
+                  end
+                  if mineLoc == nil and enteringToken ~= nil then
+                      mineLoc = enteringToken.loc
+                  end
+                  if mineLoc == nil then
+                      return
+                  end
+
+                  local chosen = {}
+                  local rebuilt = {}
+                  local function Add(tok)
+                      if tok ~= nil and tok.valid and not chosen[tok.charid] then
+                          chosen[tok.charid] = true
+                          rebuilt[#rebuilt + 1] = { loc = tok.loc, token = tok }
+                      end
+                  end
+
+                  Add(enteringToken)
+                  for _, tok in ipairs(dmhub.allTokensIncludingObjects) do
+                      local sameFloor = enteringToken == nil or tok.floorid == enteringToken.floorid
+                      if sameFloor and tok.id ~= mineObjectId and tok:Distance(mineLoc) <= RADIUS then
+                          Add(tok)
+                      end
+                  end
+
+                  -- The power roll reads this same list, so replace its contents in place.
+                  for i = #targets, 1, -1 do
+                      targets[i] = nil
+                  end
+                  for i, entry in ipairs(rebuilt) do
+                      targets[i] = entry
+                  end
+              - __typeName: ActivatedAbilityPowerRollBehavior
+                roll: 2d10 + Highest Characteristic
+                tiers:
+                - 7 cold damage; M<1 dazed (save ends)
+                - 12 cold damage; M<2 dazed (save ends)
+                - 15 cold damage; M<3 dazed (save ends)
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: a7c8e82a-90a4-40b7-a6c9-5a07407b10a7
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              keywords:
+                Area: true
+                Magic: true
+              modifiers: []
+              numTargets: "1"
+              objectTarget: true
+              persistence: []
+              range: 1
+              repeatTargets: false
+              selfTarget: true
+              strain: []
+              targetType: all
+              trigger: onenter
+            destroyaura: true
+            trigger: onenter
+        duration: eoe
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 3d7cb88f-9e0a-4c9f-a42a-d69410b4aa87
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        namedAbility: Move Speed
+        promptText: Lydixavus flies up to their speed.
+        standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
+        targeting: self
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
         hueshift: 0
         saturation: 1
-      effectImplemented: false
       flavor: ""
       guid: 2ee374f8-49af-4bee-91fa-f8072994615d
       iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      targetType: self
-    - name: Wasn't Aiming For You
-      description: Lydixavus uses an additional signature action targeting a creature within 5 of the original target.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: bac73273-db02-46db-b475-85dc55217245
-      iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
       keywords: []
       modifiers: []
       numTargets: 1
@@ -291,6 +1107,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: a380de8a-7c18-4aa0-b757-055c71fe4042
-mtime: 1796137985331
+mtime: 1796301231759
 ord: 0
 parentFolder: 9c6966f1-7896-4854-a485-664d5d643aee

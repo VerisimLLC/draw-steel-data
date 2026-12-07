@@ -634,7 +634,7 @@ levels:
             Ranged: true
             Strike: true
           modifiers: []
-          numTargets: "1"
+          numTargets: "2"
           objectTarget: true
           properties:
             useasstrike: true
@@ -4714,7 +4714,6 @@ levels:
         behavior: suppressabilities
         domains:
           class:b41b7bcb-6246-4906-8115-831e55f62758: true
-        explanation: 'Summoners '
         guid: 1d341547-3ace-409f-bc43-d8c5d766523e
         source: Summoner Class Feature
         sourceguid: fac408e9-025a-4f58-8e03-0a8c4aedacb3
@@ -5047,7 +5046,7 @@ levels:
           modeList:
           - rules: You summon one signature minion for each essence you spend on this ability.
             text: Signature Minions
-          - condition: Heroic Resources Available to Spend > 2
+          - condition: (Heroic Resources Available to Spend + Cost Discount) > 2
             hasAbility: true
             rules: You summon the set number of minions listed on the stat block for their essence cost.
             text: All Other Monsters
@@ -5060,7 +5059,7 @@ levels:
               behaviors:
               - __typeName: ActivatedAbilitySummonBehavior
                 allCreaturesTheSame: true
-                bestiaryFilter: HeroicSummons.Matches(beast) and Beast.Summon Cost <= Heroic Resources Available to Spend
+                bestiaryFilter: HeroicSummons.Matches(beast) and Beast.Summon Cost <= (Heroic Resources Available to Spend + Cost Discount)
                 choosePlacement: true
                 numSummons: Summon.Summon Num
                 shareHeroicResourceWithSummoner: true
@@ -5069,7 +5068,7 @@ levels:
               - __typeName: ActivatedAbilityReplenishBehavior
                 applyto: caster
                 mode: expend
-                quantity: Summon.Summon Cost - 1
+                quantity: max(0, Summon.Summon Cost - 1 - Cost Discount)
                 resourceid: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
               - __typeName: ActivatedAbilityCustomTriggerBehavior
                 applyto: caster
@@ -5252,9 +5251,17 @@ levels:
             You shift into a square adjacent to the target, including vertically. You can shift into squares that contain one of your minions, even if they occupy difficult terrain. Each time you shift into a square that contains one of your minions while using this maneuver, you can shift an additional square. 
             **1 Essence:** An adjacent ally can shift alongside you during this movement. They must end their movement in an unoccupied square adjacent to the last minion you moved through.
           __typeName: ActivatedAbility
+          abilityFilters:
+          - formula: not In Difficult Terrain or Can Shift In Difficult Terrain > 0
+            reason: You can't shift while in difficult terrain.
           abilityType: none
           actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
           behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            applyto: caster
+            duration: turn
+            ongoingEffect: b605256b-d5e2-4def-bede-5b91e28a5e9d
+            ongoingEffectCustom: b605256b-d5e2-4def-bede-5b91e28a5e9d
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
             customAbility:
@@ -5280,7 +5287,7 @@ levels:
             promptText: Select the final square of your movement
             standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
             standardAbilityParams:
-              distance: "10"
+              distance: "30"
               targetfilter: target.Count Chained Friends(1, "Minion") > 0
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: custom
@@ -5314,8 +5321,12 @@ levels:
                 promptText: Select the final square of your movement
                 standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
                 standardAbilityParams:
-                  distance: "10"
+                  distance: "30"
                   targetfilter: target.Count Chained Friends(1, "Minion") > 0
+              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+                duration: turn
+                ongoingEffect: b605256b-d5e2-4def-bede-5b91e28a5e9d
+                ongoingEffectCustom: b605256b-d5e2-4def-bede-5b91e28a5e9d
               - __typeName: ActivatedAbilityInvokeAbilityBehavior
                 abilityType: standard
                 autoTarget: false
@@ -5340,8 +5351,12 @@ levels:
                 promptText: Select a Square next to the final Minion
                 standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
                 standardAbilityParams:
-                  distance: "10"
+                  distance: "30"
                   targetfilter: target.Distance(Invoker) <= 1
+              - __typeName: ActivatedAbilityPurgeEffectsBehavior
+                conditions: []
+                mode: effect
+                ongoingEffect: b605256b-d5e2-4def-bede-5b91e28a5e9d
               categorization: Hidden
               display:
                 bgcolor: "#ffffffff"
@@ -5365,6 +5380,11 @@ levels:
             modesSelected:
             - 2
             resourceid: 2d3d5511-4b80-46d1-a8c6-4705b9aa45ca
+          - __typeName: ActivatedAbilityPurgeEffectsBehavior
+            applyto: caster
+            conditions: []
+            mode: effect
+            ongoingEffect: b605256b-d5e2-4def-bede-5b91e28a5e9d
           categorization: Ability
           display:
             bgcolor: "#ffffffff"
@@ -7322,7 +7342,7 @@ levels:
               Melee: true
               Strike: true
             modifiers: []
-            numTargets: "1"
+            numTargets: "2"
             objectTarget: true
             range: "3"
             repeatTargets: false
@@ -7573,5 +7593,5 @@ levels:
       recommended:
       - e23a0b23-ab81-4526-9d25-4cff237e3b6d
       source: Summoner Class Feature
-mtime: 1796175103798
+mtime: 1796435427472
 portraitid: 4b4402e3-2f7c-46f0-98b9-2f906eba3dd0

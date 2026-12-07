@@ -170,15 +170,15 @@ info:
           userid: steam-76561198767161997
     characterFeatures:
     - name: Beast of Prey
-      description: While grabbed by the griffon, a creature has a double bane on the Escape Grab maneuver..
+      description: While grabbed by the griffon, a creature has a double bane on the Escape Grab maneuver.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:a66f9a79-94ef-4c8a-af90-679f21a4cbfd: true
       guid: a66f9a79-94ef-4c8a-af90-679f21a4cbfd
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Beast of Prey
-        description: While grabbed by the griffon, a creature has a double bane on the Escape Grab maneuver..
+        description: While grabbed by the griffon, a creature has a double bane on the Escape Grab maneuver.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -223,7 +223,7 @@ info:
       domains:
         CharacterFeature:2fea6620-0d2b-45c5-9911-de771f16c3f7: true
       guid: 2fea6620-0d2b-45c5-9911-de771f16c3f7
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Steady
         description: Creatures have a bane on power rolls that could knock the griffon or their rider prone.
@@ -238,6 +238,34 @@ info:
         rollType: enemy_ability_power_roll
         source: Trait
         sourceguid: 2fea6620-0d2b-45c5-9911-de771f16c3f7
+      - name: Steady
+        description: Creatures have a bane on power rolls that could knock the griffon or their rider prone.
+        __typeName: CharacterModifier
+        behavior: modrider
+        domains:
+          CharacterFeature:2fea6620-0d2b-45c5-9911-de771f16c3f7: true
+        feature:
+          name: Mount Riders
+          description: Modify the riders of a mount
+          __typeName: CharacterFeature
+          guid: d9070972-297d-443c-8b00-610cbe68e610
+          implementation: 4
+          modifiers:
+          - name: Steady
+            description: Creatures have a bane on power rolls that could knock the griffon or their rider prone.
+            __typeName: CharacterModifier
+            activationCondition: Ability.inflicts("prone")
+            behavior: power
+            guid: 37f1df4e-0616-499a-bc14-3d8be1699550
+            keywords: []
+            modtype: bane
+            rollType: enemy_ability_power_roll
+            source: Mount
+            sourceguid: d9070972-297d-443c-8b00-610cbe68e610
+          source: Mount
+        guid: db9df51a-b03f-4eb5-85f7-25d91ac160cb
+        source: Trait
+        sourceguid: 2fea6620-0d2b-45c5-9911-de771f16c3f7
       source: Trait
     - name: Zephyr Feint
       description: |-
@@ -248,7 +276,7 @@ info:
       domains:
         CharacterFeature:0019a93a-e421-4b04-8387-7fa4d719f10b: true
       guid: 0019a93a-e421-4b04-8387-7fa4d719f10b
-      implementation: 2
+      implementation: 4
       modifiers:
       - name: Zephyr Feint
         description: |-
@@ -290,6 +318,7 @@ info:
             abilityType: none
             behaviors:
             - __typeName: ActivatedAbilityInvokeAbilityBehavior
+              abilityType: standard
               customAbility:
                 name: Invoked Ability
                 description: ""
@@ -308,7 +337,11 @@ info:
                 range: 1
                 repeatTargets: false
                 targetType: self
-              promptText: The griffin may shift up to 2 squares
+              promptText: The griffon may shift up to 2 squares
+              runOnController: true
+              standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+              standardAbilityParams:
+                distance: "2"
             display:
               bgcolor: "#ffffffff"
               brightness: 1
@@ -328,7 +361,9 @@ info:
           guid: d9d0f07d-7112-4577-9db3-3bf37cf2401b
           hasCustomTrigger: true
           keywords: []
-          modtype: none
+          modtype: suppresseffects
+          resourceCostAmount: "1"
+          resourceCostType: cost
           rollType: ability_power_roll
           rules: ""
           source: Trigger
@@ -943,7 +978,7 @@ info:
         Area: true
         Ranged: true
       modeList:
-      - condition: Self.Movement Type = "flying" and Self.Grab Characteristic = 1
+      - condition: Self.Movement Type = "Fly" and Self.Grab Characteristic = 1
         rules: "Special: The griffon must be flying and have a creature or object grabbed"
         text: Standard
       modifiers: []
@@ -1068,6 +1103,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: e174f94f-11ef-4d07-b7a4-7b46c7e9d286
-mtime: 1796066933000
+mtime: 1796427365648
 ord: 0
 parentFolder: f7ab9ad0-44d0-4780-96de-36a39f555b3a

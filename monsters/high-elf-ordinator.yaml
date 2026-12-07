@@ -113,97 +113,7 @@ info:
       wis:
         id: wis
         __typeName: CharacterAttribute
-    auras:
-    - name: 'And The Sun Forsook Her Children '
-      __typeName: AuraInstance
-      area:
-        __usertype: LuaShape
-        data: "{\"shape\": 1,\"originCreature\": [[19, -7, 1]],\"areaTemplateObject\": null,\"targetPoint\": {\"x\": 9.140682,\"y\": -5.870313,\"z\": 0},\"range\": 10,\"radius\": 5,\"checklos\": true,\"altitude\": 0,\"locations\": null}"
-      aura:
-        name: And the Sun Forsook Her Children
-        __typeName: Aura
-        applyto: enemies
-        difficult_terrain: true
-        display:
-          bgcolor: "#ffffffff"
-          brightness: 1
-          hueshift: 0
-          saturation: 1
-        guid: 5b863377-0167-47f4-b335-25437b8dbe35
-        iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-        modifiers: []
-        objectid: a4861b94-821f-4cf5-baa1-fd1b7e7cc4cc
-      casterid: f65fbf4a-8bda-4f21-a732-052ca02f61d9
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      duration: eoe
-      guid: bcd153c0-cb71-489b-b9fd-89d225df99ce
-      iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      object:
-        floorid: 3d889462-2891-477f-bd85-47630eadb166
-        objid: 6cdbfaeb-8756-48b5-97e3-9a95ed096115
-      symbols:
-        castid: 213f7f8a-daff-4d4e-94ff-484bb58b9ec1
-        charges: 1
-        mode: 1
-        numberoftargets: 4
-        range: 10
-        spellname: 'And The Sun Forsook Her Children '
-      time:
-        __typeName: TimePoint
-        initiativeid: 824cc0ed-52c3-4387-9cd8-a9c85e6a2490
-        initiativeord: 0
-        queueguid: 4fb4bb0f-582f-4688-98a0-30182c65e3df
-        round: 6
-        time: 2.60907284418742
-    - name: 'And The Sun Forsook Her Children '
-      __typeName: AuraInstance
-      area:
-        __usertype: LuaShape
-        data: "{\"shape\": 1,\"originCreature\": [[12, -13, 1]],\"areaTemplateObject\": null,\"targetPoint\": {\"x\": 8.925627,\"y\": -12.15501,\"z\": 0},\"range\": 10,\"radius\": 5,\"checklos\": true,\"altitude\": 0,\"locations\": null}"
-      aura:
-        name: And the Sun Forsook Her Children
-        __typeName: Aura
-        applyto: enemies
-        difficult_terrain: true
-        display:
-          bgcolor: "#ffffffff"
-          brightness: 1
-          hueshift: 0
-          saturation: 1
-        guid: 5b863377-0167-47f4-b335-25437b8dbe35
-        iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-        modifiers: []
-        objectid: a4861b94-821f-4cf5-baa1-fd1b7e7cc4cc
-      casterid: f65fbf4a-8bda-4f21-a732-052ca02f61d9
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      duration: eoe
-      guid: 340a1220-ba78-461c-822d-8e394a446da8
-      iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      object:
-        floorid: 3d889462-2891-477f-bd85-47630eadb166
-        objid: c6bfeeda-d776-486f-845a-c53a959dc30e
-      symbols:
-        castid: 1f2d101e-3474-4df0-9661-e1bd6af8782a
-        charges: 1
-        mode: 1
-        numberoftargets: 1
-        range: 10
-        spellname: 'And The Sun Forsook Her Children '
-      time:
-        __typeName: TimePoint
-        initiativeid: 824cc0ed-52c3-4387-9cd8-a9c85e6a2490
-        initiativeord: 0
-        queueguid: 4fb4bb0f-582f-4688-98a0-30182c65e3df
-        round: 7
-        time: 2.60907284418742
+    auras: []
     availableTriggers: []
     characterFeatures:
     - name: Magic Beacon
@@ -332,7 +242,7 @@ info:
       domains:
         CharacterFeature:b8bb6605-eded-4a28-ba28-bfebde8a0f2b: true
       guid: b8bb6605-eded-4a28-ba28-bfebde8a0f2b
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Enough!
         description: |-
@@ -399,6 +309,8 @@ info:
             invokeOnCaster: true
             namedAbility: Lightning Rod
             promptText: The ordinator uses Lightning Rod against the enemy who targeted the Ordinator or an ally with an ability.
+            targeting: inherit
+          conditionFormula: Target = Self or (Friends(Self, Target) and Self.Distance(Target) <= 10)
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -410,15 +322,16 @@ info:
           modifiers: []
           numTargets: "1"
           persistence: []
-          range: 1
+          range: 10
           repeatTargets: false
           resourceCost: none
           strain: []
-          subject: selfandallies
+          subject: enemy
           subjectRange: "10"
           targetFilter: ""
-          targetType: self
-          trigger: losehitpoints
+          targetType: subject
+          trigger: targetwithability
+          triggerAfterCasts: true
           triggerPrompt: "An enemy uses an ability against the ordinator or ally within distance. Effect: The ordinator uses Lightning Rod against the target."
           whenActive: combat
       - name: Enough!
@@ -666,84 +579,7 @@ info:
           description: ""
           __typeName: ActivatedAbility
           abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: named
-            applyto: targets
-            customAbility:
-              name: Invoked Ability
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors: []
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 9036ca98-9a72-4c09-a13c-9d656cffa8ef
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              range: 1
-              repeatTargets: false
-              targetType: self
-            modesSelected:
-            - 1
-            namedAbility: move speed
-            promptText: The target can move up to their speed.
-            promptWhenResolving: true
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: standard
-            customAbility:
-              name: Invoked Ability
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors: []
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 2b1358b1-6ebf-497a-a6b8-c516723556fd
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              range: 1
-              repeatTargets: false
-              targetType: self
-            modesSelected:
-            - 2
-            promptText: Make a Free Strike against a target.
-            promptWhenResolving: true
-            standardAbility: f4a4f737-cc4d-4bc1-8aa8-a4ee344e2d42
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: standard
-            customAbility:
-              name: Invoked Ability
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors: []
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: ae935b70-39f0-46b7-b4c3-767615ecb1a0
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              range: 1
-              repeatTargets: false
-              targetType: self
-            filterTarget: Target.Name is "Elemental Mote"
-            modesSelected:
-            - 3
-            promptText: An Elemental Mote creature can use their Spark of Life ability
-            promptWhenResolving: true
-            standardAbility: 92dee248-5564-4737-9b76-cab40f18bfb3
+          behaviors: []
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -751,18 +587,10 @@ info:
             saturation: 1
           guid: 35ab097b-0858-458f-b7c1-5211c4d4ab09
           iconid: ui-icons/skills/1.png
-          modeList:
-          - text: Move Speed
-          - text: Make a Free Strike
-          - condition: Self.Type = "Elemental Mote"
-            text: Use Spark of Life
           modifiers: []
-          multipleModes: true
           numTargets: "1"
-          persistence: []
           range: 1
           repeatTargets: false
-          strain: []
           targetType: self
         promptWhenResolving: true
         standardAbility: 8a23dd83-d329-41b1-89d4-26b36912b6de
@@ -776,7 +604,7 @@ info:
       flavor: ""
       guid: 4f7d8c33-5849-4a26-9527-9540be359710
       iconid: d38cfd57-01a7-4bae-bc92-74689ddc4e92
-      implementation: 3
+      implementation: 4
       keywords:
         Area: true
         Magic: true
@@ -790,6 +618,7 @@ info:
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 125
       strain: []
+      targetAllegiance: ally
       targetFilter: Target.Keywords has "Elemental"
       targetType: all
     - name: Fountains Roar, Now Free From The Earth
@@ -798,13 +627,8 @@ info:
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors:
-      - __typeName: ActivatedAbilityPurgeEffectsBehavior
-        chatMessage: ends one effect on themself
-        conditions: []
-        mode: conditions_and_effects
-        purgeType: one
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: named
+        abilityType: standard
         applyto: targets
         customAbility:
           name: Invoked Ability
@@ -824,9 +648,9 @@ info:
           range: 1
           repeatTargets: false
           targetType: self
-        namedAbility: move speed
-        promptText: The target can move up to their speed.
+        promptText: The target can end one effect on themself, then move up to their speed.
         promptWhenResolving: true
+        standardAbility: debaff0b-bf70-4d47-8721-90d2909265f2
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -837,7 +661,7 @@ info:
       flavor: ""
       guid: a95949c3-19a4-4fec-a2d6-3d913a01c076
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
+      implementation: 4
       keywords:
         Area: true
         Magic: true
@@ -902,7 +726,7 @@ info:
       flavor: ""
       guid: 2a203adc-8415-4a50-805a-f73c87f70f04
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 2
+      implementation: 4
       keywords:
         Area: true
         Magic: true
@@ -950,7 +774,7 @@ info:
       flavor: ""
       guid: d8ea4139-18af-4df2-8b80-ddee765ef8a8
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 2
+      implementation: 4
       keywords:
         Area: true
         Magic: true
@@ -983,24 +807,32 @@ info:
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
       - __typeName: ActivatedAbilitySummonBehavior
+        choosePlacement: true
         modesSelected:
         - 1
         monsterType: ac08627e-4c78-4a9e-a787-3826c6691c44
         numSummons: "4"
+        summonRange: "10"
       - __typeName: ActivatedAbilitySummonBehavior
+        choosePlacement: true
         modesSelected:
         - 2
         monsterType: 36f921de-9eb2-45c0-8ad1-865dd50bbcc2
         numSummons: "4"
+        summonRange: "10"
       - __typeName: ActivatedAbilitySummonBehavior
+        choosePlacement: true
         modesSelected:
         - 3
         monsterType: b73cb837-6856-4ce0-8af2-c55c431f7c29
+        summonRange: "10"
       - __typeName: ActivatedAbilitySummonBehavior
+        choosePlacement: true
         initialDamageTaken: "30"
         modesSelected:
         - 4
         monsterType: 93541a47-76c4-4c3b-84ed-c54bd40d1b9c
+        summonRange: "10"
       - __typeName: ActivatedAbilityReplenishBehavior
         applyto: caster
         chatMessage: Additional Malice Used
@@ -1018,7 +850,7 @@ info:
         saturation: 1
       guid: 47d19315-6479-4315-bcc4-4e56c6f83048
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 2
+      implementation: 4
       keywords:
         Ranged: true
       modeList:
@@ -1045,7 +877,7 @@ info:
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 130
       strain: []
-      targetType: target
+      targetType: self
     innateAttacks: []
     inventory: []
     keywords:
@@ -1113,6 +945,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 451f210d-e551-48d2-8da1-882a819c3d2b
-mtime: 1796066933000
+mtime: 1796427365648
 ord: 0
 parentFolder: 32508dc1-a157-427c-a73e-c5bf45b86a8d

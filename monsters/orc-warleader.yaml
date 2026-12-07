@@ -261,7 +261,7 @@ info:
         CharacterFeature:45790cc3-fa79-4b21-b79c-d06cbe4e116d: true
         CharacterFeature:9fc703ad-c01f-41fc-a8e0-232a8a5294a8: true
       guid: 45790cc3-fa79-4b21-b79c-d06cbe4e116d
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: End Effect
         description: At the end of their turn, the warleader can take 5 damage to end one save ends effect affecting them. This damage can't be reduced in any way.
@@ -647,7 +647,7 @@ info:
             guid: a896a061-45fc-4ec7-b179-19001efabfd6
             namedAbility: Move Speed
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: standard
+            abilityType: custom
             applyto: caster
             customAbility:
               name: Invoked Ability
@@ -655,27 +655,38 @@ info:
               __typeName: ActivatedAbility
               abilityType: none
               behaviors:
-              - __typeName: ActivatedAbilityInvokeAbilityBehavior
-                abilityType: standard
-                customAbility:
-                  name: Invoked Ability
+              - __typeName: ActivatedAbilityAugmentedAbilityBehavior
+                modifier:
+                  name: Modify Attack
                   description: ""
-                  __typeName: ActivatedAbility
-                  abilityType: none
-                  behaviors: []
-                  display:
-                    bgcolor: "#ffffffff"
-                    brightness: 1
-                    hueshift: 0
-                    saturation: 1
-                  guid: e0f9b495-c7d0-4255-a45b-169fd02cb1fd
-                  iconid: ui-icons/skills/1.png
-                  modifiers: []
-                  numTargets: "1"
-                  range: 1
-                  repeatTargets: false
-                  targetType: self
-                standardAbility: 7b19698f-5fe2-4eea-9ef8-7621a7974073
+                  __typeName: CharacterModifier
+                  ability:
+                    name: New Ability
+                    description: ""
+                    __typeName: ActivatedAbility
+                    abilityModification: true
+                    abilityType: none
+                    behaviors: []
+                    display:
+                      bgcolor: "#ffffffff"
+                      brightness: 1
+                      hueshift: 0
+                      saturation: 1
+                    guid: e0f9b495-c7d0-4255-a45b-169fd02cb1fd
+                    iconid: ui-icons/skills/1.png
+                    modifiers: []
+                    numTargets: "1"
+                    range: 1
+                    repeatTargets: false
+                    targetType: self
+                  attributes: []
+                  behavior: modifyability
+                  cannotModifyAction: true
+                  filterAbility: Ability.main action
+                  guid: 0153a021-fe5d-4a53-8170-885fa8384fe8
+                  mustPayResourceCost: true
+                  source: ""
+              categorization: Hidden
               display:
                 bgcolor: "#ffffffff"
                 brightness: 1
@@ -691,7 +702,6 @@ info:
               strain: []
               targetType: self
             guid: be734cc5-101f-4457-adbb-65962c310dcd
-            standardAbility: 7b19698f-5fe2-4eea-9ef8-7621a7974073
           castImmediately: true
           display:
             bgcolor: "#ffffffff"
@@ -717,7 +727,8 @@ info:
       flavor: ""
       guid: d493a578-5b67-4c3a-b9bd-ba699c48d564
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 2
+      implementation: 3
+      implementationDetails: The 3 Malice mode does not check that the targets are one ally and one minion squad.
       keywords:
         Ranged: true
       modeList:
@@ -817,6 +828,11 @@ info:
           repeatTargets: false
           targetType: self
         namedAbility: move speed
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: turn
+        guid: 7fed75a1-b196-4c9d-96e7-5bd6dbc8c48c
+        ongoingEffect: 026db396-83cd-44bb-8e40-f55bce3ad01c
+        ongoingEffectCustom: false
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: custom
         customAbility:
@@ -836,12 +852,7 @@ info:
                 __typeName: ActivatedAbility
                 abilityModification: true
                 abilityType: none
-                behaviors:
-                - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-                  applyto: caster
-                  duration: 0
-                  ongoingEffect: a9ef06ef-c643-4316-a177-b9f45291461e
-                  ongoingEffectCustom: 64764505-196b-4c16-981e-049676ec2295
+                behaviors: []
                 display:
                   bgcolor: "#ffffffff"
                   brightness: 1
@@ -878,7 +889,6 @@ info:
             docid: cc66844a-04d0-49a0-8687-65ef83b15363
             page: 222
           strain: []
-          targetTextOverride: bil
           targetType: self
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: named
@@ -903,6 +913,12 @@ info:
           targetType: self
         invokeOnCaster: true
         namedAbility: move speed
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: turn
+        guid: 1dc885cb-bcc3-46ab-99e9-313ae23fcf42
+        ongoingEffect: 026db396-83cd-44bb-8e40-f55bce3ad01c
+        ongoingEffectCustom: false
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: custom
         applyto: caster
@@ -968,7 +984,7 @@ info:
       flavor: ""
       guid: 2f2df48b-9e5d-471a-8f0b-e541241d19f5
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 2
+      implementation: 4
       keywords:
         Ranged: true
       modifiers: []
@@ -1057,8 +1073,9 @@ info:
           behaviors:
           - __typeName: ActivatedAbilityPowerRollBehavior
             isTest: false
+            resistanceAttr: inu
             resistanceRoll: true
-            roll: 2d10 + Might or Agility
+            roll: 2d10 + Intuition
             tiers:
             - Frightened (Save Ends)
             - Frightened (EoT)
@@ -1090,7 +1107,7 @@ info:
       flavor: ""
       guid: 33e8dcc6-e8d5-490b-abd6-3b28c65eeba7
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
+      implementation: 4
       keywords:
         Area: true
       modifiers: []
@@ -1413,6 +1430,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 6bb01ea4-3f1e-4196-97d5-7c18aee11a6b
-mtime: 1796066933000
+mtime: 1796427700378
 ord: 4
 parentFolder: f43667d5-4db9-4db9-8378-2563caa1fbc0

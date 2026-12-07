@@ -105,7 +105,7 @@ info:
         CharacterFeature:46e1891f-8463-4676-978f-4685cb36d5ef: true
         CharacterFeature:b4f904fb-33f5-4cf3-9938-4d9be9af2d3e: true
       guid: b4f904fb-33f5-4cf3-9938-4d9be9af2d3e
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Catcher
         description: " "
@@ -130,7 +130,7 @@ info:
             distance: 1
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
             rule: grabbed
-          conditionFormula: ((Not Friends(self, Subject)) and Path.DistanceToCreature(Self) <= 1 and path.Forced) or (Friends(self, subject) and Path.DistanceToCreature(Self) <= 1)
+          conditionFormula: (Subject.Size <= 4 and (Not Friends(self, Subject)) and Path.DistanceToCreature(Self) <= 1 and path.Forced) or (Subject.Size <= 4 and Friends(self, subject) and Path.DistanceToCreature(Self) <= 1)
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -155,6 +155,51 @@ info:
           targetType: subject
           trigger: finishmove
           triggerPrompt: A size 1 creature or object is force moved within distance, or a size 1 ally willingly moves within distance.
+          whenActive: combat
+      - name: Catcher
+        description: |-
+          Trigger: A size 1 object is force moved and ends that movement within distance.
+          Effect: The target is grabbed by the roughneck.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:b4f904fb-33f5-4cf3-9938-4d9be9af2d3e: true
+        guid: 25682c44-90ff-4b00-8792-a5d33a3c81df
+        source: Character Feature
+        sourceguid: b4f904fb-33f5-4cf3-9938-4d9be9af2d3e
+        triggeredAbility:
+          name: Catcher
+          description: The target is grabbed by the roughneck.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            rule: grabbed
+          conditionFormula: Subject.Object and Subject.Size <= 4 and Distance(Subject) <= 1
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:b4f904fb-33f5-4cf3-9938-4d9be9af2d3e: true
+          guid: e49cfe28-1138-4396-9cf2-e4e72fe13d0b
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Melee: true
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          objectTarget: true
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          subject: other
+          subjectRange: "20"
+          targetType: subject
+          trigger: forcemove
+          triggerPrompt: A size 1 object ended its forced movement within distance and can be grabbed by the roughneck.
           whenActive: combat
       - name: Catcher
         description: " "
@@ -934,48 +979,19 @@ info:
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
+        abilityType: custom
         applyto: caster
         customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors: []
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: d4c39b82-5cb0-41c9-9234-a27ed4974eaa
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          targetType: self
-        inheritKeywords: false
-        promptText: Move Up to Your Speed
-        standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
-      - __typeName: ActivatedAbilityDamageBehavior
-        chatMessage: Drag Through Hell
-        roll: Cast.Spaces Moved *2
-        titleText: Drag Through Hell
-      - __typeName: ActivatedAbilityPurgeEffectsBehavior
-        conditions:
-        - 70504ebe-3899-41d3-9f60-74b52ce35e39
-        mode: conditions
-      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        rule: prone
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        applyto: none
-        customAbility:
-          name: Drag Through Hell
+          name: Drag Through Hell Move
           description: ""
           __typeName: ActivatedAbility
           abilityType: none
           behaviors:
+          - __typeName: ActivatedAbilityRelocateCreatureBehavior
+            movementType: move
+            targetPassedSquares: true
           - __typeName: ActivatedAbilityAuraBehavior
+            aliveafterdeath: true
             aura:
               name: Drag Through Hell Difficult Terrain
               __typeName: Aura
@@ -989,28 +1005,37 @@ info:
               guid: 71b43048-b3fd-440f-9caf-fc9cbabb2d9f
               modifiers: []
               objectid: b7cbb1bf-6ed4-40b8-b1c9-ce091f24f651
+              triggers: []
+            duration: eoe
           categorization: Hidden
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: afed3ec9-10ca-4a0f-8c39-e7ee7e52d88b
+          guid: d4c39b82-5cb0-41c9-9234-a27ed4974eaa
           iconid: ui-icons/skills/1.png
+          implementation: 4
           modifiers: []
-          numTargets: "<<spacesmoved>>"
+          numTargets: "1"
           persistence: []
-          range: "<<spacesmoved>>"
+          range: Movement Speed
           repeatTargets: false
-          sourceReference:
-            __typeName: SourceReference
-            docid: cc66844a-04d0-49a0-8687-65ef83b15363
-            page: 54
           strain: []
-          targetType: anyspace
-        promptText: Select Spaces Moved through to create difficult terrain
-        standardAbilityParams:
-          spacesmoved: "<<Cast.Spaces Moved>>"
+          targetType: emptyspace
+          targeting: pathfind
+        inheritKeywords: false
+        promptText: Move Up to Your Speed
+      - __typeName: ActivatedAbilityDamageBehavior
+        chatMessage: Drag Through Hell
+        roll: Cast.Spaces Moved *2
+        titleText: Drag Through Hell
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        conditions:
+        - 70504ebe-3899-41d3-9f60-74b52ce35e39
+        mode: conditions
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        rule: prone
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -1021,8 +1046,7 @@ info:
       flavor: ""
       guid: 6bf3b795-b119-4e00-b07e-8ffc725bc2d0
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: Each square the target is dragged through does not become difficult terrain.
+      implementation: 4
       keywords:
         Melee: true
       modifiers: []
@@ -1044,7 +1068,7 @@ info:
       description: |-
         **Special:** The target must be grabbed by the roughneck.
 
-        The target is vertical pushed up to 5 squares. An ally doesn’t take damage from being force moved this way.
+        The target is vertical pushed up to 5 squares. An ally doesn't take damage from being force moved this way.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -1086,7 +1110,7 @@ info:
             value: 1
           source: Ongoing Effect
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        rule: vertical push 5; allies ignore stability
+        rule: vertical push 5
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -1097,7 +1121,7 @@ info:
       flavor: ""
       guid: c2236f41-1036-4bac-a7ca-569003d6ad8b
       iconid: d20a12c1-a699-44bd-bf88-622413ddbd48
-      implementation: 3
+      implementation: 4
       keywords:
         Melee: true
         Strike: true
@@ -1162,6 +1186,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d3222cc1-697d-4ab5-b3a1-a919f53a5d55
-mtime: 1796066933000
+mtime: 1796427720385
 ord: 0
 parentFolder: 48e8f60e-8ed1-400a-83c2-e4170481f4b4

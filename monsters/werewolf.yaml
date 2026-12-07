@@ -121,8 +121,8 @@ info:
       domains:
         CharacterFeature:a0c54684-c32b-4b05-b656-b679cc517161: true
       guid: a0c54684-c32b-4b05-b656-b679cc517161
-      implementation: 3
-      implementationDetails: Entering combat produces a hybrid-form reminder. Preventing external shape changes requires manual adjudication.
+      implementation: 4
+      implementationDetails: Entering combat produces a hybrid-form reminder. No effect in the compendium changes another creature's shape, so there is nothing to block.
       modifiers:
       - name: Shapeshifter
         description: The werewolf enters combat in their hybrid humanoid form. Their shape can't be changed by any external effect.
@@ -324,7 +324,7 @@ info:
         CharacterFeature:467046dd-1d21-43b3-95ac-214405b4a5ea: true
       guid: 467046dd-1d21-43b3-95ac-214405b4a5ea
       implementation: 3
-      implementationDetails: Charges ending adjacent to the werewolf automatically offer the damage-and-prone trigger. Non-charge straight-line movement and the Malice cost require manual adjudication.
+      implementationDetails: Offered on melee strikes only, and the damage and prone land after the strike resolves; the strike takes a bane for the prone.
       modifiers:
       - name: Facepalm and Head Slam
         description: ""
@@ -349,41 +349,57 @@ info:
       - name: Facepalm and Head Slam
         description: ""
         __typeName: CharacterModifier
-        behavior: trigger
+        abilityFilter: Ability.Keywords has "Melee" and Caster.Charge Distance >= 2 and Distance(Caster) <= 1
+        additionalCostModifiers: []
+        behavior: powertabletrigger
         domains:
           CharacterFeature:467046dd-1d21-43b3-95ac-214405b4a5ea: true
-        guid: 8960accc-cc5c-4fec-b5ba-c01f08221362
+        guid: 7fdd5bef-8b01-40fa-8119-f66baf260fa8
+        powerRollModifier:
+          name: Facepalm and Head Slam
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          customTrigger:
+            name: Facepalm and Head Slam
+            description: ""
+            __typeName: TriggeredAbility
+            abilityType: none
+            behaviors:
+            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+              rule: 5 damage; prone
+            display:
+              bgcolor: "#ffffffff"
+              brightness: 1
+              hueshift: 0
+              saturation: 1
+            guid: 646130d9-6e64-48a6-afcd-5a28be6250ba
+            iconid: ui-icons/skills/1.png
+            modifierCustomTrigger: true
+            modifiers: []
+            numTargets: "1"
+            persistence: []
+            range: 1
+            repeatTargets: false
+            strain: []
+            targetType: abilitycaster
+            trigger: custom
+          guid: 0b183de8-6cce-4b31-838b-b0ded340073b
+          hasCustomTrigger: true
+          keywords: []
+          modtype: bane
+          resourceCostAmount: "2"
+          resourceCostType: cost
+          rollType: ability_power_roll
+          rules: ""
+          source: Trigger
+        range: 1
+        rules: The target is knocked prone and takes 5 damage before the triggering ability is resolved.
         source: Trait
         sourceguid: 467046dd-1d21-43b3-95ac-214405b4a5ea
-        triggeredAbility:
-          name: Facepalm and Head Slam
-          description: ""
-          __typeName: TriggeredAbility
-          abilityType: none
-          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-          behaviors:
-          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-            rule: '5 damage; prone '
-          conditionFormula: Subject.Charging > 0 and Path.squares >= 2 and path.Distance to Creature(self) <= 1
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: a9ff4584-5931-4b34-af4b-b003a7e259bb
-          iconid: ui-icons/skills/1.png
-          mandatory: false
-          modifiers: []
-          numTargets: "1"
-          persistence: []
-          range: 1
-          repeatTargets: false
-          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-          resourceNumber: 2
-          strain: []
-          subject: other
-          targetType: subject
-          trigger: finishmove
+        targetType: self
+        trigger: strike
+        type: trigger
       source: Trait
       tags:
         Trigger: true
@@ -968,6 +984,7 @@ info:
           repeatTargets: false
           strain: []
           targetType: self
+        filterTarget: Target.AdjacentToWall
         promptText: If the jump ended at a wall, the werewolf can jump another 4 squares and make a melee free strike.
       castImmediately: true
       categorization: Signature Ability
@@ -985,8 +1002,8 @@ info:
       flavor: ""
       guid: 9bd89e84-6bbb-4760-abd4-5892953538a2
       iconid: fbfb413b-5378-48cc-9a8d-44af9bddd71c
-      implementation: 3
-      implementationDetails: Both jumps and the modified melee free strike are automated. Determining whether the first jump ended at a wall remains a manual choice.
+      implementation: 4
+      implementationDetails: The second jump and free strike are offered only if the first jump ends next to a wall.
       keywords: []
       modifiers: []
       numTargets: 1
@@ -1339,6 +1356,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 81fdf9d0-9a4c-43e4-8fed-77f82af8e584
-mtime: 1796217392767
+mtime: 1796427365648
 ord: 0
 parentFolder: 37ca2eb0-89f5-41a9-bbb9-351dc695d98a

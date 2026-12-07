@@ -92,6 +92,17 @@ info:
       - name: Swarm
         description: The swarm can move through squares as if they were size-1M, and can occupy other creatures' spaces. At the start of the swarm's turn, they can make a free strike against each creature they share a square with.
         __typeName: CharacterModifier
+        attribute: 3dcb2aa2-91cd-421a-aa7a-b9c717b49267
+        behavior: attribute
+        domains:
+          CharacterFeature:69b8be5b-e99a-4321-a3e1-82a9c4c70ac5: true
+        guid: c3c01558-daa5-4a4a-96a2-8f5b7227ffed
+        source: Trait
+        sourceguid: 69b8be5b-e99a-4321-a3e1-82a9c4c70ac5
+        value: 1
+      - name: Swarm
+        description: The swarm can move through squares as if they were size-1M, and can occupy other creatures' spaces. At the start of the swarm's turn, they can make a free strike against each creature they share a square with.
+        __typeName: CharacterModifier
         behavior: trigger
         domains:
           CharacterFeature:69b8be5b-e99a-4321-a3e1-82a9c4c70ac5: true
@@ -148,16 +159,16 @@ info:
           trigger: beginturn
           triggerPrompt: The swarm can make a free strike against each creature whose space they share.
       source: Trait
-    - name: Nature Calls
-      description: The swarm ignores 1 bane on their abilities while in an encounter outside or in a natural environment.
+    - name: Nature's Spirit
+      description: While outdoors or in a natural environment, the animal swarm can negate a bane on their abilities or turn a double bane into a bane.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:3b7f1d2c-eeb5-4085-9f0d-45e8384b022b: true
       guid: 3b7f1d2c-eeb5-4085-9f0d-45e8384b022b
-      implementation: 3
+      implementation: 4
       modifiers:
-      - name: Nature Calls
-        description: The swarm ignores 1 bane on their abilities while in an encounter outside or in a natural environment.
+      - name: Nature's Spirit
+        description: While outdoors or in a natural environment, the animal swarm can negate a bane on their abilities or turn a double bane into a bane.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -166,8 +177,8 @@ info:
         source: Trait
         sourceguid: 3b7f1d2c-eeb5-4085-9f0d-45e8384b022b
         triggeredAbility:
-          name: Nature Calls
-          description: The swarm ignores 1 bane on their abilities while in an encounter outside or in a natural environment.
+          name: Nature's Spirit
+          description: While outdoors or in a natural environment, the animal swarm can negate a bane on their abilities or turn a double bane into a bane.
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
@@ -191,7 +202,7 @@ info:
           strain: []
           targetType: self
           trigger: rollinitiative
-          triggerPrompt: Select confirm if the creature is outside or in a natural environment this encounter, select skip if not.
+          triggerPrompt: Activate this trigger if the creature is outside or in a natural environment this encounter, select 'Dismiss' if not.
           whenActive: combat
       source: Trait
     cr: 1
@@ -267,11 +278,16 @@ info:
       repeatTargets: false
       targetType: target
     - name: Impede
-      description: The swarm forces themselves in the way of their foes. The affected area is considered difficult terrain for enemies until the start of the swarm's next turn.
+      description: The area is difficult terrain for enemies until the start of the animal swarm's next turn.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: 1
+        durationUntilEndOfTurn: false
+        ongoingEffect: 4222d45b-f773-4af6-9692-b62bbc20a754
+        ongoingEffectCustom: 4222d45b-f773-4af6-9692-b62bbc20a754
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -282,8 +298,9 @@ info:
       flavor: ""
       guid: 8e2d6e85-a214-4ae1-b8fa-a19eeffb4398
       iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
+      implementation: 4
+      keywords:
+        Area: true
       modifiers: []
       numTargets: "1"
       range: 1
@@ -327,6 +344,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 80ddda13-dfb9-476e-b6f8-534596d6f4a4
-mtime: 1796066933000
+mtime: 1796427631222
 ord: 3
 parentFolder: 4b3931af-633a-4d06-a87c-a4139290d258

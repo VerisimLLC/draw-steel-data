@@ -255,7 +255,7 @@ info:
       domains:
         CharacterFeature:564da431-7965-47b8-9e10-b4524d9978c9: true
       guid: 564da431-7965-47b8-9e10-b4524d9978c9
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: My Spear, My Foe
         description: The ability "My Spear, My Foe" has a Double Edge on targets who dealt damage to the rampart this round.
@@ -295,83 +295,23 @@ info:
           targetType: attacker
           trigger: losehitpoints
           whenActive: combat
-      - name: My Spear, My Foe
-        description: ""
-        __typeName: CharacterModifier
-        activatedAbility:
-          name: My Spear, My Foe
-          description: This ability has a double edge against any target who dealt damage to the rampart this round.
-          __typeName: ActivatedAbility
-          abilityType: none
-          actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-          behaviors:
-          - __typeName: ActivatedAbilityPowerRollBehavior
-            roll: 2d10 + Highest Characteristic
-            tiers:
-            - 6 damage
-            - 9 damage; taunted (EoT)
-            - 12 damage; taunted (EoT)
-          - __typeName: ActivatedAbilityModifyPowerRollBehavior
-            guid: b034477d-81d0-4e13-b277-9a4d82a49fe1
-            modifier:
-              name: My Spear, My Foe
-              description: This ability has a double edge against any target who dealt damage to the rampart this round.
-              __typeName: CharacterModifier
-              activationCondition: self.casterSet("My Spear, My Foe") has target and Ability.name = "My Spear, My Foe"
-              behavior: power
-              domains: []
-              guid: 40c4cf58-e740-45e5-8f76-ef9e80cc420d
-              keywords: []
-              modtype: double_edge
-              rollType: ability_power_roll
-              sourceguid: b034477d-81d0-4e13-b277-9a4d82a49fe1
-          categorization: Signature Ability
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          effectImplemented: false
-          flavor: ""
-          guid: 1cddcf28-6692-47ca-b454-7e8e056f0664
-          iconid: d20a12c1-a699-44bd-bf88-622413ddbd48
-          implementation: 4
-          keywords:
-            Melee: true
-            Strike: true
-            Weapon: true
-          modifiers: []
-          numTargets: 1
-          persistence: []
-          preDescription: This ability has a double edge against any target who dealt damage to the rampart this round.
-          range: 1
-          repeatTargets: false
-          sourceReference:
-            __typeName: SourceReference
-            docid: cc66844a-04d0-49a0-8687-65ef83b15363
-            page: 221
-          strain: []
-          targetType: target
-        behavior: activated
-        guid: da6aa7f7-d9ef-4643-8fe7-e4c5189ff790
-        source: Character Feature
       source: Character Feature
       tags:
-        Ability: true
+        Hidden: true
     - name: "No"
       description: |-
-        Trigger: A creature targets an ally adjacent to the rampart with an ability that doesn’t also target the rampart.
+        Trigger: A creature targets an ally adjacent to the rampart with an ability that doesn't also target the rampart.
 
         Effect: The rampart becomes the target of the triggering ability instead.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:9f73aede-ee50-4395-9351-f18a6ca27ac5: true
       guid: 9f73aede-ee50-4395-9351-f18a6ca27ac5
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: "No"
         description: |-
-          Trigger: A creature targets an ally adjacent to the rampart with an ability that doesn’t also target the rampart.
+          Trigger: A creature targets an ally adjacent to the rampart with an ability that doesn't also target the rampart.
 
           Effect: The rampart becomes the target of the triggering ability instead.
         __typeName: CharacterModifier
@@ -383,7 +323,7 @@ info:
           guid: db59e8d4-61b3-4959-8da3-5c7d99a4351b
           keywords: []
           target: One allied creature
-          trigger: A creature targets an ally adjacent to the rampart with an ability that doesn’t also target the rampart.
+          trigger: A creature targets an ally adjacent to the rampart with an ability that doesn't also target the rampart.
         behavior: triggerdisplay
         domains:
           CharacterFeature:9f73aede-ee50-4395-9351-f18a6ca27ac5: true
@@ -392,7 +332,7 @@ info:
         sourceguid: 9f73aede-ee50-4395-9351-f18a6ca27ac5
       - name: "No"
         description: |-
-          Trigger: A creature targets an ally adjacent to the rampart with an ability that doesn’t also target the rampart.
+          Trigger: A creature targets an ally adjacent to the rampart with an ability that doesn't also target the rampart.
 
           Effect: The rampart becomes the target of the triggering ability instead.
         __typeName: CharacterModifier
@@ -407,20 +347,21 @@ info:
           activationCondition: false
           behavior: power
           changeTarget: true
-          changeTargetFilter: monster.type is "orc rampart"
-          changeTargetRange: ability
+          changeTargetFilter: Target = Triggerer
+          changeTargetRange: none
           guid: 7b9e86e5-1413-4c55-a5d4-acb098874924
           keywords: []
           modtype: none
           rollType: ability_power_roll
           rules: ""
           source: Trigger
-        range: "1"
+        range: ""
         rules: If an ally adjacent to the rampart is targeted by an ability that doesn't also target the rampart; then the rampart can choose to become the target of the triggering ability instead
         source: Character Feature
         sourceguid: 9f73aede-ee50-4395-9351-f18a6ca27ac5
-        targetType: ally
-        trigger: takedamage
+        targetFilter: Target.Distance(Triggerer) <= 1 and Friends(Target, Triggerer) and (not Cast.HasTarget(Triggerer))
+        targetType: enemy
+        trigger: powerroll
         type: trigger
       source: Character Feature
       tags:
@@ -651,6 +592,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 6a32694a-48b7-4fb3-8af9-086c642e34fd
-mtime: 1796066933000
+mtime: 1796552283929
 ord: 0
 parentFolder: f43667d5-4db9-4db9-8378-2563caa1fbc0

@@ -36,14 +36,16 @@ modifierInfo:
           behaviors:
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
-            applyto: caster
+            applyto: targets
             invokeOnCaster: true
             promptText: Make a ranged free strike against the creature your mentor struck
             runOnController: true
-            standardAbility: 0ca5fc04-6068-4f47-b5c6-936d3a595f24
+            standardAbility: 49180e7f-0337-4a80-a98f-1543c67550bb
+            standardAbilityParams:
+              targetid: <<Target.id>>
             suppressInvokedActionCost: true
           categorization: Ability
-          conditionFormula: Subject = Self.Mentor
+          conditionFormula: Subject = Self.Mentor and Self.Distance(Target) <= 5
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -51,7 +53,7 @@ modifierInfo:
             saturation: 1
           guid: 89cb1035-0a91-4d16-82e7-ac13178e9929
           iconid: ui-icons/skills/1.png
-          implementationDetails: The free strike prompts for its own target rather than inheriting the creature the mentor struck.
+          implementationDetails: The free strike is aimed at the struck creature by id; if it prompts for a target instead, pick the creature the mentor struck.
           keywords:
             Ranged: true
             Weapon: true
@@ -64,7 +66,7 @@ modifierInfo:
           strain: []
           subject: allies
           subjectRange: "5"
-          targetType: self
+          targetType: target
           trigger: attack
           triggerPrompt: The retainer's mentor makes a strike against a creature within 5 squares.
           whenActive: combat
@@ -220,6 +222,6 @@ modifierInfo:
       guid: afea6b57-4259-458d-a1e7-ab5d4f33049a
       skill: "10"
       type: levelGained
-mtime: 1787212800000
+mtime: 1796235130981
 prerequisite: Retainer
 tag: Retainer
