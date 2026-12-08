@@ -1,0 +1,389 @@
+id: 21e6a4bf-2d4e-4397-ad6b-49bf87d56098
+description: Uro the Torrefied
+artist: null
+ctime: 1796607272194
+hidden: false
+info:
+  appearance:
+    anthem: null
+    anthemVolume: 1
+    backgroundId: null
+    characterName: null
+    characterNamePrivate: false
+    flip: false
+    frameBrightness: 1
+    frameHueShift: 0
+    frameSaturation: 1
+    offtokenPortraitId: null
+    portraitFrameId: 40bfe21d-a829-4152-9766-b029912aa3ce
+    portraitId: 7fe2514c-e5f8-43e1-80f5-6ec65570a3fb
+    portraitOffset:
+      x: 0
+      y: 0
+    portraitRibbon: null
+    saddlePositions: []
+    tokenScaling: 1
+    tokenZoom: 1
+  bestiaryId: 21e6a4bf-2d4e-4397-ad6b-49bf87d56098
+  createdTimestamp: 1796607272194
+  disguise: null
+  locInfo:
+    floor: null
+    loc: []
+    map: null
+    mountedOn: null
+    mountedOnObject: null
+    mountedSaddle: 0
+    path: null
+    pos:
+      x: 0
+      y: 0
+    rotation: 0
+    summonLoc: []
+    summonLocCleared: null
+    summonLocId: null
+    teleportAnimId: null
+    teleportStyle: ''
+    updateid: 0
+  mountedBy: {}
+  ownerId: null
+  partyid: null
+  properties:
+    __typeName: monster
+    attributes:
+      agl:
+        id: agl
+        baseValue: 0
+      inu:
+        id: inu
+        baseValue: 1
+      mgt:
+        id: mgt
+        baseValue: 0
+      prs:
+        id: prs
+        baseValue: 0
+      rea:
+        id: rea
+        baseValue: 2
+    characterFeatures:
+    - name: Transpose Through Flame
+      description: |-
+        Trigger: One ally within distance is targeted by a melee strike.
+
+        Effect: The ally is teleported to Uro's space, and Uro is teleported to the ally's space. The triggering strike targets Uro instead of the ally, and takes a bane. Each enemy within 1 square of both Uro and the ally's spaces takes 2 fire damage.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:a948d082-7d60-4954-850f-a0f3225340ca: true
+      guid: a948d082-7d60-4954-850f-a0f3225340ca
+      implementation: 4
+      modifiers:
+      - name: Transpose Through Flame
+        description: ""
+        __typeName: CharacterModifier
+        ability:
+          name: Transpose Through Flame
+          __typeName: TriggeredAbilityDisplay
+          cost: 2 Malice
+          distance: Ranged 10
+          effect: The ally is teleported to Uro's space, and Uro is teleported to the ally's space. The triggering strike targets Uro instead of the ally, and takes a bane. Each enemy within 1 square of both Uro and the ally's spaces takes 2 fire damage.
+          guid: d950f763-69b0-43b1-8db5-436e5dbfa423
+          keywords:
+            Fire: true
+            Magic: true
+            Ranged: true
+            Void: true
+          target: One ally
+          trigger: One ally within distance is targeted by a melee strike.
+        behavior: triggerdisplay
+        domains:
+          CharacterFeature:a948d082-7d60-4954-850f-a0f3225340ca: true
+        guid: 7f04eae2-6d37-4e82-afa0-0260da6384bf
+        source: Trait
+        sourceguid: a948d082-7d60-4954-850f-a0f3225340ca
+      - name: Transpose Through Flame
+        description: ""
+        __typeName: CharacterModifier
+        behavior: powertabletrigger
+        domains:
+          CharacterFeature:a948d082-7d60-4954-850f-a0f3225340ca: true
+        guid: 7efd5d09-8958-4f2e-9247-3f762d47858a
+        hideEnhancementOptions: true
+        powerRollModifier:
+          name: Transpose Through Flame
+          description: Uro and the ally swap places, the strike targets Uro instead and takes a bane, and each enemy within 1 square of either space takes 2 fire damage.
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          changeTarget: true
+          changeTargetFilter: Target = Triggerer
+          guid: c8f25f3d-8b4e-4cc3-af57-74c6228bf007
+          hasTriggerBefore: true
+          keywords:
+            Melee: true
+            Strike: true
+          modtype: bane
+          resourceCostAmount: "2"
+          resourceCostType: cost
+          rollType: ability_power_roll
+          rules: ""
+          source: Trigger
+          triggerBefore:
+            name: Transpose Through Flame
+            description: Uro and the ally swap places, the strike targets Uro instead, and each enemy within 1 square of either space takes 2 fire damage.
+            __typeName: TriggeredAbility
+            abilityType: none
+            behaviors:
+            - name: TransposeThroughFlame
+              __typeName: ActivatedAbilityScriptBehavior
+              code: |
+                -- Transpose Through Flame: swap Uro with the struck ally, make Uro
+                -- the strike's new target, then 2 fire damage to each enemy within
+                -- 1 square of either space (each enemy is damaged once).
+                local trigid = symbols ~= nil and symbols.parenttriggerid or nil
+                local live = casterToken.properties:GetAvailableTriggers() or {}
+                local trig = trigid ~= nil and live[trigid] or nil
+                if trig == nil then
+                    print("TransposeThroughFlame:: trigger not found", trigid)
+                    return
+                end
+                local allyId = trig.targets ~= nil and trig.targets[1] or nil
+                local allyToken = allyId ~= nil and dmhub.GetTokenById(allyId) or nil
+                if allyToken == nil or not allyToken.valid then
+                    print("TransposeThroughFlame:: ally not found")
+                    return
+                end
+
+                --the two spaces, read before the swap (the same pair after it).
+                local spaces = {}
+                for _, loc in ipairs(casterToken.locsOccupying or {casterToken.loc}) do spaces[#spaces+1] = loc end
+                for _, loc in ipairs(allyToken.locsOccupying or {allyToken.loc}) do spaces[#spaces+1] = loc end
+
+                casterToken:SwapPositions(allyToken)
+
+                casterToken:ModifyProperties{
+                    undoable = false,
+                    description = "Transpose Through Flame",
+                    execute = function()
+                        local t = (casterToken.properties:GetAvailableTriggers() or {})[trigid]
+                        if t ~= nil then
+                            t.retargetid = casterToken.charid
+                            casterToken.properties:DispatchAvailableTrigger(t)
+                        end
+                    end,
+                }
+
+                local casterName = creature.GetTokenDescription(casterToken)
+                for _, tok in ipairs(dmhub.allTokens) do
+                    if tok.valid and tok.properties ~= nil and not tok.isCorpse and tok.charid ~= casterToken.charid
+                            and tok.charid ~= allyToken.charid and not casterToken:IsFriend(tok) then
+                        local near = false
+                        for _, a in ipairs(tok.locsOccupying or {tok.loc}) do
+                            for _, s in ipairs(spaces) do
+                                if a.floor == s.floor and a:DistanceInTiles(s) <= 1 then
+                                    near = true
+                                end
+                            end
+                        end
+                        if near then
+                            ability.RecordTokenMessage(tok, options, "2 fire damage")
+                            tok:ModifyProperties{
+                                description = "Damaged",
+                                execute = function()
+                                    tok.properties:InflictDamageInstance(2, "fire", ability.keywords,
+                                        string.format("%s's %s", casterName, ability.name),
+                                        { attacker = casterToken.properties, ability = ability, hasability = true })
+                                end,
+                            }
+                        end
+                    end
+                end
+            display:
+              bgcolor: "#ffffffff"
+              brightness: 1
+              hueshift: 0
+              saturation: 1
+            guid: da3a2e8f-4ebf-4646-9e87-9c0c7f578e97
+            iconid: ui-icons/skills/1.png
+            keywords:
+              Fire: true
+              Magic: true
+              Void: true
+            modifiers: []
+            numTargets: "1"
+            range: 1
+            repeatTargets: false
+            targetType: self
+            trigger: d20roll
+        range: "10"
+        rules: Uro and the ally swap places, and the strike targets Uro instead and takes a bane.
+        source: Trait
+        sourceguid: a948d082-7d60-4954-850f-a0f3225340ca
+        targetType: ally
+        trigger: strike
+        type: trigger
+      source: Trait
+      tags:
+        Trigger: true
+    - name: Shield? Shield!
+      description: While adjacent to an ally who also has this trait, Uro has stability 1, has cover, and grants cover to allies.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:b9961f42-b0ca-4307-b616-1a196946f527: true
+      guid: b9961f42-b0ca-4307-b616-1a196946f527
+      implementation: 4
+      modifiers:
+      - name: Shield? Shield!
+        description: While adjacent to an ally who also has this trait, Uro has stability 1, has cover, and grants cover to allies.
+        __typeName: CharacterModifier
+        behavior: icon
+        domains:
+          CharacterFeature:b9961f42-b0ca-4307-b616-1a196946f527: true
+        filterCondition: AdjacentAlliesWithFeature("Shield? Shield!")
+        guid: e307d08a-9109-4cb3-bee9-3e9724bf8ec4
+        iconColor: "#ffffffff"
+        source: Trait
+        sourceguid: b9961f42-b0ca-4307-b616-1a196946f527
+        statusIcon: a0c5de05-c463-49aa-af4f-00f1c36993aa
+      - name: Shield? Shield!
+        description: While adjacent to an ally who also has this trait, Uro has stability 1, has cover, and grants cover to allies.
+        __typeName: CharacterModifier
+        attribute: forcedmoveresistance
+        behavior: attribute
+        domains:
+          CharacterFeature:b9961f42-b0ca-4307-b616-1a196946f527: true
+        filterCondition: AdjacentAlliesWithFeature("Shield? Shield!")
+        guid: f797a457-fd4b-434e-a4d5-3ee3e1f848e5
+        source: Trait
+        sourceguid: b9961f42-b0ca-4307-b616-1a196946f527
+        value: 1
+      - name: Shield? Shield!
+        description: While adjacent to an ally who also has this trait, Uro has stability 1, has cover, and grants cover to allies.
+        __typeName: CharacterModifier
+        attribute: 51849f06-bec3-4d5a-82ad-6b3ab8678603
+        behavior: attribute
+        domains:
+          CharacterFeature:b9961f42-b0ca-4307-b616-1a196946f527: true
+        filterCondition: AdjacentAlliesWithFeature("Shield? Shield!")
+        guid: b6036ac5-7fab-4f01-8cbe-7d1606e4d463
+        operation: set
+        source: Trait
+        sourceguid: b9961f42-b0ca-4307-b616-1a196946f527
+        value: 1
+      - name: Shield? Shield!
+        description: While adjacent to an ally who also has this trait, Uro has stability 1, has cover, and grants cover to allies.
+        __typeName: CharacterModifier
+        attribute: eb16736e-b50b-4dcd-8966-c28ce9c33d7e
+        behavior: attribute
+        domains:
+          CharacterFeature:b9961f42-b0ca-4307-b616-1a196946f527: true
+        filterCondition: AdjacentAlliesWithFeature("Shield? Shield!")
+        guid: 91eeb563-192b-4166-af77-8284baaa0425
+        operation: set
+        source: Trait
+        sourceguid: b9961f42-b0ca-4307-b616-1a196946f527
+        value: 1
+      source: Trait
+    cr: 2
+    creatureSize: 1S
+    innateLanguages:
+      5ed69b39-a712-43f5-b402-8416ead9047e: true
+      9f8bf21e-a483-46e7-aa12-dbe63591d928: true
+    damage_taken: 0
+    equipment: []
+    ev: 4
+    groupid: bd6130fe-544f-43da-bb98-cd51d2ad5e85
+    innateActivatedAbilities:
+    - name: Cinder Burst
+      description: The target has line of effect only within 2 squares (EoT).
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 4 fire damage
+        - 5 fire damage
+        - 7 fire damage
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: end_of_next_turn
+        filterTarget: not Target.Object
+        ongoingEffect: b9702d83-53e1-4828-8c89-936722cd521a
+        ongoingEffectCustom: false
+      categorization: Signature Ability
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 166d330c-11cf-4877-b0c4-df6a6b9d4d2c
+      iconid: ui-icons/skills/1.png
+      implementation: 4
+      keywords:
+        Fire: true
+        Magic: true
+        Melee: true
+        Strike: true
+      modifiers: []
+      numTargets: 1
+      objectTarget: true
+      range: 1
+      repeatTargets: false
+      targetType: target
+    innateAttacks: []
+    keywords:
+      Humanoid: true
+      Kobold: true
+      Undead: true
+    levelChoices: []
+    max_hitpoints: 25
+    max_hitpoints_roll: '25'
+    minion: false
+    monster_category: Monster
+    monster_type: Uro the Torrefied
+    movementSpeeds: {}
+    opportunityAttack: 2
+    resistances:
+    - __typeName: ResistanceEntry
+      apply: Damage Reduction
+      damageType: corruption
+      dr: 2
+    - __typeName: ResistanceEntry
+      apply: Damage Reduction
+      damageType: fire
+      dr: 2
+    - __typeName: ResistanceEntry
+      apply: Damage Reduction
+      damageType: poison
+      dr: 2
+    - __typeName: ResistanceEntry
+      apply: Damage Reduction
+      damageType: cold
+      dr: -2
+    resources: []
+    role: Horde Defender
+    savingThrowRatings: []
+    skillRatings: []
+    stability: 0
+    traitNames: []
+    walkingSpeed: 5
+  settings:
+    canRotate: false
+    lightAngle: 360
+    lightColor:
+      a: 1
+      b: 1
+      g: 1
+      r: 1
+    lightFalloff: 0.1
+    lightIntensity: 0.1
+    lightRadius: 10
+    useLight: false
+  size: -1
+  summonerid: null
+  tokenType: null
+  updateid: null
+mtime: 1796620853514
+ord: 0
+parentFolder: d0a773d7-5403-4d1c-a8b9-4eb2950ab0a2

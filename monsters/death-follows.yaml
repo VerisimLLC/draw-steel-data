@@ -1,0 +1,376 @@
+id: 339e4337-4ab8-4bfa-9077-391de1712024
+description: Death Follows
+artist: null
+ctime: 1796607272194
+hidden: false
+info:
+  appearance:
+    anthem: null
+    anthemVolume: 1
+    backgroundId: null
+    characterName: null
+    characterNamePrivate: false
+    flip: false
+    frameBrightness: 1
+    frameHueShift: 0
+    frameSaturation: 1
+    offtokenPortraitId: null
+    portraitFrameId: 4eeac8aa-39df-4de7-913a-a338b95dd43a
+    portraitId: 5fe9ec7f-338b-406d-b9dc-457d8607c3cc
+    portraitOffset:
+      x: 0
+      y: 0
+    portraitRibbon: null
+    saddlePositions: []
+    tokenScaling: 1
+    tokenZoom: 1
+  bestiaryId: 339e4337-4ab8-4bfa-9077-391de1712024
+  createdTimestamp: 1796607272194
+  disguise: null
+  locInfo:
+    floor: null
+    loc: []
+    map: null
+    mountedOn: null
+    mountedOnObject: null
+    mountedSaddle: 0
+    path: null
+    pos:
+      x: 0
+      y: 0
+    rotation: 0
+    summonLoc: []
+    summonLocCleared: null
+    summonLocId: null
+    teleportAnimId: null
+    teleportStyle: ''
+    updateid: 0
+  mountedBy: {}
+  ownerId: null
+  partyid: null
+  properties:
+    __typeName: monster
+    attributes:
+      agl:
+        id: agl
+        baseValue: 3
+      inu:
+        id: inu
+        baseValue: 2
+      mgt:
+        id: mgt
+        baseValue: 0
+      prs:
+        id: prs
+        baseValue: 1
+      rea:
+        id: rea
+        baseValue: 0
+    characterFeatures:
+    - name: Of the Umbra
+      description: Death Follows ignores concealment created by darkness. While Death Follows is in direct sunlight, she has damage weakness 3. While Death Follows has concealment, she has damage immunity 3.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:46e38740-6a88-4382-a42e-b9b22959831a: true
+      guid: 46e38740-6a88-4382-a42e-b9b22959831a
+      implementation: 3
+      implementationDetails: 'SILVER: copied from the Shadow Elf Assassin''s trait. Ignoring darkness concealment is active; the concealment immunity and sunlight weakness are not yet seen in app.'
+      modifiers:
+      - name: Of the Umbra
+        description: Ignores concealment created by darkness.
+        __typeName: CharacterModifier
+        attribute: 5469cbc4-d251-4601-8ea4-f820d102ad6f
+        behavior: attribute
+        filterCondition: not (Conditions has "Home Is Where the Hurt Is")
+        value: 1
+        domains:
+          CharacterFeature:46e38740-6a88-4382-a42e-b9b22959831a: true
+        guid: dec8fb5d-58fd-4448-a036-a5d61c602f2c
+        source: Trait
+        sourceguid: 46e38740-6a88-4382-a42e-b9b22959831a
+      - name: Of the Umbra
+        description: While Death Follows has concealment, she has damage immunity 3.
+        __typeName: CharacterModifier
+        behavior: resistance
+        filterCondition: Concealed and not (Conditions has "Home Is Where the Hurt Is")
+        resistances:
+        - __typeName: ResistanceEntry
+          apply: Damage Reduction
+          damageType: all
+          dr: '3'
+        domains:
+          CharacterFeature:46e38740-6a88-4382-a42e-b9b22959831a: true
+        guid: 0f9d52d3-35b2-4afc-a155-2039f6d97da5
+        source: Trait
+        sourceguid: 46e38740-6a88-4382-a42e-b9b22959831a
+      - name: Of the Umbra
+        description: While Death Follows is in direct sunlight, she has damage weakness 3.
+        __typeName: CharacterModifier
+        behavior: resistance
+        filterCondition: (Environment has "Sunlight") and not (Conditions has "Home Is Where the Hurt Is")
+        resistances:
+        - __typeName: ResistanceEntry
+          apply: Damage Reduction
+          damageType: all
+          dr: '-3'
+        domains:
+          CharacterFeature:46e38740-6a88-4382-a42e-b9b22959831a: true
+        guid: aaf12cd8-e25d-425c-aa16-7a00d2629ba7
+        source: Trait
+        sourceguid: 46e38740-6a88-4382-a42e-b9b22959831a
+      source: Trait
+    - name: And Death Follows
+      description: 'Trigger: A creature enters a square adjacent to Death Follows.
+
+        Effect: Death Follows shoots moon blight arrows into the air and shifts up to her speed. When the target exits this space, Death Follows can use Blight of the Moon as a free triggered action targeting them.'
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:537514ba-ac39-44ad-88a3-13f493a2f494: true
+      guid: 537514ba-ac39-44ad-88a3-13f493a2f494
+      implementation: 3
+      implementationDetails: 'SILVER: offered when an enemy comes adjacent; shift, then Blight when the creature leaves that space (a marker effect plus move and teleport triggers). Only enemies trigger it.'
+      modifiers:
+      - name: And Death Follows
+        description: 'Trigger: A creature enters a square adjacent to Death Follows.
+
+          Effect: Death Follows shoots moon blight arrows into the air and shifts up to her speed. When the target exits this space, Death Follows can use Blight of the Moon as a free triggered action targeting them.'
+        __typeName: CharacterModifier
+        behavior: trigger
+        triggeredAbility:
+          name: And Death Follows
+          description: Death Follows shoots moon blight arrows into the air and shifts up to her speed. When the target exits this space, Death Follows can use Blight of the Moon as a free triggered action targeting them.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: caster
+            rule: shift {MovementSpeed}
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: named
+            namedAbility: Blight of the Moon
+            applyto: caster
+            suppressInvokedActionCost: true
+            targeting: prompt_inherit
+            autoSelectInheritedTargets: true
+            promptText: Use Blight of the Moon against the target as a free triggered action.
+            filterTarget: Left Entry Square
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            applyto: targets
+            duration: eoe
+            ongoingEffect: cbc642e6-2f38-4c18-ae6e-0664ae51fbca
+            ongoingEffectCustom: false
+            filterTarget: not Left Entry Square
+          castImmediately: false
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: e75d4c97-2b88-4f30-bf25-913c5154ee10
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: 'SILVER: offered when an enemy comes adjacent; shift, then Blight when the creature leaves that space (a marker effect plus move and teleport triggers). Only enemies trigger it.'
+          keywords:
+            Magic: true
+          mandatory: false
+          modifiers: []
+          numTargets: '1'
+          range: 1
+          repeatTargets: false
+          subject: enemy
+          subjectRange: '1'
+          targetType: subject
+          trigger: enterwithinrange
+          triggerPrompt: A creature entered a square adjacent to Death Follows. Shift, then use Blight of the Moon when it leaves that space.
+        domains:
+          CharacterFeature:537514ba-ac39-44ad-88a3-13f493a2f494: true
+        guid: e3a94679-4331-4955-8836-5d77c229292c
+        source: Trait
+        sourceguid: 537514ba-ac39-44ad-88a3-13f493a2f494
+      - name: And Death Follows
+        description: 'Trigger: A creature enters a square adjacent to Death Follows.
+
+          Effect: Death Follows shoots moon blight arrows into the air and shifts up to her speed. When the target exits this space, Death Follows can use Blight of the Moon as a free triggered action targeting them.'
+        __typeName: CharacterModifier
+        behavior: trigger
+        triggeredAbility:
+          name: And Death Follows
+          description: Death Follows can use Blight of the Moon against the creature that left its space.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
+          behaviors:
+          - __typeName: ActivatedAbilityPurgeEffectsBehavior
+            applyto: targets
+            conditions: []
+            mode: effect
+            ongoingEffect: cbc642e6-2f38-4c18-ae6e-0664ae51fbca
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: named
+            namedAbility: Blight of the Moon
+            applyto: caster
+            suppressInvokedActionCost: true
+            targeting: prompt_inherit
+            autoSelectInheritedTargets: true
+            promptText: Use Blight of the Moon against the target as a free triggered action.
+          castImmediately: true
+          conditionFormula: Subject.Ongoing Effects has "Death Follows"
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: f98158a5-968c-4974-9771-faa0ee3f625d
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          mandatory: true
+          modifiers: []
+          numTargets: '1'
+          range: 100
+          repeatTargets: false
+          subject: enemy
+          targetType: subject
+          trigger: move
+        domains:
+          CharacterFeature:537514ba-ac39-44ad-88a3-13f493a2f494: true
+        guid: 00862d52-8f29-442d-ac0f-75c5605d4984
+        source: Trait
+        sourceguid: 537514ba-ac39-44ad-88a3-13f493a2f494
+      - name: And Death Follows
+        description: 'Trigger: A creature enters a square adjacent to Death Follows.
+
+          Effect: Death Follows shoots moon blight arrows into the air and shifts up to her speed. When the target exits this space, Death Follows can use Blight of the Moon as a free triggered action targeting them.'
+        __typeName: CharacterModifier
+        behavior: trigger
+        triggeredAbility:
+          name: And Death Follows
+          description: Death Follows can use Blight of the Moon against the creature that left its space.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
+          behaviors:
+          - __typeName: ActivatedAbilityPurgeEffectsBehavior
+            applyto: targets
+            conditions: []
+            mode: effect
+            ongoingEffect: cbc642e6-2f38-4c18-ae6e-0664ae51fbca
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: named
+            namedAbility: Blight of the Moon
+            applyto: caster
+            suppressInvokedActionCost: true
+            targeting: prompt_inherit
+            autoSelectInheritedTargets: true
+            promptText: Use Blight of the Moon against the target as a free triggered action.
+          castImmediately: true
+          conditionFormula: Subject.Ongoing Effects has "Death Follows"
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 9314fd35-c01c-4754-87ec-26450ecad173
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          mandatory: true
+          modifiers: []
+          numTargets: '1'
+          range: 100
+          repeatTargets: false
+          subject: enemy
+          targetType: subject
+          trigger: teleport
+        domains:
+          CharacterFeature:537514ba-ac39-44ad-88a3-13f493a2f494: true
+        guid: c56ab719-f7bc-4276-8aba-330120c978d4
+        source: Trait
+        sourceguid: 537514ba-ac39-44ad-88a3-13f493a2f494
+      source: Trait
+      tags:
+        Trigger: true
+    cr: 4
+    creatureSize: 1M
+    damage_taken: 0
+    equipment: []
+    ev: 12
+    groupid: 902aceda-da84-457b-957f-074bb7169e1c
+    innateActivatedAbilities:
+    - name: Blight of the Moon
+      description: '3+ Malice: This ability targets one additional creature or object for every 3 Malice spent.'
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 9 damage; R<1 prone
+        - 13 damage; R<2 slowed (EoT) or weakened (EoT)
+        - 16 damage; R<3 bleeding and restrained (save ends)
+      categorization: Signature Ability
+      channelDescription: This ability targets one additional creature or object for every 3 Malice spent.
+      channelIncrement: 3
+      channeledResource: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: e47d217e-9de0-4e5b-964e-273838f07ce7
+      iconid: ui-icons/skills/1.png
+      implementation: 3
+      implementationDetails: 'SILVER: damage and conditions automated; extra targets for 3 Malice each use the channel. Not yet seen in app: the slowed-or-weakened choice at tier 2.'
+      keywords:
+        Magic: true
+        Ranged: true
+        Strike: true
+      modifiers: []
+      numTargets: 1 + Charges
+      objectTarget: true
+      range: 10
+      repeatTargets: false
+      targetType: target
+    innateAttacks: []
+    keywords:
+      Fey: true
+      Humanoid: true
+      Shadow Elf: true
+    levelChoices: []
+    max_hitpoints: 50
+    max_hitpoints_roll: '50'
+    minion: false
+    monster_category: Monster
+    monster_type: Death Follows
+    movementSpeeds:
+      climb: 5
+    opportunityAttack: 6
+    resistances: []
+    resources: []
+    role: Platoon Artillery
+    savingThrowRatings: []
+    skillRatings: []
+    stability: 0
+    traitNames: []
+    walkingSpeed: 5
+    innateLanguages:
+      10b7a97c-65d7-4778-a007-9a1664119201: true
+  settings:
+    canRotate: false
+    lightAngle: 360
+    lightColor:
+      a: 1
+      b: 1
+      g: 1
+      r: 1
+    lightFalloff: 0.1
+    lightIntensity: 0.1
+    lightRadius: 10
+    useLight: false
+  size: -1
+  summonerid: null
+  tokenType: null
+  updateid: null
+mtime: 1796620853514
+ord: 0
+parentFolder: cee277c7-5d61-4feb-b360-7f0d7e5867bf

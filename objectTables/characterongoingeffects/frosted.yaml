@@ -1,0 +1,174 @@
+id: 59649da8-927c-4167-87bf-b50317f5e5c0
+name: Frosted
+description: "A target has cold weakness equal to their number of points. When a target with no cold immunity starts their turn with 3 or more points, they are restrained and bleeding until they no longer have any points. A creature can use their main action to remove all points, or a maneuver to clear an adjacent creature or object's points."
+_table: characterOngoingEffects
+__typeName: CharacterOngoingEffect
+association: []
+buffType: debuff
+clearStacksWhenApplying: false
+condition: none
+ctime: 1796609636433
+custom: true
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+domains:
+  CharacterOngoingEffect:59649da8-927c-4167-87bf-b50317f5e5c0: true
+guid: 59649da8-927c-4167-87bf-b50317f5e5c0
+iconid: ui-icons/skills/1.png
+implementation: 1
+modifiers:
+- name: Frosted
+  description: Cold weakness equal to the number of frosted points.
+  __typeName: CharacterModifier
+  behavior: resistance
+  domains:
+    CharacterOngoingEffect:59649da8-927c-4167-87bf-b50317f5e5c0: true
+  guid: 28053253-c30c-4ae5-95a5-dd389dd43fef
+  resistances:
+  - __typeName: ResistanceEntry
+    apply: Damage Reduction
+    damageType: cold
+    dr: "-Stacks"
+  source: Ongoing Effect
+  sourceguid: 59649da8-927c-4167-87bf-b50317f5e5c0
+- name: Frosted
+  description: At the start of your turn with 3 or more points and no cold immunity, you are restrained and bleeding until you have no points.
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:59649da8-927c-4167-87bf-b50317f5e5c0: true
+  guid: 4792b9a4-93d6-4198-b881-64bb803acc06
+  source: Ongoing Effect
+  sourceguid: 59649da8-927c-4167-87bf-b50317f5e5c0
+  triggeredAbility:
+    name: Frosted
+    description: Restrained and bleeding until you have no frosted points.
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+      applyto: caster
+      duration: eoe
+      guid: 62da6a5a-e7ca-4625-a4be-5ca8ec247cbd
+      ongoingEffect: 8f410840-aa69-4b93-b6ac-bc17981a1ad6
+    castImmediately: true
+    conditionFormula: (Stacks >= 3) and ((Immunities("cold") + Stacks) <= 0) and not (Ongoing Effects has "Frozen")
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: edea20e9-577d-49af-9a4a-cd8e70fa7407
+    iconid: ui-icons/skills/1.png
+    implementation: 1
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+    trigger: beginturn
+- name: Thaw
+  description: Remove all your frosted points.
+  __typeName: CharacterModifier
+  activatedAbility:
+    name: Thaw
+    description: Remove all your frosted points.
+    __typeName: ActivatedAbility
+    abilityType: none
+    actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+    behaviors:
+    - __typeName: ActivatedAbilityPurgeEffectsBehavior
+      applyto: targets
+      guid: c4b3a660-4110-4e59-89d8-f2e6a236ece8
+      mode: effect
+      ongoingEffect: 59649da8-927c-4167-87bf-b50317f5e5c0
+      purgeType: all
+    categorization: Ability
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: 2bf2b891-58ba-4ab3-bf17-0115b0767c17
+    iconid: ui-icons/skills/1.png
+    implementation: 1
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+  behavior: activated
+  domains:
+    CharacterOngoingEffect:59649da8-927c-4167-87bf-b50317f5e5c0: true
+  guid: e0081dd3-c88b-4111-aa01-603c7504be07
+  source: Ongoing Effect
+  sourceguid: 59649da8-927c-4167-87bf-b50317f5e5c0
+- name: Clear Frost
+  description: Creatures adjacent to you can use a maneuver to remove all your frosted points.
+  __typeName: CharacterModifier
+  aura:
+    name: Frosted
+    description: Adjacent creatures can use a maneuver to clear these frosted points.
+    __typeName: Aura
+    applyto: all
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: 08dd5ff8-6926-4371-b3f3-3fab6cff9c3f
+    modifiers:
+    - name: Clear Frost
+      description: Remove all frosted points from an adjacent creature.
+      __typeName: CharacterModifier
+      activatedAbility:
+        name: Clear Frost
+        description: Remove all frosted points from an adjacent creature.
+        __typeName: ActivatedAbility
+        abilityType: none
+        actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+        behaviors:
+        - __typeName: ActivatedAbilityPurgeEffectsBehavior
+          applyto: targets
+          guid: c4b3a660-4110-4e59-89d8-f2e6a236ece8
+          mode: effect
+          ongoingEffect: 59649da8-927c-4167-87bf-b50317f5e5c0
+          purgeType: all
+        categorization: Ability
+        display:
+          bgcolor: "#ffffffff"
+          brightness: 1
+          hueshift: 0
+          saturation: 1
+        guid: 359b1272-3863-45ec-b913-d2d064c46d00
+        iconid: ui-icons/skills/1.png
+        implementation: 1
+        modifiers: []
+        numTargets: "1"
+        persistence: []
+        range: 1
+        repeatTargets: false
+        strain: []
+        targetFilter: Target.Ongoing Effects has "Frosted"
+        targetType: target
+      behavior: activated
+      guid: d002c544-2ebf-4591-831e-20dba7afdcc3
+      source: Aura
+      sourceguid: 08dd5ff8-6926-4371-b3f3-3fab6cff9c3f
+  behavior: aura
+  guid: 9d42f65e-a678-45f7-856f-88aa335f1089
+  radius: "1"
+  source: Ongoing Effect
+  sourceguid: 59649da8-927c-4167-87bf-b50317f5e5c0
+mtime: 1796615007851
+source: Ongoing Effect
+stackable: true
+statusEffect: false

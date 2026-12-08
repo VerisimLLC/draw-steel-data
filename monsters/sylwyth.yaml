@@ -1,0 +1,387 @@
+id: 6ecb86b3-9ddf-44ec-b9a2-7eab6d2186eb
+description: Sylwyth
+artist: null
+ctime: 1796607272194
+hidden: false
+info:
+  appearance:
+    anthem: null
+    anthemVolume: 1
+    backgroundId: null
+    characterName: null
+    characterNamePrivate: false
+    flip: false
+    frameBrightness: 1
+    frameHueShift: 0
+    frameSaturation: 1
+    offtokenPortraitId: null
+    portraitFrameId: 40bfe21d-a829-4152-9766-b029912aa3ce
+    portraitId: dcecdd29-e5a4-4082-8e48-0aef986ff07d
+    portraitOffset:
+      x: 0
+      y: 0
+    portraitRibbon: null
+    saddlePositions: []
+    tokenScaling: 1
+    tokenZoom: 1
+  bestiaryId: 6ecb86b3-9ddf-44ec-b9a2-7eab6d2186eb
+  createdTimestamp: 1796607272194
+  disguise: null
+  locInfo:
+    floor: null
+    loc: []
+    map: null
+    mountedOn: null
+    mountedOnObject: null
+    mountedSaddle: 0
+    path: null
+    pos:
+      x: 0
+      y: 0
+    rotation: 0
+    summonLoc: []
+    summonLocCleared: null
+    summonLocId: null
+    teleportAnimId: null
+    teleportStyle: ''
+    updateid: 0
+  mountedBy: {}
+  ownerId: null
+  partyid: null
+  properties:
+    __typeName: monster
+    attributes:
+      agl:
+        id: agl
+        baseValue: 3
+      inu:
+        id: inu
+        baseValue: 0
+      mgt:
+        id: mgt
+        baseValue: 4
+      prs:
+        id: prs
+        baseValue: 2
+      rea:
+        id: rea
+        baseValue: 1
+    characterFeatures:
+    - name: Of the Umbra
+      description: Sylwyth ignores concealment created by darkness. While Sylwyth is in direct sunlight, they have damage weakness 3. While Sylwyth has concealment, they have damage immunity 3.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:bd302055-fc0d-4176-a42e-84df77eff303: true
+      guid: bd302055-fc0d-4176-a42e-84df77eff303
+      implementation: 3
+      implementationDetails: 'SILVER: copied from the Shadow Elf Assassin''s trait. Ignoring darkness concealment is active; the concealment immunity and sunlight weakness are not yet seen in app.'
+      modifiers:
+      - name: Of the Umbra
+        description: Ignores concealment created by darkness.
+        __typeName: CharacterModifier
+        attribute: 5469cbc4-d251-4601-8ea4-f820d102ad6f
+        behavior: attribute
+        filterCondition: not (Conditions has "Home Is Where the Hurt Is")
+        value: 1
+        domains:
+          CharacterFeature:bd302055-fc0d-4176-a42e-84df77eff303: true
+        guid: 50491859-32b9-49d5-9a0a-96cafd926f98
+        source: Trait
+        sourceguid: bd302055-fc0d-4176-a42e-84df77eff303
+      - name: Of the Umbra
+        description: While Sylwyth has concealment, they have damage immunity 3.
+        __typeName: CharacterModifier
+        behavior: resistance
+        filterCondition: Concealed and not (Conditions has "Home Is Where the Hurt Is")
+        resistances:
+        - __typeName: ResistanceEntry
+          apply: Damage Reduction
+          damageType: all
+          dr: '3'
+        domains:
+          CharacterFeature:bd302055-fc0d-4176-a42e-84df77eff303: true
+        guid: d453cf5c-8e86-4b84-b592-d50692c25881
+        source: Trait
+        sourceguid: bd302055-fc0d-4176-a42e-84df77eff303
+      - name: Of the Umbra
+        description: While Sylwyth is in direct sunlight, they have damage weakness 3.
+        __typeName: CharacterModifier
+        behavior: resistance
+        filterCondition: (Environment has "Sunlight") and not (Conditions has "Home Is Where the Hurt Is")
+        resistances:
+        - __typeName: ResistanceEntry
+          apply: Damage Reduction
+          damageType: all
+          dr: '-3'
+        domains:
+          CharacterFeature:bd302055-fc0d-4176-a42e-84df77eff303: true
+        guid: 838bff4e-b378-42d9-9290-f899b552d79e
+        source: Trait
+        sourceguid: bd302055-fc0d-4176-a42e-84df77eff303
+      source: Trait
+    - name: Reap What's Sown
+      description: 'Trigger: Sylwyth uses their Harvest Moon Blade.
+
+        Effect: The target regains Stamina equal to half the damage dealt.'
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:746b685f-232c-4bde-91c9-9d0f2ef0ee87: true
+      guid: 746b685f-232c-4bde-91c9-9d0f2ef0ee87
+      implementation: 3
+      implementationDetails: 'SILVER: offered after Harvest Moon Blade; chosen allies regain half the damage dealt. Extra allies use the channel on the heal.'
+      modifiers:
+      - name: Reap What's Sown
+        description: 'Trigger: Sylwyth uses their Harvest Moon Blade.
+
+          Effect: The target regains Stamina equal to half the damage dealt.'
+        __typeName: CharacterModifier
+        behavior: trigger
+        triggeredAbility:
+          name: Reap What's Sown
+          description: The target regains Stamina equal to half the damage dealt.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: custom
+            customAbility:
+              name: Reap What's Sown
+              description: ''
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityHealBehavior
+                applyto: targets
+                roll: floor(Cast.Damage Dealt / 2)
+              display:
+                bgcolor: '#ffffffff'
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: f1d61082-33d8-4713-abba-b8b2eb6bdc43
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: 1 + Charges
+              range: 10
+              repeatTargets: false
+              targetType: target
+              channeledResource: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+              channelIncrement: 1
+              channelDescription: One ally for every 1 Malice spent.
+              targetAllegiance: ally
+            guid: 24fe23a5-25ad-4936-96c4-edb7ce6fb171
+            applyto: caster
+            targeting: prompt
+            promptText: Choose allies within 10 squares to regain Stamina equal to half the damage dealt.
+          castImmediately: false
+          conditionFormula: Used Ability.Name is "Harvest Moon Blade"
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 3010888c-ba38-405b-9d3b-552abc3ca3d7
+          iconid: ui-icons/skills/1.png
+          implementation: 3
+          implementationDetails: 'SILVER: offered after Harvest Moon Blade; chosen allies regain half the damage dealt. Extra allies use the channel on the heal.'
+          keywords:
+            Magic: true
+            Ranged: true
+          mandatory: false
+          modifiers: []
+          numTargets: '1'
+          range: 10
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: '1'
+          subject: self
+          targetType: self
+          trigger: finishability
+          triggerPrompt: Sylwyth used Harvest Moon Blade. Spend Malice to have allies regain Stamina equal to half the damage dealt.
+        domains:
+          CharacterFeature:746b685f-232c-4bde-91c9-9d0f2ef0ee87: true
+        guid: 70aff37a-659e-4ef4-a203-6116eeb1ba4f
+        source: Trait
+        sourceguid: 746b685f-232c-4bde-91c9-9d0f2ef0ee87
+      source: Trait
+      tags:
+        Trigger: true
+    cr: 7
+    creatureSize: 1M
+    damage_taken: 0
+    equipment: []
+    ev: 18
+    groupid: 902aceda-da84-457b-957f-074bb7169e1c
+    innateActivatedAbilities:
+    - name: Harvest Moon Blade
+      description: '**2 Malice**: The target is teleported on the ground up to 5 squares away.'
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 11 damage
+        - 16 damage; taunted (EoT)
+        - 19 damage; taunted (EoT)
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: custom
+        customAbility:
+          name: Harvest Moon Blade Teleport
+          description: ''
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: custom
+            customAbility:
+              name: Harvest Moon Blade Teleport Destination
+              description: ''
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityRelocateCreatureBehavior
+              display:
+                bgcolor: '#ffffffff'
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 0624d170-c85b-487e-818c-dd4655fdcebb
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: '1'
+              range: '5'
+              repeatTargets: false
+              targetType: emptyspace
+            guid: 3cf20694-73a8-4a2d-af53-1124274e9976
+            applyto: targets
+            targeting: prompt
+            promptText: Choose an unoccupied square on the ground within 5 squares of the target.
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: bac0f12c-2cf2-48c3-b90b-597b03ebba8b
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: '1'
+          range: '99'
+          repeatTargets: false
+          targetType: target
+          objectTarget: true
+          targetFilter: Target.id = <<struckid>>
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: '2'
+        guid: 45548aaa-0e4b-4c98-91ac-a620dd9f41d3
+        applyto: caster
+        targeting: prompt
+        filterTarget: Caster.Heroic Resources Available to Spend >= 2
+        standardAbilityParams:
+          struckid: <<cast.PrimaryTarget.id>>
+        promptText: 'Spend 2 Malice: the target is teleported on the ground up to 5 squares away. Select skip if you do not want to spend 2 Malice.'
+      categorization: Signature Ability
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: ddfb63d0-4cf6-4a19-90fb-91fcb1d22897
+      iconid: ui-icons/skills/1.png
+      implementation: 3
+      implementationDetails: 'SILVER: damage and taunted automated; for 2 Malice the target is teleported up to 5 squares. Landing on the ground is not enforced.'
+      keywords:
+        Magic: true
+        Melee: true
+        Strike: true
+        Weapon: true
+      modifiers: []
+      numTargets: '1'
+      objectTarget: true
+      range: 1
+      repeatTargets: false
+      targetType: target
+    - name: Lunar Lock
+      description: Each target makes an Agility test.
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Agility
+        tiers:
+        - 12 radiant damage; restrained (save ends)
+        - 10 radiant damage; restrained (EoT)
+        - 6 radiant damage
+        resistanceAttr: agl
+        resistanceRoll: true
+        isTest: false
+      categorization: Ability
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 63797d08-f851-49ea-ad04-0e0dea066b0a
+      iconid: ui-icons/skills/1.png
+      implementation: 4
+      keywords:
+        Area: true
+        Ranged: true
+        Weapon: true
+      modifiers: []
+      numTargets: '1'
+      objectTarget: true
+      radius: 2
+      range: 10
+      rangeTextOverride: 2 cube within 10
+      repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: '5'
+      targetAllegiance: enemy
+      targetType: cube
+    innateAttacks: []
+    keywords:
+      Fey: true
+      Humanoid: true
+      Shadow Elf: true
+    levelChoices: []
+    max_hitpoints: 100
+    max_hitpoints_roll: '100'
+    minion: false
+    monster_category: Monster
+    monster_type: Sylwyth
+    movementSpeeds:
+      climb: 8
+    opportunityAttack: 7
+    resistances: []
+    resources: []
+    role: Platoon Defender
+    savingThrowRatings: []
+    skillRatings: []
+    stability: 0
+    traitNames: []
+    walkingSpeed: 8
+    innateLanguages:
+      10b7a97c-65d7-4778-a007-9a1664119201: true
+  settings:
+    canRotate: false
+    lightAngle: 360
+    lightColor:
+      a: 1
+      b: 1
+      g: 1
+      r: 1
+    lightFalloff: 0.1
+    lightIntensity: 0.1
+    lightRadius: 10
+    useLight: false
+  size: -1
+  summonerid: null
+  tokenType: null
+  updateid: null
+mtime: 1796620853514
+ord: 0
+parentFolder: cee277c7-5d61-4feb-b360-7f0d7e5867bf

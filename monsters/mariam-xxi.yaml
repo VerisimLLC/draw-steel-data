@@ -1,0 +1,590 @@
+id: 2251bdaa-ec18-4bcf-999b-0801f44973bf
+description: Mariam XXI
+artist: null
+ctime: 1796607272194
+hidden: false
+info:
+  appearance:
+    anthem: null
+    anthemVolume: 1
+    backgroundId: null
+    characterName: null
+    characterNamePrivate: false
+    flip: false
+    frameBrightness: 1
+    frameHueShift: 0
+    frameSaturation: 1
+    offtokenPortraitId: null
+    portraitFrameId: 4eeac8aa-39df-4de7-913a-a338b95dd43a
+    portraitId: ad4433c8-3b79-4b5c-b8c9-1751256e6aee
+    portraitOffset:
+      x: 0
+      y: 0
+    portraitRibbon: null
+    saddlePositions: []
+    tokenScaling: 1
+    tokenZoom: 1
+  bestiaryId: 2251bdaa-ec18-4bcf-999b-0801f44973bf
+  createdTimestamp: 1796607272194
+  disguise: null
+  locInfo:
+    floor: null
+    loc: []
+    map: null
+    mountedOn: null
+    mountedOnObject: null
+    mountedSaddle: 0
+    path: null
+    pos:
+      x: 0
+      y: 0
+    rotation: 0
+    summonLoc: []
+    summonLocCleared: null
+    summonLocId: null
+    teleportAnimId: null
+    teleportStyle: ''
+    updateid: 0
+  mountedBy: {}
+  ownerId: null
+  partyid: null
+  properties:
+    __typeName: monster
+    attributes:
+      agl:
+        id: agl
+        baseValue: 2
+      inu:
+        id: inu
+        baseValue: 1
+      mgt:
+        id: mgt
+        baseValue: 0
+      prs:
+        id: prs
+        baseValue: -1
+      rea:
+        id: rea
+        baseValue: 3
+    characterFeatures:
+    - name: Evil Genius
+      description: At the start of each of Mariam's turns, the Director gains 1 Malice.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:8d98c90f-e97e-4bb4-97bf-5e1328b3a9da: true
+      guid: 8d98c90f-e97e-4bb4-97bf-5e1328b3a9da
+      implementation: 4
+      modifiers:
+      - name: Evil Genius
+        description: At the start of each of Mariam's turns, the Director gains 1 Malice.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:8d98c90f-e97e-4bb4-97bf-5e1328b3a9da: true
+        guid: 42f4a105-6886-46b6-bce5-4347ec9c6ae2
+        source: Trait
+        sourceguid: 8d98c90f-e97e-4bb4-97bf-5e1328b3a9da
+        triggeredAbility:
+          name: Evil Genius
+          description: At the start of each of Mariam's turns, the Director gains 1 Malice.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: caster
+            rule: the director gains 1 malice
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: bab95da0-18af-4864-94f2-ca7b27ffdab5
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+          trigger: beginturn
+          whenActive: combat
+      source: Trait
+    - name: Experimental Loyalty Collar
+      description: When Mariam is reduced to 0 Stamina, her tinkered-with loyalty collar explodes. She uses Experimental Bomb centered on herself, with the same effects as the last Experimental Bomb she used.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:6ed52d74-bc5f-4419-8c92-9a79d30c7336: true
+      guid: 6ed52d74-bc5f-4419-8c92-9a79d30c7336
+      implementation: 4
+      modifiers:
+      - name: Experimental Loyalty Collar
+        description: When Mariam is reduced to 0 Stamina, her tinkered-with loyalty collar explodes. She uses Experimental Bomb centered on herself, with the same effects as the last Experimental Bomb she used.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:6ed52d74-bc5f-4419-8c92-9a79d30c7336: true
+        guid: 2e68962a-06ff-492d-b759-abfcda995fae
+        source: Trait
+        sourceguid: 6ed52d74-bc5f-4419-8c92-9a79d30c7336
+        triggeredAbility:
+          name: Experimental Loyalty Collar
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: custom
+            applyto: caster
+            customAbility:
+              name: Experimental Bomb
+              description: Mariam uses Experimental Bomb centered on herself, with the same effects as the last Experimental Bomb she used.
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityForcedMovementLocBehavior
+                guid: 2165c03a-1214-49b4-896c-24720037096d
+                type: aura
+              - __typeName: ActivatedAbilityPowerRollBehavior
+                roll: 2d10 + Highest Characteristic
+                tiers:
+                - 2 damage; 1d6 fire damage; push 1
+                - 3 damage; 1d6 fire damage; push 2
+                - 4 damage; 1d6 fire damage; push 3
+              - __typeName: ActivatedAbilityModifyPowerRollBehavior
+                guid: 36aeff75-7868-482c-8a2a-cd66b4aba85e
+                modifier:
+                  name: "Caustic: 2d6 Damage of Any Type"
+                  description: "The additional damage changes to 2d6 damage of any damage type."
+                  __typeName: CharacterModifier
+                  activationCondition: 'Self.Ongoing Effects has "Experimental Bomb: Any Damage Type"'
+                  filterCondition: 'Self.Ongoing Effects has "Experimental Bomb: Any Damage Type"'
+                  behavior: power
+                  domains: []
+                  guid: a7f0a70d-16b0-4200-b7c5-0b70a0870491
+                  keywords: []
+                  modtype: none
+                  rollType: ability_power_roll
+                  sourceguid: 36aeff75-7868-482c-8a2a-cd66b4aba85e
+                  replacePattern: 1d6 fire damage
+                  replaceText: "2d6 acid, cold, corruption, fire, holy, lightning, poison, psychic, or sonic damage"
+              - __typeName: ActivatedAbilityModifyPowerRollBehavior
+                guid: 4d1b8dee-0b25-43d9-a96f-1ede7a061b04
+                modifier:
+                  name: "Caustic: Push +2, Slide"
+                  description: "The push distance increases by 2 and becomes a slide."
+                  __typeName: CharacterModifier
+                  activationCondition: 'Self.Ongoing Effects has "Experimental Bomb: Slide"'
+                  filterCondition: 'Self.Ongoing Effects has "Experimental Bomb: Slide"'
+                  behavior: power
+                  domains: []
+                  guid: 4b682572-f961-4833-bf31-a4eb0862598b
+                  keywords: []
+                  modtype: none
+                  rollType: ability_power_roll
+                  sourceguid: 4d1b8dee-0b25-43d9-a96f-1ede7a061b04
+                  adjustments:
+                  - operation: add
+                    type: push
+                    value: "2"
+                  replaceForcedMovement:
+                    from: push
+                    to: slide
+              - __typeName: ActivatedAbilityModifyPowerRollBehavior
+                guid: 25f4f121-faab-45bd-9dd0-466ae41065b7
+                modifier:
+                  name: "Caustic: Push +4"
+                  description: "The push distance increases by 4."
+                  __typeName: CharacterModifier
+                  activationCondition: 'Self.Ongoing Effects has "Experimental Bomb: Push 4"'
+                  filterCondition: 'Self.Ongoing Effects has "Experimental Bomb: Push 4"'
+                  behavior: power
+                  domains: []
+                  guid: 1048e681-c8d7-4c26-ae00-a4d164ed866c
+                  keywords: []
+                  modtype: none
+                  rollType: ability_power_roll
+                  sourceguid: 25f4f121-faab-45bd-9dd0-466ae41065b7
+                  adjustments:
+                  - operation: add
+                    type: push
+                    value: "4"
+              - __typeName: ActivatedAbilityModifyPowerRollBehavior
+                guid: 94d9829d-050a-4f7c-ad8f-2475a8652b2f
+                modifier:
+                  name: "Impact: Weakened"
+                  description: "The target is R<2 weakened (save ends)."
+                  __typeName: CharacterModifier
+                  activationCondition: 'Self.Ongoing Effects has "Experimental Bomb: Weakened"'
+                  filterCondition: 'Self.Ongoing Effects has "Experimental Bomb: Weakened"'
+                  behavior: power
+                  domains: []
+                  guid: 06d85f46-72ba-4e19-9c8b-edab1f3f3fd7
+                  keywords: []
+                  modtype: none
+                  rollType: ability_power_roll
+                  sourceguid: 94d9829d-050a-4f7c-ad8f-2475a8652b2f
+                  addText: R<2 weakened (save ends)
+              - __typeName: ActivatedAbilityModifyPowerRollBehavior
+                guid: 040c1493-ec98-44d0-ad1e-5215c4e7240c
+                modifier:
+                  name: "Impact: Vertical"
+                  description: "The forced movement becomes vertical."
+                  __typeName: CharacterModifier
+                  activationCondition: 'Self.Ongoing Effects has "Experimental Bomb: Vertical"'
+                  filterCondition: 'Self.Ongoing Effects has "Experimental Bomb: Vertical"'
+                  behavior: power
+                  domains: []
+                  guid: 332f6cb2-0cad-4b8c-8c56-9fbc6bab5014
+                  keywords: []
+                  modtype: none
+                  rollType: ability_power_roll
+                  sourceguid: 040c1493-ec98-44d0-ad1e-5215c4e7240c
+                  adjustments:
+                  - operation: add
+                    type: any
+                    value: "0"
+                  vertical: true
+              categorization: Hidden
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: f2d80e0d-4da0-4505-9ef6-1915dc9d295b
+              hostile: true
+              iconid: ui-icons/skills/1.png
+              implementation: 3
+              keywords:
+                Area: true
+                Weapon: true
+              modifiers: []
+              numTargets: "1"
+              objectTarget: true
+              range: '2 when Self.Ongoing Effects has "Experimental Bomb: 5 Cube" else 1'
+              repeatTargets: false
+              targetAllegiance: enemy
+              targetType: all
+            invokeOnCaster: true
+          - __typeName: ActivatedAbilityLoyaltyCollarExplosionBehavior
+          - __typeName: ActivatedAbilityRemoveCreatureBehavior
+            applyto: caster
+            dropsLoot: true
+            leavesCorpse: true
+            runOnDismiss: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 5671dbc3-a5e1-49d5-b90c-cf2e777d2bd3
+          hostile: true
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+          trigger: zerohitpoints
+          triggerAfterCasts: true
+          triggerPrompt: "Detonate: Experimental Loyalty Collar"
+      - name: Experimental Loyalty Collar
+        description: When Mariam is reduced to 0 Stamina, her tinkered-with loyalty collar explodes. She uses Experimental Bomb centered on herself, with the same effects as the last Experimental Bomb she used.
+        __typeName: CharacterModifier
+        attribute: 85a764fd-db81-4b1e-aa45-aecac9fff052
+        behavior: attribute
+        domains:
+          CharacterFeature:6ed52d74-bc5f-4419-8c92-9a79d30c7336: true
+        guid: cc32da9a-1d29-44e5-bd35-055c555c62bf
+        source: Trait
+        sourceguid: 6ed52d74-bc5f-4419-8c92-9a79d30c7336
+        value: 1
+      source: Trait
+    cr: 5
+    creatureSize: 1M
+    innateLanguages:
+      9f8bf21e-a483-46e7-aa12-dbe63591d928: true
+    damage_taken: 0
+    equipment: []
+    ev: 7
+    groupid: f3f01a76-0278-4aea-9ac0-fc527ec3d731
+    innateActivatedAbilities:
+    - name: Experimental Bomb
+      description: |-
+        **Effect:** Each target takes an additional 1d6 fire damage.
+
+        **Special:** Mariam can apply both a caustic and an impact effect to the bomb.
+
+        **2 Malice:** Choose one of the following caustic effects:
+        - The additional damage changes to 2d6 damage of any damage type.
+        - The push distance increases by 2 and becomes a slide.
+        - The push distance increases by 4.
+
+        **3 Malice:** Choose one of the following impact effects:
+        - The target is R<2 weakened (save ends).
+        - The area increases to a 5 cube.
+        - The forced movement becomes vertical.
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+      behaviors:
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        applyto: caster
+        guid: d2944055-a8c6-4cc8-85fc-b6737e2a4876
+        mode: effect
+        ongoingEffect: e1bcec32-61a2-4727-bce6-92cfc70a4d1b
+        purgeType: all
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        applyto: caster
+        guid: 0dcbb571-95b6-4263-bc9d-7baba3d15888
+        mode: effect
+        ongoingEffect: 01be11de-805f-4da4-850c-4844ecb31e05
+        purgeType: all
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        applyto: caster
+        guid: 12b6dc2c-b287-4c94-9c90-3c1805889995
+        mode: effect
+        ongoingEffect: ba48d195-a6ad-4038-81b0-8efa8261983c
+        purgeType: all
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        applyto: caster
+        guid: a81b71f5-5382-44cd-a657-e64ac0ad3ab6
+        mode: effect
+        ongoingEffect: 4c922cf2-56c8-436d-9e44-6df4c799dbd6
+        purgeType: all
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        applyto: caster
+        guid: 0f216e0a-3e06-46db-b754-43075c4fbcf8
+        mode: effect
+        ongoingEffect: c8bfccc9-f705-4958-8e70-deb5b2be550a
+        purgeType: all
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
+        applyto: caster
+        guid: b524de89-fd8a-4e58-a8c9-71208e8976d5
+        mode: effect
+        ongoingEffect: 19f9d89c-9284-4ac8-ac8e-f275c8a2e5c1
+        purgeType: all
+      - __typeName: ActivatedAbilityForcedMovementLocBehavior
+        guid: 32f71c4e-6f48-49d8-bd59-865501448eb7
+        type: aura
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 2 damage; 1d6 fire damage; push 1
+        - 3 damage; 1d6 fire damage; push 2
+        - 4 damage; 1d6 fire damage; push 3
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: eoe
+        guid: d2764238-c3a8-4e81-9d29-61920cb78cc9
+        modesSelected:
+        - 2
+        ongoingEffect: c8bfccc9-f705-4958-8e70-deb5b2be550a
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: fea7f18c-d80b-43e0-8ee3-ce8537a17cbb
+        modifier:
+          name: "Caustic: 2d6 Damage of Any Type"
+          description: "The additional damage changes to 2d6 damage of any damage type."
+          __typeName: CharacterModifier
+          activationCondition: "0"
+          afterRollExclusiveGroup: mariam-caustic
+          applyToAllTargets: true
+          consumeOncePerRoll: true
+          armEffect: e1bcec32-61a2-4727-bce6-92cfc70a4d1b
+          armEffectIndefinite: true
+          resourceCostAmount: "2"
+          resourceCostType: cost
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          behavior: power
+          domains: []
+          guid: c63afb05-28c9-4721-a542-cfd5353fcee7
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: fea7f18c-d80b-43e0-8ee3-ce8537a17cbb
+          replacePattern: 1d6 fire damage
+          replaceText: "2d6 acid, cold, corruption, fire, holy, lightning, poison, psychic, or sonic damage"
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: a30cf19f-1847-4936-975d-ce4a277ae959
+        modifier:
+          name: "Caustic: Push +2, Slide"
+          description: "The push distance increases by 2 and becomes a slide."
+          __typeName: CharacterModifier
+          activationCondition: "0"
+          afterRollExclusiveGroup: mariam-caustic
+          applyToAllTargets: true
+          consumeOncePerRoll: true
+          armEffect: 01be11de-805f-4da4-850c-4844ecb31e05
+          armEffectIndefinite: true
+          resourceCostAmount: "2"
+          resourceCostType: cost
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          behavior: power
+          domains: []
+          guid: 06db9afb-9615-42a0-9dbc-2dcd46b5658f
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: a30cf19f-1847-4936-975d-ce4a277ae959
+          adjustments:
+          - operation: add
+            type: push
+            value: "2"
+          replaceForcedMovement:
+            from: push
+            to: slide
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: bb5ef5f5-7770-433b-98f5-65d68c9c4fee
+        modifier:
+          name: "Caustic: Push +4"
+          description: "The push distance increases by 4."
+          __typeName: CharacterModifier
+          activationCondition: "0"
+          afterRollExclusiveGroup: mariam-caustic
+          applyToAllTargets: true
+          consumeOncePerRoll: true
+          armEffect: ba48d195-a6ad-4038-81b0-8efa8261983c
+          armEffectIndefinite: true
+          resourceCostAmount: "2"
+          resourceCostType: cost
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          behavior: power
+          domains: []
+          guid: 7d6dfee2-7e46-4baa-917a-772159afc6e7
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: bb5ef5f5-7770-433b-98f5-65d68c9c4fee
+          adjustments:
+          - operation: add
+            type: push
+            value: "4"
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 2b80bc5b-f285-4dcb-ae14-620ebb79a8c3
+        modesSelected:
+        - 1
+        modifier:
+          name: "Impact: Weakened"
+          description: "The target is R<2 weakened (save ends)."
+          __typeName: CharacterModifier
+          activationCondition: "0"
+          afterRollExclusiveGroup: mariam-impact
+          applyToAllTargets: true
+          consumeOncePerRoll: true
+          armEffect: 4c922cf2-56c8-436d-9e44-6df4c799dbd6
+          armEffectIndefinite: true
+          resourceCostAmount: "3"
+          resourceCostType: cost
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          behavior: power
+          domains: []
+          guid: e6ec307d-ac24-4dd8-b896-767695e78e92
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: 2b80bc5b-f285-4dcb-ae14-620ebb79a8c3
+          addText: R<2 weakened (save ends)
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 71d73e9c-a865-462c-8cee-c7f9ce6676d4
+        modesSelected:
+        - 1
+        modifier:
+          name: "Impact: Vertical"
+          description: "The forced movement becomes vertical."
+          __typeName: CharacterModifier
+          activationCondition: "0"
+          afterRollExclusiveGroup: mariam-impact
+          applyToAllTargets: true
+          consumeOncePerRoll: true
+          armEffect: 19f9d89c-9284-4ac8-ac8e-f275c8a2e5c1
+          armEffectIndefinite: true
+          resourceCostAmount: "3"
+          resourceCostType: cost
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          behavior: power
+          domains: []
+          guid: a239c108-e5d9-4636-82b0-58390c9b505c
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: 71d73e9c-a865-462c-8cee-c7f9ce6676d4
+          adjustments:
+          - operation: add
+            type: any
+            value: "0"
+          vertical: true
+      categorization: Signature Ability
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      flavor: ""
+      guid: 12745d51-c0cc-4f44-aaa5-ae46dbf6d6a8
+      iconid: ui-icons/skills/1.png
+      implementation: 3
+      keywords:
+        Area: true
+        Ranged: true
+        Weapon: true
+      modeList:
+      - text: 3 Cube
+      - rules: Spend 3 Malice; the area increases to a 5 cube. This is the bomb's impact effect.
+        text: 5 Cube (3 Malice)
+      modifiers: []
+      multipleModes: true
+      numTargets: "1"
+      objectTarget: true
+      radius: 5 when Mode = 2 else 3
+      range: 7
+      repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 3 when Mode = 2 else 0
+      targetAllegiance: enemy
+      targetType: cube
+    innateAttacks: []
+    keywords:
+      Humanoid: true
+      Soulless: true
+      War Dog: true
+    levelChoices: []
+    max_hitpoints: 30
+    max_hitpoints_roll: '30'
+    minion: false
+    monster_category: Monster
+    monster_type: Mariam XXI
+    movementSpeeds: {}
+    opportunityAttack: 3
+    resistances: []
+    resources: []
+    role: Horde Artillery
+    savingThrowRatings: []
+    skillRatings: []
+    stability: 0
+    traitNames: []
+    walkingSpeed: 5
+  settings:
+    canRotate: false
+    lightAngle: 360
+    lightColor:
+      a: 1
+      b: 1
+      g: 1
+      r: 1
+    lightFalloff: 0.1
+    lightIntensity: 0.1
+    lightRadius: 10
+    useLight: false
+  size: -1
+  summonerid: null
+  tokenType: null
+  updateid: null
+mtime: 1796620853514
+ord: 0
+parentFolder: d68c4579-93bd-43ee-9b4a-6d84477f06fd

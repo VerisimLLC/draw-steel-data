@@ -1,0 +1,557 @@
+id: a158f170-224b-4126-8e2d-7c4ce912aebc
+description: Torovak the Bastion
+artist: null
+ctime: 1796607272194
+hidden: false
+info:
+  appearance:
+    anthem: null
+    anthemVolume: 1
+    backgroundId: null
+    characterName: null
+    characterNamePrivate: false
+    flip: false
+    frameBrightness: 1
+    frameHueShift: 0
+    frameSaturation: 1
+    offtokenPortraitId: null
+    portraitFrameId: 40bfe21d-a829-4152-9766-b029912aa3ce
+    portraitId: 646cb39f-aeef-4ae1-b52f-f5125ca1fdcb
+    portraitOffset:
+      x: 0
+      y: 0
+    portraitRibbon: null
+    saddlePositions: []
+    tokenScaling: 1
+    tokenZoom: 1
+  bestiaryId: a158f170-224b-4126-8e2d-7c4ce912aebc
+  createdTimestamp: 1796607272194
+  disguise: null
+  locInfo:
+    floor: null
+    loc: []
+    map: null
+    mountedOn: null
+    mountedOnObject: null
+    mountedSaddle: 0
+    path: null
+    pos:
+      x: 0
+      y: 0
+    rotation: 0
+    summonLoc: []
+    summonLocCleared: null
+    summonLocId: null
+    teleportAnimId: null
+    teleportStyle: ''
+    updateid: 0
+  mountedBy: {}
+  ownerId: null
+  partyid: null
+  properties:
+    __typeName: monster
+    attributes:
+      agl:
+        id: agl
+        baseValue: 2
+      inu:
+        id: inu
+        baseValue: 2
+      mgt:
+        id: mgt
+        baseValue: 3
+      prs:
+        id: prs
+        baseValue: 2
+      rea:
+        id: rea
+        baseValue: 2
+    characterFeatures:
+    - name: I Am the Bastion
+      description: 'Trigger: An ally within distance would take damage from an ability.
+
+
+        Effect: Torovak shifts adjacent to the ally and becomes the new target of the ability. Any damage is halved, and Torovak ignores any additional effects.
+
+
+        2 Malice: Torovak can then make a melee free strike.'
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:ed53101b-a1b4-5d08-9015-4e5508747959: true
+      guid: ed53101b-a1b4-5d08-9015-4e5508747959
+      implementation: 3
+      modifiers:
+      - name: I Am the Bastion
+        description: 'Trigger: An ally within distance would take damage from an ability.
+
+
+          Effect: Torovak shifts adjacent to the ally and becomes the new target of the ability. Any damage is halved, and Torovak ignores any additional effects.
+
+
+          2 Malice: Torovak can then make a melee free strike.'
+        __typeName: CharacterModifier
+        ability:
+          name: I Am the Bastion
+          __typeName: TriggeredAbilityDisplay
+          guid: b9386879-601c-57f7-8d68-37dc1bf7fa9b
+          keywords: []
+          distance: Ranged 5
+          target: Self
+          trigger: An ally within distance would take damage from an ability.
+          effect: 'Torovak shifts adjacent to the ally and becomes the new target of the ability. Any damage is halved, and Torovak ignores any additional effects.
+
+
+            2 Malice: Torovak can then make a melee free strike.'
+        behavior: triggerdisplay
+        guid: 38023dbb-6b6c-5066-aef5-3cd6ad97d1a7
+        source: Trait
+        sourceguid: ed53101b-a1b4-5d08-9015-4e5508747959
+        domains:
+          CharacterFeature:ed53101b-a1b4-5d08-9015-4e5508747959: true
+      - name: I Am the Bastion
+        description: 'Trigger: An ally within distance would take damage from an ability.
+
+
+          Effect: Torovak shifts adjacent to the ally and becomes the new target of the ability. Any damage is halved, and Torovak ignores any additional effects.
+
+
+          2 Malice: Torovak can then make a melee free strike.'
+        __typeName: CharacterModifier
+        behavior: powertabletrigger
+        guid: 95099e6e-6dfa-5b30-9196-7f723d4e8c81
+        powerRollModifier:
+          name: I Am the Bastion
+          description: Torovak shifts adjacent to the ally and becomes the new target. Any damage is halved, and Torovak ignores any additional effects.
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          changeTarget: true
+          changeTargetFilter: Target = Triggerer
+          changeTargetRange: none
+          damageMultiplier: half
+          modtype: suppresseffects
+          guid: 147fe6e2-2266-5d90-9a9e-5d0d2429e65a
+          keywords: []
+          rollType: ability_power_roll
+          rules: ''
+          source: Trigger
+          hasTriggerBefore: true
+          triggerBefore:
+            name: I Am the Bastion
+            description: ''
+            __typeName: TriggeredAbility
+            abilityType: none
+            behaviors:
+            - __typeName: ActivatedAbilityScriptBehavior
+              name: Find Ally
+              applyto: caster
+              code: "-- I Am the Bastion: make the ally the triggering ability is aimed at the\n-- target of this cast, so the next behavior's ParentTarget is that ally.\nlocal id = symbols.parenttriggerid\nlocal trig = nil\nfor k, t in pairs(casterToken.properties:GetAvailableTriggers() or {}) do\n    if k == id or t.id == id then trig = t end\nend\nif trig == nil then return end\nlocal ally = dmhub.GetTokenById(trig:GetTargetId())\nif ally == nil or not ally.valid then return end\ntargets[1] = {token = ally, loc = ally.loc}\n"
+            - __typeName: ActivatedAbilityInvokeAbilityBehavior
+              abilityType: custom
+              applyto: caster
+              customAbility:
+                name: I Am the Bastion
+                description: Torovak shifts adjacent to the ally.
+                __typeName: ActivatedAbility
+                abilityType: none
+                behaviors:
+                - __typeName: ActivatedAbilityRelocateCreatureBehavior
+                  movementType: relocate
+                display:
+                  bgcolor: '#ffffffff'
+                  brightness: 1
+                  hueshift: 0
+                  saturation: 1
+                guid: b5560351-f69f-51b3-89f9-3b40a2136648
+                iconid: ui-icons/skills/1.png
+                modifiers: []
+                numTargets: 1
+                persistence: []
+                range: 7
+                repeatTargets: false
+                strain: []
+                targetType: emptyspace
+                targetFilter: (max(max(ParentTarget.x - (target.x + TileSize - 1), target.x - (ParentTarget.x + ParentTarget.TileSize - 1)), max(ParentTarget.y - (target.y + TileSize - 1), target.y - (ParentTarget.y + ParentTarget.TileSize - 1))) = 1)
+                categorization: Hidden
+              invokeOnCaster: true
+              promptText: Shift adjacent to the ally.
+            - __typeName: ActivatedAbilityScriptBehavior
+              name: Become Target
+              applyto: caster
+              code: "-- I Am the Bastion: after the shift, open the trigger's retarget picker\n-- (its filter only offers Torovak, so it picks him on its own).\nlocal id = symbols.parenttriggerid\ncasterToken:ModifyProperties{\n    description = \"Trigger\",\n    undoable = false,\n    execute = function()\n        for k, t in pairs(casterToken.properties:GetAvailableTriggers() or {}) do\n            if k == id or t.id == id then\n                t.triggerBeforeRetarget = true\n                casterToken.properties:DispatchAvailableTrigger(t)\n            end\n        end\n    end,\n}\n"
+            display:
+              bgcolor: '#ffffffff'
+              brightness: 1
+              hueshift: 0
+              saturation: 1
+            guid: 47ec83c9-967d-54df-93b0-6f5ae7014825
+            iconid: ui-icons/skills/1.png
+            modifiers: []
+            numTargets: 1
+            persistence: []
+            range: 1
+            repeatTargets: false
+            strain: []
+            targetType: self
+            trigger: d20roll
+          hasCustomTrigger: true
+          customTrigger:
+            name: I Am the Bastion
+            description: '2 Malice: Torovak can then make a melee free strike.'
+            __typeName: TriggeredAbility
+            abilityType: none
+            behaviors:
+            - __typeName: ActivatedAbilityInvokeAbilityBehavior
+              abilityType: standard
+              applyto: caster
+              customAbility:
+                name: Invoked Ability
+                description: ''
+                __typeName: ActivatedAbility
+                abilityType: none
+                behaviors: []
+                display:
+                  bgcolor: '#ffffffff'
+                  brightness: 1
+                  hueshift: 0
+                  saturation: 1
+                guid: 06e882a2-57dc-53b5-902f-19921b42ddd0
+                iconid: ui-icons/skills/1.png
+                modifiers: []
+                numTargets: '1'
+                persistence: []
+                range: 1
+                repeatTargets: false
+                strain: []
+                targetType: self
+              standardAbility: 9b123334-6d7c-4848-8b17-db3255c4012c
+              promptText: '2 Malice: Torovak can make a melee free strike.'
+            display:
+              bgcolor: '#ffffffff'
+              brightness: 1
+              hueshift: 0
+              saturation: 1
+            guid: fe96b1ca-e531-5245-aac7-c9e23f0499bc
+            iconid: ui-icons/skills/1.png
+            modifiers: []
+            numTargets: 1
+            persistence: []
+            range: 1
+            repeatTargets: false
+            strain: []
+            targetType: self
+            trigger: d20roll
+            resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+            resourceNumber: 2
+            mandatory: false
+            triggerPrompt: '2 Malice: Torovak can make a melee free strike.'
+        range: '5'
+        rules: 'Trigger: An ally within distance would take damage from an ability.
+
+
+          Effect: Torovak shifts adjacent to the ally and becomes the new target of the ability. Any damage is halved, and Torovak ignores any additional effects.
+
+
+          2 Malice: Torovak can then make a melee free strike.'
+        targetType: ally
+        trigger: takedamage
+        type: trigger
+        source: Trait
+        sourceguid: ed53101b-a1b4-5d08-9015-4e5508747959
+        domains:
+          CharacterFeature:ed53101b-a1b4-5d08-9015-4e5508747959: true
+      source: Trait
+      implementationDetails: 'Use it from Torovak''s trigger panel: he shifts next to the ally, becomes the target and takes half damage with no effects. The 2 Malice free strike is offered and paid; its damage was not checked.'
+      tags:
+        Trigger: true
+    - name: Relentless
+      description: If Torovak is reduced to 0 Stamina, he can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, Torovak is reduced to 1 Stamina instead.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:778c5710-0f79-59dc-acdb-361aecac600e: true
+      guid: 778c5710-0f79-59dc-acdb-361aecac600e
+      implementation: 4
+      modifiers:
+      - name: Relentless
+        description: If Torovak is reduced to 0 Stamina, he can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, Torovak is reduced to 1 Stamina instead.
+        __typeName: CharacterModifier
+        behavior: trigger
+        guid: b9069102-7bb3-55d9-8416-29355e89a4a8
+        triggeredAbility:
+          name: Relentless
+          description: If Torovak is reduced to 0 Stamina, he can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, Torovak is reduced to 1 Stamina instead.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            applyto: caster
+            customAbility:
+              name: Relentless Free Strike
+              description: ''
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityAugmentedAbilityBehavior
+                modifier:
+                  name: Modify Attack
+                  description: ''
+                  __typeName: CharacterModifier
+                  ability:
+                    name: New Ability
+                    description: ''
+                    __typeName: ActivatedAbility
+                    abilityType: none
+                    behaviors:
+                    - __typeName: ActivatedAbilityInvokeAbilityBehavior
+                      abilityType: custom
+                      customAbility:
+                        name: Relentless - Survive at 1 Stamina
+                        description: ''
+                        __typeName: ActivatedAbility
+                        abilityType: none
+                        behaviors:
+                        - __typeName: ActivatedAbilitySetStaminaBehavior
+                          applyto: caster
+                          roll: '1'
+                        display:
+                          bgcolor: '#ffffffff'
+                          brightness: 1
+                          hueshift: 0
+                          saturation: 1
+                        guid: 1b0433e0-3e8c-5158-929a-5412162799cf
+                        iconid: ui-icons/skills/1.png
+                        modifiers: []
+                        numTargets: 1
+                        persistence: []
+                        range: 1
+                        repeatTargets: false
+                        strain: []
+                        targetType: self
+                        implementation: 3
+                      filterTarget: target.stamina <= 0
+                      invokeOnCaster: true
+                    display:
+                      bgcolor: '#ffffffff'
+                      brightness: 1
+                      hueshift: 0
+                      saturation: 1
+                    guid: 2d4d357f-b1d8-5660-9ddd-369f61c3fe7a
+                    iconid: ui-icons/skills/1.png
+                    modifiers: []
+                    numTargets: 1
+                    range: 1
+                    repeatTargets: false
+                    targetType: self
+                    abilityModification: true
+                  attributes: []
+                  behavior: modifyability
+                  cannotModifyAction: true
+                  filterAbility: Ability.Free Strike or (Ongoing Effects has "Heartstarter Dirge" and Ability.Usable as Signature Ability)
+                  guid: eb751e9d-6c0d-5705-bc68-ea767f4a6426
+                  modifyDescription: ''
+                  source: ''
+              display:
+                bgcolor: '#ffffffff'
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: b39debac-38e6-5a59-9449-b58dc5088261
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: 1
+              persistence: []
+              range: 1
+              repeatTargets: false
+              strain: []
+              targetType: self
+              implementation: 3
+            invokeOnCaster: true
+            promptText: Torovak can make a free strike before dying. If its target is reduced to 0 Stamina, Torovak is reduced to 1 Stamina instead.
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 16752a5a-bf27-5de2-a0b0-395d6d2cb934
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: 1
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+          trigger: zerohitpoints
+          whenActive: combat
+          mandatory: false
+          triggerPrompt: Torovak can make a free strike before dying.
+        source: Trait
+        sourceguid: 778c5710-0f79-59dc-acdb-361aecac600e
+        domains:
+          CharacterFeature:778c5710-0f79-59dc-acdb-361aecac600e: true
+      source: Trait
+      implementationDetails: Torovak's death waits for the free strike. If the strike drops its target to 0 Stamina he is set to 1 Stamina.
+    cr: 5
+    creatureSize: '2'
+    damage_taken: 0
+    equipment: []
+    ev: 14
+    groupid: 0ae58107-0b97-4f12-9234-b35fa95de40b
+    innateActivatedAbilities:
+    - name: Shield Thrash
+      description: 'If the target is already prone, Torovak doesn''t push the target and instead deals double damage to them.
+
+
+        2 Malice: The potency increases by 1.
+
+
+        3 Malice: Torovak targets an additional creature or object.'
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors:
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 05e4589f-adb7-5c67-801e-c182fc5eb404
+        modifier:
+          name: 2 Malice
+          description: The potency increases by 1.
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          domains: []
+          guid: f1979411-1026-52a3-9313-57c0a612649f
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: 05e4589f-adb7-5c67-801e-c182fc5eb404
+          potencymod: '1'
+          resourceCostAmount: '2'
+          resourceCostType: cost
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: f2caad65-31fb-5560-818e-6554a912078c
+        modifier:
+          name: Shield Thrash
+          description: If the target is already prone, Torovak doesn't push the target and instead deals double damage to them.
+          __typeName: CharacterModifier
+          activationCondition: Target.Conditions has "prone"
+          behavior: power
+          domains: []
+          guid: d2d56b96-4145-5b5f-8495-089508e274a3
+          keywords: []
+          modtype: suppresseffects
+          rollType: ability_power_roll
+          sourceguid: f2caad65-31fb-5560-818e-6554a912078c
+          damageMultiplier: double
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + 3
+        tiers:
+        - 9 damage; push 3; M<1 prone
+        - 13 damage; push 4; M<2 prone
+        - 16 damage; push 5; M<3 prone
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: bf1717fe-ab29-508d-a3c8-f380c71274ec
+      iconid: ui-icons/skills/1.png
+      modifiers: []
+      numTargets: 2 when Mode = 2 else 1
+      persistence: []
+      range: 1
+      repeatTargets: false
+      strain: []
+      targetType: target
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+      categorization: Signature Ability
+      keywords:
+        Melee: true
+        Strike: true
+      objectTarget: true
+      multipleModes: true
+      modeList:
+      - text: Shield Thrash
+        rules: ''
+      - text: '3 Malice: Additional Target'
+        rules: Torovak targets an additional creature or object.
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 3 when Mode = 2 else 0
+      targetTextOverride: One creature or object
+      implementation: 4
+      implementationDetails: Double damage and no push against a prone target, 3 Malice extra target and 2 Malice potency are all automated.
+    - name: Behind Me!
+      description: Strikes made against each target take a double bane until the start of Torovak's next turn.
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: 1
+        ongoingEffect: b7f1e109-23c1-5ba1-a4f9-37281638dced
+        ongoingEffectCustom: b7f1e109-23c1-5ba1-a4f9-37281638dced
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 53a34f00-5b6f-58e4-b7c3-f851b7a1b446
+      iconid: ui-icons/skills/1.png
+      modifiers: []
+      numTargets: 1
+      persistence: []
+      range: 2
+      repeatTargets: false
+      strain: []
+      targetType: all
+      actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+      keywords:
+        Area: true
+      targetFilter: not Enemy
+      selfTarget: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 2
+      rangeTextOverride: 2 burst
+      targetTextOverride: Each ally in the area
+      implementation: 4
+      implementationDetails: Each ally in the burst gets an effect that gives strikes against them a double bane until the start of Torovak's next turn.
+    innateAttacks: []
+    keywords:
+      Humanoid: true
+      Orc: true
+    levelChoices: []
+    max_hitpoints: 98
+    max_hitpoints_roll: '98'
+    minion: false
+    monster_category: Monster
+    monster_type: Torovak the Bastion
+    movementSpeeds: {}
+    opportunityAttack: 6
+    resistances: []
+    resources: []
+    role: Platoon Defender
+    savingThrowRatings: []
+    skillRatings: []
+    stability: 5
+    traitNames: []
+    walkingSpeed: 6
+    innateLanguages:
+      5961c0ed-6a39-48fa-ad94-0a4fb4d98b58: true
+      9f8bf21e-a483-46e7-aa12-dbe63591d928: true
+  settings:
+    canRotate: false
+    lightAngle: 360
+    lightColor:
+      a: 1
+      b: 1
+      g: 1
+      r: 1
+    lightFalloff: 0.1
+    lightIntensity: 0.1
+    lightRadius: 10
+    useLight: false
+  size: -1
+  summonerid: null
+  tokenType: null
+  updateid: null
+mtime: 1796620853514
+ord: 0
+parentFolder: 7965411b-764a-46bb-addf-d05c433567c7

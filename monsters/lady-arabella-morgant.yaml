@@ -1,0 +1,342 @@
+id: 9e1e2790-61e4-4580-b95f-00738a90dd50
+description: Lady Arabella Morgant
+artist: null
+ctime: 1796607272194
+hidden: false
+info:
+  appearance:
+    anthem: null
+    anthemVolume: 1
+    backgroundId: null
+    characterName: null
+    characterNamePrivate: false
+    flip: false
+    frameBrightness: 1
+    frameHueShift: 0
+    frameSaturation: 1
+    offtokenPortraitId: null
+    portraitFrameId: efd89b52-de7d-4f22-a61e-b3f11a1c6925
+    portraitId: "-MDiy3RMw8oTL_dLBz8a"
+    portraitOffset:
+      x: 0
+      y: 0
+    portraitRibbon: null
+    saddlePositions: []
+    tokenScaling: 1
+    tokenZoom: 1
+  bestiaryId: 9e1e2790-61e4-4580-b95f-00738a90dd50
+  createdTimestamp: 1796607272194
+  disguise: null
+  locInfo:
+    floor: null
+    loc: []
+    map: null
+    mountedOn: null
+    mountedOnObject: null
+    mountedSaddle: 0
+    path: null
+    pos:
+      x: 0
+      y: 0
+    rotation: 0
+    summonLoc: []
+    summonLocCleared: null
+    summonLocId: null
+    teleportAnimId: null
+    teleportStyle: ''
+    updateid: 0
+  mountedBy: {}
+  ownerId: null
+  partyid: null
+  properties:
+    __typeName: monster
+    attributes:
+      agl:
+        id: agl
+        baseValue: 0
+      inu:
+        id: inu
+        baseValue: 0
+      mgt:
+        id: mgt
+        baseValue: 0
+      prs:
+        id: prs
+        baseValue: 2
+      rea:
+        id: rea
+        baseValue: 1
+    characterFeatures:
+    - name: Devil's Offer
+      description: ''
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:a21f0218-bb1c-469d-baae-b59b8d509f74: true
+      guid: a21f0218-bb1c-469d-baae-b59b8d509f74
+      implementation: 3
+      modifiers:
+      - name: Devil's Offer
+        description: ''
+        __typeName: CharacterModifier
+        ability:
+          __typeName: TriggeredAbilityDisplay
+          effect: The target also suffers the condition for the same duration and any extra effects associated with it.
+          guid: 1176b4f1-2ed9-47fb-864a-a530ad9748b4
+          keywords:
+          - Magic
+          - Ranged
+          trigger: The target uses an ability that gives Arabella a condition.
+          malice: 3
+        behavior: triggerdisplay
+        guid: 4498630b-953b-4555-928d-15a89bd2887c
+        domains:
+          CharacterFeature:a21f0218-bb1c-469d-baae-b59b8d509f74: true
+        source: Trait
+        sourceguid: a21f0218-bb1c-469d-baae-b59b8d509f74
+      - name: Devil's Offer
+        description: ''
+        __typeName: CharacterModifier
+        behavior: trigger
+        guid: 1fcb16f5-ceb3-4891-a18e-594071e8c842
+        triggeredAbility:
+          name: Devil's Offer
+          description: The target also suffers the condition for the same duration and any extra effects associated with it.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: DevilsOffer
+            code: "-- Devil's Offer: the creature that just gave Arabella a condition suffers the\n-- same condition, with the same duration and riders. Arabella is the source of\n-- the copy, so a copied taunted/frightened points back at her.\nlocal attackerTok = targets[1] ~= nil and targets[1].token or nil\nlocal condName = symbols.condition\nif type(condName) == \"function\" then\n    condName = condName(\"self\")\nend\nif attackerTok == nil or not attackerTok.valid or type(condName) ~= \"string\" then\n    return\nend\n\nlocal condInfo = CharacterCondition.conditionsByName[string.lower(condName)]\nif condInfo == nil then\n    return\nend\nlocal condid = condInfo.id\nlocal me = casterToken.properties\nlocal attackerid = attackerTok.charid\nlocal casterInfo = { tokenid = casterToken.charid }\n\n-- The duration code an ongoing effect instance was created with.\nlocal function InstanceDuration(inst)\n    if inst:try_get(\"removeOnSave\", false) then return \"save_ends\" end\n    if inst:try_get(\"removeOnEoE\", false) then return \"eoe\" end\n    if inst:try_get(\"removeOnEoEOrDying\", false) then return \"eoe_or_dying\" end\n    local nextTurn = inst:try_get(\"removeAtNextTurnEnd\", false)\n    if nextTurn == 2 then return \"end_of_next_turn_from_turnstart\" end\n    if nextTurn then return \"end_of_next_turn\" end\n    local roundEnd = inst:try_get(\"removeAtRoundEnd\", false)\n    if roundEnd == 2 then return \"endnextround\" end\n    if roundEnd then return \"endround\" end\n    if inst:try_get(\"removeOnShortRest\", false) then return \"until_rest\" end\n    if inst:try_get(\"removeOnLongRest\", false) then return \"until_long_rest\" end\n    local rounds = inst:try_get(\"duration\")\n    if type(rounds) == \"number\" then\n        return math.max(1, rounds - inst.time:RoundsSince())\n    end\n    return nil\nend\n\n-- 1. The condition as a plain inflicted condition (power roll tiers and rule text).\nlocal entry = me:try_get(\"inflictedConditions\", {})[condid]\nlocal entryFromAttacker = entry ~= nil and entry.casterInfo ~= nil and entry.casterInfo.tokenid == attackerid\n\n-- 2. The condition carried by an ongoing effect; take the newest one from the attacker.\nlocal effectsTable = GetTableCached(\"characterOngoingEffects\")\nlocal bestInst = nil\nfor _,inst in ipairs(me:ActiveOngoingEffects()) do\n    local info = effectsTable[inst.ongoingEffectid]\n    local instCaster = inst:try_get(\"casterInfo\")\n    if info ~= nil and info.condition == condid and instCaster ~= nil and instCaster.tokenid == attackerid then\n        if bestInst == nil or inst.seq > bestInst.seq then\n            bestInst = inst\n        end\n    end\nend\n\nif entryFromAttacker or (bestInst == nil and entry ~= nil) then\n    local riders = entry.riders ~= nil and DeepCopy(entry.riders) or nil\n    attackerTok:ModifyProperties{\n        description = \"Devil's Offer\",\n        execute = function()\n            attackerTok.properties:InflictCondition(condid, {\n                duration = entry.duration,\n                riders = riders,\n                casterInfo = casterInfo,\n                sourceDescription = \"Devil's Offer\",\n            })\n        end,\n    }\nelseif bestInst ~= nil then\n    local duration = InstanceDuration(bestInst)\n    attackerTok:ModifyProperties{\n        description = \"Devil's Offer\",\n        execute = function()\n            attackerTok.properties:ApplyOngoingEffect(bestInst.ongoingEffectid, duration, casterInfo, {\n                stacks = bestInst.stacks,\n                sourceDescription = \"Devil's Offer\",\n            })\n        end,\n    }\nend\n"
+          conditionFormula: HasAttacker and not Attacker = Self and Distance(Attacker) <= 10
+          keywords:
+            Magic: true
+            Ranged: true
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 3
+          subject: self
+          targetType: attacker
+          trigger: inflictcondition
+          triggerPrompt: Spend 3 Malice to use Devil's Offer and give this creature the same condition?
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: e452d097-46d8-4b8b-b7bd-b2a775858774
+          iconid: ui-icons/skills/1.png
+          mandatory: false
+          modifiers: []
+          numTargets: '1'
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          whenActive: combat
+        domains:
+          CharacterFeature:a21f0218-bb1c-469d-baae-b59b8d509f74: true
+        source: Trait
+        sourceguid: a21f0218-bb1c-469d-baae-b59b8d509f74
+      source: Trait
+      tags:
+        Trigger: true
+      implementationDetails: 'SILVER: The condition, its duration and its source are copied, whether it was inflicted directly or by an ongoing effect. Copying the condition''s riders is written but was not tested in the app.'
+    - name: Supernatural Insight
+      description: Arabella ignores concealment if it's granted by a supernatural effect.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:41a2c100-1587-4420-bf8a-4e5c1020911c: true
+      guid: 41a2c100-1587-4420-bf8a-4e5c1020911c
+      implementation: 4
+      modifiers:
+      - name: Supernatural Insight
+        description: Arabella ignores concealment if it's granted by a supernatural effect.
+        __typeName: CharacterModifier
+        attribute: 34bf9e71-2703-4632-b8b8-31348b19c94b
+        behavior: attribute
+        guid: c46ced3e-b000-4c5e-b8f0-3c33a7880b86
+        value: 1
+        domains:
+          CharacterFeature:41a2c100-1587-4420-bf8a-4e5c1020911c: true
+        source: Trait
+        sourceguid: 41a2c100-1587-4420-bf8a-4e5c1020911c
+      source: Trait
+    cr: 3
+    creatureSize: 1M
+    damage_taken: 0
+    equipment: []
+    ev: 10
+    groupid: f185d16e-35aa-42db-9fbd-529f55ab7935
+    innateActivatedAbilities:
+    - name: Infernal Rack
+      description: If the target is already restrained, they take an additional 2 damage.
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 7 damage; M<0 restrained (save ends)
+        - 10 damage; M<1 restrained (save ends)
+        - 13 damage; M<2 restrained (save ends)
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 55d7860f-e8c5-47c0-89f2-86eb9cdd3f5f
+        modifier:
+          name: 'Infernal Rack: Already Restrained'
+          description: If the target is already restrained, they take an additional 2 damage.
+          __typeName: CharacterModifier
+          activationCondition: Target.Conditions has "Restrained"
+          behavior: power
+          damageModifier: '2'
+          domains: []
+          guid: 7bff382b-5855-442a-8436-abb888bfef9b
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: 55d7860f-e8c5-47c0-89f2-86eb9cdd3f5f
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 30c5f187-23c0-441d-ba06-f0f796c3f64b
+        modifier:
+          name: 1 Malice
+          description: Increase the potency of this effect by 1.
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          domains: []
+          guid: 3a28a4ac-87d9-4fab-9a6e-f047fd6ab9b4
+          keywords: []
+          modtype: none
+          potencymod: '1'
+          resourceCostAmount: '1'
+          resourceCostType: cost
+          rollType: ability_power_roll
+          sourceguid: 30c5f187-23c0-441d-ba06-f0f796c3f64b
+      categorization: Signature Ability
+      iconid: d20a12c1-a699-44bd-bf88-622413ddbd48
+      implementation: 4
+      keywords:
+        Magic: true
+        Ranged: true
+        Strike: true
+      objectTarget: true
+      range: 10
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      flavor: ''
+      guid: 311e293c-64eb-43d5-8bc8-36b753302bf4
+      modifiers: []
+      numTargets: 1
+      persistence: []
+      repeatTargets: false
+      strain: []
+      targetType: target
+    - name: Devil's Toss
+      description: Arabella vertically slides the target up to 3 squares.
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+      behaviors:
+      - __typeName: ActivatedAbilityApplyMomentaryEffectBehavior
+        name: Momentary Effect
+        momentaryEffect:
+          id: baf27740-d22a-4170-b1e5-7de36fb803fe
+          name: Devil's Toss
+          description: ''
+          __typeName: CharacterOngoingEffect
+          display:
+            bgcolor: '#ffffffff'
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: baf27740-d22a-4170-b1e5-7de36fb803fe
+          iconid: ui-icons/skills/1.png
+          modifiers:
+          - name: Devil's Toss
+            description: ''
+            __typeName: CharacterModifier
+            attribute: 06a4a5ae-c91f-473d-9b45-589adb2b534c
+            behavior: attribute
+            guid: 194b115f-5c9d-4a5f-bb3c-3ef167949b6b
+            source: Ongoing Effect
+            sourceguid: baf27740-d22a-4170-b1e5-7de36fb803fe
+            value: 1
+          source: Ongoing Effect
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        rule: vertical slide 3
+      categorization: Malice
+      implementation: 4
+      keywords:
+        Magic: true
+        Ranged: true
+      range: 10
+      reasonedFilters:
+      - formula: Conditions has "Restrained"
+        reason: The target must be restrained.
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 2
+      targetTextOverride: One restrained creature
+      display:
+        bgcolor: '#ffffffff'
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      flavor: ''
+      guid: 9d8721c9-2a55-4983-ac1c-2d3b26e1f10e
+      iconid: ui-icons/skills/1.png
+      modifiers: []
+      numTargets: 1
+      persistence: []
+      repeatTargets: false
+      strain: []
+      targetType: target
+    innateAttacks: []
+    keywords:
+      Human: true
+      Humanoid: true
+    levelChoices: []
+    max_hitpoints: 40
+    max_hitpoints_roll: '40'
+    minion: false
+    monster_category: Monster
+    monster_type: Lady Arabella Morgant
+    movementSpeeds: {}
+    opportunityAttack: 5
+    resistances:
+    - __typeName: ResistanceEntry
+      apply: Damage Reduction
+      damageType: corruption
+      dr: 3
+    - __typeName: ResistanceEntry
+      apply: Damage Reduction
+      damageType: psychic
+      dr: 3
+    resources: []
+    role: Platoon Hexer
+    savingThrowRatings: []
+    skillRatings: []
+    stability: 0
+    traitNames: []
+    walkingSpeed: 5
+  settings:
+    canRotate: false
+    lightAngle: 360
+    lightColor:
+      a: 1
+      b: 1
+      g: 1
+      r: 1
+    lightFalloff: 0.1
+    lightIntensity: 0.1
+    lightRadius: 10
+    useLight: false
+  size: -1
+  summonerid: null
+  tokenType: null
+  updateid: null
+mtime: 1796620853514
+ord: 0
+parentFolder: dc08afab-4bd5-4ca1-abe9-425ad50490e6
