@@ -75,15 +75,15 @@ info:
     availableTriggers: []
     characterFeatures:
     - name: Relentless
-      description: If the charger is reduced to 0 Stamina, they can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+      description: If the charger is reduced to 0 Stamina, they can make a free strike. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:f3e6132a-fdef-4f6e-9a7e-965aa2088697: true
       guid: f3e6132a-fdef-4f6e-9a7e-965aa2088697
-      implementation: 2
+      implementation: 4
       modifiers:
       - name: Relentless
-        description: If the charger is reduced to 0 Stamina, they can make a free strike before dying. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+        description: If the charger is reduced to 0 Stamina, they can make a free strike. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -93,51 +93,108 @@ info:
         sourceguid: f3e6132a-fdef-4f6e-9a7e-965aa2088697
         triggeredAbility:
           name: Relentless
-          description: ""
+          description: If the charger is reduced to 0 Stamina, they can make a free strike. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
-          - __typeName: ActivatedAbilityAugmentedAbilityBehavior
-            modifier:
-              name: Modify Attack
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            applyto: caster
+            customAbility:
+              name: Relentless Free Strike
               description: ""
-              __typeName: CharacterModifier
-              ability:
-                name: New Ability
-                description: ""
-                __typeName: ActivatedAbility
-                abilityModification: true
-                abilityType: none
-                behaviors:
-                - __typeName: ActivatedAbilityHealBehavior
-                  applyto: caster
-                  filterTarget: Cast.Primary Target.Stamina <= 0
-                  roll: "1"
-                display:
-                  bgcolor: "#ffffffff"
-                  brightness: 1
-                  hueshift: 0
-                  saturation: 1
-                guid: e5f42340-a29b-4dcb-976b-2bd78c3b359a
-                iconid: ui-icons/skills/1.png
-                modifiers: []
-                numTargets: "1"
-                range: 1
-                repeatTargets: false
-                strain: []
-                targetType: self
-              attributes: []
-              behavior: modifyability
-              cannotModifyAction: true
-              filterAbility: Ability.Usable as Free Strike
-              guid: 378d2760-383a-4326-a343-011a0278ae05
-              source: ""
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityAugmentedAbilityBehavior
+                modifier:
+                  name: Modify Attack
+                  description: ""
+                  __typeName: CharacterModifier
+                  ability:
+                    name: New Ability
+                    description: ""
+                    __typeName: ActivatedAbility
+                    abilityModification: true
+                    abilityType: none
+                    behaviors:
+                    - __typeName: ActivatedAbilityInvokeAbilityBehavior
+                      abilityType: custom
+                      customAbility:
+                        name: Relentless - Survive at 1 Stamina
+                        description: ""
+                        __typeName: ActivatedAbility
+                        abilityType: none
+                        behaviors:
+                        - __typeName: ActivatedAbilitySetStaminaBehavior
+                          applyto: caster
+                          roll: "1"
+                        display:
+                          bgcolor: "#ffffffff"
+                          brightness: 1
+                          hueshift: 0
+                          saturation: 1
+                        guid: ec314113-4534-40f0-9e46-77b242484e1d
+                        iconid: ui-icons/skills/1.png
+                        implementation: 4
+                        modifiers: []
+                        numTargets: "1"
+                        persistence: []
+                        preDescription: The charger can make a free strike. If its target is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+                        range: 1
+                        repeatTargets: false
+                        strain: []
+                        targetType: self
+                      filterTarget: target.stamina <= 0
+                      invokeOnCaster: true
+                    display:
+                      bgcolor: "#ffffffff"
+                      brightness: 1
+                      hueshift: 0
+                      saturation: 1
+                    guid: dd1f4560-2091-4444-9bb7-452642580e99
+                    iconid: ui-icons/skills/1.png
+                    modifiers: []
+                    numTargets: "1"
+                    range: 1
+                    repeatTargets: false
+                    strain: []
+                    targetType: self
+                  attributes: []
+                  behavior: modifyability
+                  cannotModifyAction: true
+                  filterAbility: Ability.Free Strike
+                  guid: 75cea9c7-f0c2-499c-a8fe-f58ba7b47036
+                  modifyDescription: ""
+                  source: ""
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: d49ad1f5-27c4-46a6-a692-933620de2677
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              range: 1
+              repeatTargets: false
+              sourceReference:
+                __typeName: SourceReference
+                docid: cc66844a-04d0-49a0-8687-65ef83b15363
+                page: 370
+              strain: []
+              targetType: self
+            invokeOnCaster: true
+            promptText: The charger can make a free strike. If its target is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: ae3b1de3-cae7-4e2f-ae32-8378e76a3c74
+          domains:
+            CharacterFeature:f3e6132a-fdef-4f6e-9a7e-965aa2088697: true
+          guid: 1c8ddd52-611b-43e9-be9f-56684305c319
           iconid: ui-icons/skills/1.png
           modifiers: []
           numTargets: "1"
@@ -147,6 +204,130 @@ info:
           strain: []
           targetType: self
           trigger: zerohitpoints
+          whenActive: combat
+      - name: Relentless
+        description: If the charger is reduced to 0 Stamina, they can make a free strike. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:f3e6132a-fdef-4f6e-9a7e-965aa2088697: true
+        guid: b5ec465c-2a3a-4fb0-9280-93a5c097f122
+        source: Character Feature
+        sourceguid: f3e6132a-fdef-4f6e-9a7e-965aa2088697
+        triggeredAbility:
+          name: Relentless
+          description: If the charger is reduced to 0 Stamina, they can make a free strike. If the target of the free strike is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            applyto: caster
+            customAbility:
+              name: Relentless Free Strike
+              description: ""
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityAugmentedAbilityBehavior
+                modifier:
+                  name: Modify Attack
+                  description: ""
+                  __typeName: CharacterModifier
+                  ability:
+                    name: New Ability
+                    description: ""
+                    __typeName: ActivatedAbility
+                    abilityModification: true
+                    abilityType: none
+                    behaviors:
+                    - __typeName: ActivatedAbilityInvokeAbilityBehavior
+                      abilityType: custom
+                      customAbility:
+                        name: Relentless - Survive at 1 Stamina
+                        description: ""
+                        __typeName: ActivatedAbility
+                        abilityType: none
+                        behaviors:
+                        - __typeName: ActivatedAbilitySetStaminaBehavior
+                          applyto: caster
+                          roll: "1"
+                        display:
+                          bgcolor: "#ffffffff"
+                          brightness: 1
+                          hueshift: 0
+                          saturation: 1
+                        guid: 6c289c1a-12ba-4905-8db1-85b262e9677b
+                        iconid: ui-icons/skills/1.png
+                        implementation: 4
+                        modifiers: []
+                        numTargets: "1"
+                        persistence: []
+                        preDescription: The charger can make a free strike. If its target is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+                        range: 1
+                        repeatTargets: false
+                        strain: []
+                        targetType: self
+                      filterTarget: target.stamina <= 0
+                      invokeOnCaster: true
+                    display:
+                      bgcolor: "#ffffffff"
+                      brightness: 1
+                      hueshift: 0
+                      saturation: 1
+                    guid: 23618686-fab6-4d86-80ec-da10d7b5aa3e
+                    iconid: ui-icons/skills/1.png
+                    modifiers: []
+                    numTargets: "1"
+                    range: 1
+                    repeatTargets: false
+                    strain: []
+                    targetType: self
+                  attributes: []
+                  behavior: modifyability
+                  cannotModifyAction: true
+                  filterAbility: Ability.Free Strike
+                  guid: 0ca074c3-68cf-4e46-84d5-f72ac28587c1
+                  modifyDescription: ""
+                  source: ""
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: c3a23805-4b03-4987-8e5c-f100e2698fe3
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              range: 1
+              repeatTargets: false
+              sourceReference:
+                __typeName: SourceReference
+                docid: cc66844a-04d0-49a0-8687-65ef83b15363
+                page: 370
+              strain: []
+              targetType: self
+            invokeOnCaster: true
+            promptText: The charger can make a free strike. If its target is reduced to 0 Stamina, the charger is reduced to 1 Stamina instead.
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:f3e6132a-fdef-4f6e-9a7e-965aa2088697: true
+          guid: 901ff29a-6384-40e4-8d62-f17a2e2ac032
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+          trigger: dying
+          whenActive: combat
       source: Character Feature
     cr: 1
     creatureTemplates:
@@ -238,6 +419,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 9e8bc549-10ac-48d5-a8c0-04a4933a4aa6
-mtime: 1796428039200
+mtime: 1796762804707
 ord: 11
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
