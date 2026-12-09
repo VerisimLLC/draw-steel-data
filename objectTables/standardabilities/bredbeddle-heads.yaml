@@ -34,6 +34,21 @@ behaviors:
           result.message = text
       end
 
+      -- A reason the operation could not happen, floated over the caster so the
+      -- player sees it.
+      local function Warn(text)
+          Say(text)
+          if casterToken ~= nil and casterToken.valid and casterToken.properties ~= nil then
+              casterToken:ModifyProperties{
+                  description = "Float text",
+                  undoable = false,
+                  execute = function()
+                      casterToken.properties:FloatLabel(text, "#ffaaaaff")
+                  end,
+              }
+          end
+      end
+
       local function HasEffect(c, id)
           for _, e in ipairs(c:ActiveOngoingEffects(true)) do
               if e.ongoingEffectid == id then
@@ -217,7 +232,7 @@ behaviors:
 
       elseif op == "drophead" then
           if HasEffect(bred.properties, HEADLESS) then
-              Say("The bredbeddle has no head on its neck.")
+              Warn("The bredbeddle has no head on its neck.")
               return
           end
           DropNeckHead(bred, function() return FreeSquareNear(bred, symbols.headtoward) end)
@@ -235,7 +250,7 @@ behaviors:
           else
               local heads = HeadsAround(bred, true)
               if #heads == 0 then
-                  Say("The bredbeddle has no head to throw.")
+                  Warn("The bredbeddle has no head to throw.")
                   return
               end
               local h = heads[1]
@@ -247,13 +262,13 @@ behaviors:
 
       elseif op == "attach" then
           if not HasEffect(bred.properties, HEADLESS) then
-              Say("The bredbeddle already has a head.")
+              Warn("The bredbeddle already has a head.")
               return
           end
           local heads = HeadsAround(bred, false)
           local h = heads[1]
           if h == nil then
-              Say("There is no severed head in the bredbeddle's space.")
+              Warn("There is no severed head in the bredbeddle's space.")
               return
           end
           h.obj:Destroy()
@@ -290,12 +305,12 @@ behaviors:
           local rec = me.properties:try_get("severedHead")
           local obj = FindHeadObject(rec)
           if obj == nil then
-              Say("Your head is not on the map.")
+              Warn("Your head is not on the map.")
               return
           end
           local keys = OccupiedKeys(me)
           if not keys[SquareKey(obj.x, obj.y)] then
-              Say("You must be in your head's square.")
+              Warn("You must be in your head's square.")
               return
           end
           obj:Destroy()
@@ -316,7 +331,7 @@ guid: 7a1f3c55-6a2e-4f0e-9b1d-3e4c2a9f8b11
 iconid: ui-icons/skills/1.png
 implementation: 4
 modifiers: []
-mtime: 1796818823754
+mtime: 1796839680461
 numTargets: "1"
 persistence: []
 range: 1
