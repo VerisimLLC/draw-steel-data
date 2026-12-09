@@ -145,6 +145,7 @@ info:
         CharacterFeature:3423ce33-0f14-43f1-883f-572ba7f2c581: true
       guid: 3423ce33-0f14-43f1-883f-572ba7f2c581
       implementation: 3
+      implementationDetails: "Offered when a creature ends a move or forced move adjacent to the brick after starting farther away. The brick then uses Engulf against them with a double edge. Passing by the brick without stopping next to them does not trigger it."
       modifiers:
       - name: You Didn’t Pay Attention!
         description: ""
@@ -205,11 +206,13 @@ info:
               range: 1
               repeatTargets: false
               targetType: self
+            autoSelectInheritedTargets: true
             invokeOnCaster: true
             namedAbility: Engulf
             runOnController: false
+            targeting: prompt_inherit
           castImmediately: true
-          conditionFormula: Trigger Name is "You Didn't Pay Attention!"
+          conditionFormula: Path.Start Distance to Creature(Self) > 1
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -225,8 +228,10 @@ info:
           range: 1
           repeatTargets: false
           strain: []
-          targetType: self
-          trigger: custom
+          subject: other
+          subjectRange: "1"
+          targetType: subject
+          trigger: finishmove
           triggerPrompt: A creature moves or is force moved adjacent to the brick.
       - name: You Didn't Pay Attention!
         description: ""
@@ -347,6 +352,13 @@ info:
         - 7 acid damage; A<0 dazed (save ends)
         - 10 acid damage; A<1 dazed (save ends)
         - 14 acid damage; A<2 restrained (save ends)
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: eoe
+        filterTarget: Target.Size <= 5 and not Cast.PassesPotency(Target, "A", 2)
+        ongoingEffect: 6a2e9d14-3c7b-4f58-a1e0-8b5d2f7c9e36
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 3
       categorization: Signature Ability
       channelDescription: "2 Malice: This ability targets one additional target."
       channelIncrement: 2
@@ -360,7 +372,8 @@ info:
       flavor: ""
       guid: 48f95f5b-2867-48be-9667-925d326022ad
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 3
+      implementationDetails: "At tier 3, a target of size 2 or smaller that fails the Agility potency is restrained and engulfed: they move with the brick and take 4 acid damage at the start of each of their turns. The target is not pulled into the brick's space, is not moved out when the restraint ends, and nothing limits how many creatures fit."
       keywords:
         Melee: true
         Strike: true
@@ -437,6 +450,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: ace1ee7a-5446-45d0-9154-10faabc6135e
-mtime: 1796552283929
+mtime: 1796815464254
 ord: 0
 parentFolder: a8626206-e35d-433a-b952-61ebe7374625
