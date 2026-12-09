@@ -240,7 +240,8 @@ info:
       domains:
         CharacterFeature:f034dfe5-cf75-458a-8d17-26f371c127b7: true
       guid: f034dfe5-cf75-458a-8d17-26f371c127b7
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Triggered after the drangolin burrows. Each adjacent ally of size 1S or smaller moves along with them and ends adjacent."
       modifiers:
       - name: Burrow Bond
         description: When the drangolin burrows, each adjacent size 1S or smaller ally can move with them.
@@ -257,36 +258,81 @@ info:
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: named
-            applyto: targets
-            customAbility:
-              name: Invoked Ability
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors: []
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 74a1e634-2397-4e0e-8190-9eca4b247a21
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              range: 1
-              repeatTargets: false
-              targetType: self
-            namedAbility: move speed
-            promptText: The ally can move with the drangolin.
-            promptWhenResolving: true
+          - name: Burrow Bond
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |-
+              --Burrow Bond: when the drangolin burrows, each size 1S or smaller ally that was
+              --adjacent to the square it started from moves with it. Each ally keeps its
+              --place beside the drangolin where it can, otherwise it takes the nearest free
+              --square adjacent to where the drangolin ended. They travel through the earth
+              --with it, so this is a teleport-like relocation: no path, no free strikes.
+              local helpers = RelocateHelpers
+              local pathMoved = symbols.path
+              local path = pathMoved ~= nil and pathMoved.path or nil
+              if helpers == nil or path == nil or path.origin == nil or path.destination == nil then
+                  return
+              end
+              local origin = path.origin
+              local dest = path.destination
+              local startSquares = casterToken:LocsOccupyingWhenAt(origin) or {}
+              local dx = dest.x - origin.x
+              local dy = dest.y - origin.y
+
+              local function AdjacentToStart(tok)
+                  for _, sq in ipairs(startSquares) do
+                      if tok:Distance(sq) <= 1 then
+                          return true
+                      end
+                  end
+                  return false
+              end
+
+              local allies = {}
+              for _, tok in ipairs(dmhub.allTokens or {}) do
+                  if tok.valid and tok.charid ~= casterToken.charid and (not tok.isObject)
+                      and tok.properties ~= nil and casterToken:IsFriend(tok)
+                      and tok.properties:CurrentHitpoints() > 0
+                      and tok.properties:GetCalculatedCreatureSizeAsNumber() <= 2
+                      and AdjacentToStart(tok) then
+                      allies[#allies+1] = tok
+                  end
+              end
+
+              local claimed = {}
+              local function Free(tok, loc)
+                  if claimed[helpers.LocKey(loc)] then
+                      return false
+                  end
+                  return helpers.LocIsFreeForToken(tok, loc) and casterToken:Distance(loc) == 1
+              end
+
+              for _, ally in ipairs(allies) do
+                  local keep = ally.loc:dir(dx, dy)
+                  local landing = nil
+                  if Free(ally, keep) then
+                      landing = keep
+                  else
+                      local best = nil
+                      for _, loc in ipairs(casterToken.loc:LocsInRadius(casterToken.tileSize + 1) or {}) do
+                          if Free(ally, loc) and (best == nil or loc:DistanceInTiles(keep) < best:DistanceInTiles(keep)) then
+                              best = loc
+                          end
+                      end
+                      landing = best
+                  end
+                  if landing ~= nil then
+                      claimed[helpers.LocKey(landing)] = true
+                      ally.properties._tmp_suppressTeleportEvent = true
+                      ally:Teleport(landing.withGroundAltitude)
+                      ally.properties._tmp_suppressTeleportEvent = nil
+                  end
+              end
+          conditionFormula: Movement Type = "Burrow" and not Path.Forced and Path.Squares >= 1
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          filterTarget: Size <= 2
           guid: e2eefcc2-a798-480d-9f22-badc5ca1aa1c
           iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
           mandatory: false
@@ -296,8 +342,7 @@ info:
           range: 1
           repeatTargets: false
           strain: []
-          targetAllegiance: ally
-          targetType: all
+          targetType: self
           trigger: finishmove
           triggerPrompt: When the drangolin burrows, each adjacent size 1S or smaller ally can move with them.
           whenActive: combat
@@ -622,6 +667,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: c878f9ca-5a1b-4430-ae2a-6e1a30aeac51
-mtime: 1796814416764
+mtime: 1796817366458
 ord: 0
 parentFolder: a8626206-e35d-433a-b952-61ebe7374625
