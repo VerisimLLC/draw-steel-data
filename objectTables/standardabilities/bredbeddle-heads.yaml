@@ -1,0 +1,326 @@
+id: 10110922-2281-499e-a622-27656860cc59
+name: Bredbeddle Heads
+description: Shared script for the bredbeddle's head abilities. Not used on its own.
+_table: standardAbilities
+__typeName: ActivatedAbility
+abilityType: none
+behaviors:
+- name: BredbeddleHeads
+  __typeName: ActivatedAbilityScriptBehavior
+  code: |
+      -- Bredbeddle head system. The bredbeddle's abilities and the Beheaded effect run this
+      -- script with symbols.headop set to what should happen:
+      --   "behead"   casterToken (the bredbeddle) beheads each target: Beheaded, head drops nearby.
+      --   "drophead" casterToken (the bredbeddle) loses the head on its neck; it drops nearby.
+      --   "throwhead" casterToken (the bredbeddle) throws a head it has at targets[1].
+      --   "attach"   casterToken (the bredbeddle) puts on a severed head in its space.
+      --   "reattach" casterToken (a beheaded creature) puts its own head back on.
+      -- A severed head is a skull object on the map. Its owner keeps a severedHead record
+      -- {floorid, objid} so the head can be found again. A head on the bredbeddle's neck
+      -- that belongs to someone else is recorded as the bredbeddle's wornHead.
+      local BEHEADED = "b8d9c0a8-1691-42d9-ba74-533c9e045d00"
+      local HEADLESS = "f0bd7de4-7581-4853-88d9-a6f8046af3ea"
+      local SMALL_HEAD = "5c63c03a-d23b-411b-8b4c-63d7fb160987"
+      local SKULL_OBJECT = "91e958d9-9c43-4c61-afe5-8a1b45ab87c4"
+
+      -- Draw Steel sizes in order, so "1L or smaller" can be checked.
+      local SIZE_ORDER = { ["1T"] = 1, ["1S"] = 2, ["1M"] = 3, ["1L"] = 4, ["2"] = 5, ["3"] = 6, ["4"] = 7, ["5"] = 8 }
+
+      local op = symbols ~= nil and symbols.headop or nil
+      local result = options ~= nil and options.headResult or {}
+
+      local function Say(text)
+          print("BREDBEDDLE HEADS:: " .. text)
+          result.message = text
+      end
+
+      local function HasEffect(c, id)
+          for _, e in ipairs(c:ActiveOngoingEffects(true)) do
+              if e.ongoingEffectid == id then
+                  return true
+              end
+          end
+          return false
+      end
+
+      local function Modify(tok, description, fn)
+          tok:ModifyProperties{
+              description = description,
+              execute = function()
+                  fn(tok.properties)
+              end,
+          }
+      end
+
+      -- Squares as "x,y" keys. Heads are compared by x and y only.
+      local function SquareKey(x, y)
+          return string.format("%d,%d", math.floor(x), math.floor(y))
+      end
+
+      local function OccupiedKeys(tok)
+          local keys = {}
+          for _, loc in ipairs(tok:LocsOccupyingWhenAt(tok.loc) or {}) do
+              keys[SquareKey(loc.x, loc.y)] = true
+          end
+          return keys
+      end
+
+      -- The live head object for a severedHead record, or nil once it is gone.
+      local function FindHeadObject(record)
+          if type(record) ~= "table" or record.floorid == nil or record.objid == nil then
+              return nil
+          end
+          local obj = nil
+          pcall(function()
+              local floor = game.GetFloor(record.floorid)
+              if floor ~= nil then
+                  obj = floor.objects[record.objid]
+              end
+          end)
+          return obj
+      end
+
+      -- Squares that already hold a severed head.
+      local function HeadSquares()
+          local keys = {}
+          for _, other in ipairs(dmhub.allTokens or {}) do
+              local rec = other.properties ~= nil and other.properties:try_get("severedHead") or nil
+              local obj = FindHeadObject(rec)
+              if obj ~= nil then
+                  keys[SquareKey(obj.x, obj.y)] = true
+              end
+          end
+          return keys
+      end
+
+      -- An unoccupied square next to nearTok (any side), the one closest to towardTok.
+      local function FreeSquareNear(nearTok, towardTok)
+          local own = OccupiedKeys(nearTok)
+          local heads = HeadSquares()
+          local best, bestDist = nil, nil
+          for _, loc in ipairs(nearTok:LocsOccupyingWhenAt(nearTok.loc) or {}) do
+              for _, adj in ipairs(loc:LocsInRadius(1)) do
+                  local key = SquareKey(adj.x, adj.y)
+                  if not own[key] and not heads[key] and adj.isOnMap and #(game.GetTokensAtLoc(adj) or {}) == 0 then
+                      local d = 0
+                      if towardTok ~= nil and towardTok.valid then
+                          d = math.abs(adj.x - towardTok.loc.x) + math.abs(adj.y - towardTok.loc.y)
+                      end
+                      if bestDist == nil or d < bestDist then
+                          best, bestDist = adj, d
+                      end
+                  end
+              end
+          end
+          return best
+      end
+
+      -- Puts a head on the map at loc and returns its severedHead record.
+      local function SpawnHead(loc)
+          local floor = game.currentMap:GetFloorFromLoc(loc)
+          if floor == nil then
+              return nil
+          end
+          local obj = floor:SpawnObjectLocal(SKULL_OBJECT)
+          if obj == nil then
+              return nil
+          end
+          obj.x = loc.x
+          obj.y = loc.y
+          obj:Upload()
+          return { floorid = obj.floorid, objid = obj.objid }
+      end
+
+      local function SetSevered(ownerTok, record)
+          Modify(ownerTok, "Severed head", function(p)
+              p.severedHead = record
+          end)
+      end
+
+      -- Drops the head that sits on the bredbeddle's neck at the square findLoc() returns.
+      -- Ends any transformation from a worn head, and the bredbeddle is left headless. The
+      -- square is chosen after the bredbeddle returns to its own size.
+      local function DropNeckHead(bred, findLoc)
+          local props = bred.properties
+          local worn = props:try_get("wornHead")
+          local ownerTok = bred
+          if type(worn) == "table" and worn.owner ~= nil then
+              ownerTok = dmhub.GetTokenById(worn.owner) or bred
+          end
+          Modify(bred, "Headless", function(p)
+              if type(worn) == "table" then
+                  if worn.size ~= nil then
+                      p:SetSizeOverride(worn.size)
+                  end
+                  if worn.stability ~= nil then
+                      p.stability = worn.stability
+                  end
+                  p:RemoveOngoingEffect(SMALL_HEAD)
+                  p.wornHead = nil
+              end
+              p:ApplyOngoingEffect(HEADLESS, nil, { tokenid = bred.charid })
+          end)
+          local loc = findLoc()
+          local record = nil
+          if loc ~= nil then
+              record = SpawnHead(loc)
+          end
+          if ownerTok ~= nil and ownerTok.valid then
+              SetSevered(ownerTok, record or { lost = true })
+          end
+          return record
+      end
+
+      -- The severed heads lying in tok's space (or next to it when adjacentToo), as
+      -- { ownerTok, record, obj } entries.
+      local function HeadsAround(tok, adjacentToo)
+          local keys = OccupiedKeys(tok)
+          if adjacentToo then
+              for _, loc in ipairs(tok:LocsOccupyingWhenAt(tok.loc) or {}) do
+                  for _, adj in ipairs(loc:LocsInRadius(1)) do
+                      keys[SquareKey(adj.x, adj.y)] = true
+                  end
+              end
+          end
+          local found = {}
+          for _, other in ipairs(dmhub.allTokens or {}) do
+              local rec = other.properties ~= nil and other.properties:try_get("severedHead") or nil
+              local obj = FindHeadObject(rec)
+              if obj ~= nil then
+                  if keys[SquareKey(obj.x, obj.y)] then
+                      found[#found+1] = { ownerTok = other, record = rec, obj = obj }
+                  end
+              end
+          end
+          return found
+      end
+
+      local bred = casterToken
+      if bred == nil or not bred.valid or bred.properties == nil then
+          return
+      end
+
+      if op == "behead" then
+          for _, target in ipairs(targets or {}) do
+              local tok = target.token
+              if tok ~= nil and tok.valid and tok.properties ~= nil and not tok.isObject
+                  and not HasEffect(tok.properties, BEHEADED) then
+                  local loc = FreeSquareNear(bred, tok)
+                  local record = loc ~= nil and SpawnHead(loc) or { lost = true }
+                  Modify(tok, "Beheaded", function(p)
+                      p:ApplyOngoingEffect(BEHEADED, nil, { tokenid = bred.charid })
+                      p.severedHead = record
+                  end)
+                  Say(string.format("%s is beheaded.", creature.GetTokenDescription(tok)))
+              end
+          end
+
+      elseif op == "drophead" then
+          if HasEffect(bred.properties, HEADLESS) then
+              Say("The bredbeddle has no head on its neck.")
+              return
+          end
+          DropNeckHead(bred, function() return FreeSquareNear(bred, symbols.headtoward) end)
+          result.done = true
+
+      elseif op == "throwhead" then
+          local target = targets ~= nil and targets[1] ~= nil and targets[1].token or nil
+          local landing = nil
+          if target ~= nil and target.valid then
+              landing = FreeSquareNear(target, bred)
+          end
+          if not HasEffect(bred.properties, HEADLESS) then
+              DropNeckHead(bred, function() return landing end)
+              result.done = true
+          else
+              local heads = HeadsAround(bred, true)
+              if #heads == 0 then
+                  Say("The bredbeddle has no head to throw.")
+                  return
+              end
+              local h = heads[1]
+              h.obj:Destroy()
+              local record = landing ~= nil and SpawnHead(landing) or { lost = true }
+              SetSevered(h.ownerTok, record)
+              result.done = true
+          end
+
+      elseif op == "attach" then
+          if not HasEffect(bred.properties, HEADLESS) then
+              Say("The bredbeddle already has a head.")
+              return
+          end
+          local heads = HeadsAround(bred, false)
+          local h = heads[1]
+          if h == nil then
+              Say("There is no severed head in the bredbeddle's space.")
+              return
+          end
+          h.obj:Destroy()
+          local own = h.ownerTok.charid == bred.charid
+          local ownerProps = h.ownerTok.properties
+          Modify(bred, "Attach Head", function(p)
+              p:RemoveOngoingEffect(HEADLESS)
+              if not own then
+                  -- Takes on the size and stability of the head's owner.
+                  p.wornHead = {
+                      owner = h.ownerTok.charid,
+                      size = p:try_get("creatureSize"),
+                      stability = p:try_get("stability"),
+                  }
+                  local size = ownerProps:GetBaseCreatureSize()
+                  if size ~= nil then
+                      p:SetSizeOverride(size)
+                      if (SIZE_ORDER[size] or 99) <= SIZE_ORDER["1L"] then
+                          p:ApplyOngoingEffect(SMALL_HEAD, nil, { tokenid = bred.charid })
+                      end
+                  end
+                  p.stability = ownerProps:Stability()
+              end
+          end)
+          if own then
+              SetSevered(h.ownerTok, nil)
+          else
+              SetSevered(h.ownerTok, { worn = bred.charid })
+          end
+          result.done = true
+
+      elseif op == "reattach" then
+          local me = bred
+          local rec = me.properties:try_get("severedHead")
+          local obj = FindHeadObject(rec)
+          if obj == nil then
+              Say("Your head is not on the map.")
+              return
+          end
+          local keys = OccupiedKeys(me)
+          if not keys[SquareKey(obj.x, obj.y)] then
+              Say("You must be in your head's square.")
+              return
+          end
+          obj:Destroy()
+          Modify(me, "Reattach Head", function(p)
+              p:RemoveOngoingEffect(BEHEADED)
+              p.severedHead = nil
+          end)
+          result.done = true
+      end
+categorization: Hidden
+ctime: 1796815232001
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+guid: 7a1f3c55-6a2e-4f0e-9b1d-3e4c2a9f8b11
+iconid: ui-icons/skills/1.png
+implementation: 4
+modifiers: []
+mtime: 1796818823754
+numTargets: "1"
+persistence: []
+range: 1
+repeatTargets: false
+source: Monster
+strain: []
+targetType: self

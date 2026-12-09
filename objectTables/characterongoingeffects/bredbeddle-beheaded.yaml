@@ -1,0 +1,89 @@
+id: b8d9c0a8-1691-42d9-ba74-533c9e045d00
+name: Beheaded
+description: Your head has been cut off. You are bleeding and have line of effect only to adjacent squares. You can reattach your head as a maneuver while in its square. If you remain beheaded for 24 hours, you die.
+_table: characterOngoingEffects
+__typeName: CharacterOngoingEffect
+association: []
+buffType: debuff
+ctime: 1796815232001
+custom: true
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+domains:
+  CharacterOngoingEffect:b8d9c0a8-1691-42d9-ba74-533c9e045d00: true
+guid: b8d9c0a8-1691-42d9-ba74-533c9e045d00
+iconid: ui-icons/skills/1.png
+implementation: 4
+modifiers:
+- name: Beheaded
+  description: ""
+  __typeName: CharacterModifier
+  behavior: bestowcondition
+  conditionid: 18ff50ab-053b-49d2-a456-927f8e4f9cf9
+  domains:
+    CharacterOngoingEffect:b8d9c0a8-1691-42d9-ba74-533c9e045d00: true
+  guid: 2b8e7d41-0c5f-4a8e-9f3a-6d1e2c7b9a01
+  source: Ongoing Effect
+  sourceguid: b8d9c0a8-1691-42d9-ba74-533c9e045d00
+- name: Beheaded
+  description: Line of effect only to adjacent squares.
+  __typeName: CharacterModifier
+  attribute: 7d4a8e92-3b1f-4c56-9e25-1d6c8f5a3b04
+  behavior: attribute
+  domains:
+    CharacterOngoingEffect:b8d9c0a8-1691-42d9-ba74-533c9e045d00: true
+  guid: 4c2a9e17-5b3d-4f6a-8e1c-7d9b0a2e3f02
+  operation: set
+  source: Ongoing Effect
+  sourceguid: b8d9c0a8-1691-42d9-ba74-533c9e045d00
+  value: 1 when LineOfEffectLimit = 0 else min(LineOfEffectLimit, 1)
+- name: Beheaded
+  description: ""
+  __typeName: CharacterModifier
+  activatedAbility:
+    name: Reattach Head
+    description: While in the square with your severed head, you reattach it.
+    __typeName: ActivatedAbility
+    abilityType: none
+    actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+    behaviors:
+    - name: ReattachHead
+      __typeName: ActivatedAbilityScriptBehavior
+      code: |
+          -- Runs the shared Bredbeddle Heads script (standard ability) with headop = "reattach".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local symbolsForLib = { headop = "reattach" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = symbolsForLib, headResult = options.headResult })
+    categorization: Ability
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    flavor: ""
+    guid: 9e3b6c2d-1a4f-4d7e-b8c5-2f6a0e9d1c03
+    iconid: ui-icons/skills/1.png
+    implementation: 4
+    keywords: []
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+  behavior: activated
+  domains:
+    CharacterOngoingEffect:b8d9c0a8-1691-42d9-ba74-533c9e045d00: true
+  guid: 6d1f4a28-3e7c-4b9d-a2e5-8c0b1f7d4e04
+  source: Ongoing Effect
+  sourceguid: b8d9c0a8-1691-42d9-ba74-533c9e045d00
+mtime: 1796818823754
+source: Ongoing Effect

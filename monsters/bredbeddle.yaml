@@ -76,17 +76,168 @@ info:
       domains:
         CharacterFeature:667f4e5b-66d3-4bd8-a5a4-0c825922bccf: true
       guid: 667f4e5b-66d3-4bd8-a5a4-0c825922bccf
-      implementation: 1
+      implementation: 3
+      implementationDetails: "No guard: nothing in the Codex transforms another creature (every transformation is self-applied), so there is nothing to block yet. A real guard needs core Lua, such as an effect-immunity modifier or an event when an ongoing effect is applied."
       modifiers: []
       source: Trait
     - name: Heady or Not
-      description: While headless, the bredbeddle can move into a space with a severed head and attach it to their neck as an action. Doing so physically transforms the bredbeddle, who takes on the size, weight, reach, and stability of the head's original owner. These effects last until the bredbeddle is killed or beheaded, or until the head falls off after 24 hours. A head that falls off this way can no longer be attached to the bredbeddle.
+      description: |-
+        While headless, the bredbeddle can move into a space containing a severed head and attach it to their neck as a main action. Doing so physically transforms the bredbeddle, who takes on the appearance, size, weight, and stability of the head's original owner. If the bredbeddle takes the form of a creature of size 1L or smaller, the distance of their melee and burst area abilities decreases by 1. These effects last until the bredbeddle is killed or beheaded, or until the head falls off after 24 hours. A head that falls off this way can no longer be attached to this bredbeddle.
+
+        A creature must succeed on a hard Might test made as a maneuver to rip a head off the bredbeddle. If they fail, the bredbeddle can make a free strike against them.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
       guid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
-      implementation: 1
-      modifiers: []
+      implementation: 3
+      implementationDetails: "Scramble and Attach Head work only while headless. Attach Head (main action) puts on a severed head in the bredbeddle's space; another creature's head sets the bredbeddle's size and stability to the owner's and, at 1L or smaller, applies Small Head (-1 melee distance, -1 burst size). Enemies within 1 get Rip Off Head (maneuver, hard Might test; fail = bredbeddle free strike, success = the head drops). Not automated: the owner's appearance and weight, the 24-hour fall-off, and ending the transformation when the bredbeddle is killed."
+      modifiers:
+      - name: Heady or Not
+        description: Scramble and Attach Head can only be used while headless.
+        __typeName: CharacterModifier
+        abilityFilter: not ((Ability.Name = "Scramble" or Ability.Name = "Attach Head") and not (Ongoing Effects has "Headless"))
+        behavior: suppressabilities
+        domains:
+          CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
+        explanation: Only while headless.
+        guid: 6a2755c0-3fdd-4377-9cbc-e21b6a113714
+        source: Trait
+        sourceguid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
+      - name: Heady or Not
+        description: ""
+        __typeName: CharacterModifier
+        activatedAbility:
+          name: Attach Head
+          description: The bredbeddle attaches a severed head in their space to their neck.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
+          behaviors:
+          - name: AttachHead
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "attach".
+              local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+              if lib == nil then
+                  return
+              end
+              options.headResult = {}
+              local libSymbols = { headop = "attach" }
+              lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+          categorization: Ability
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: 5e158f62-f34f-4f47-af9e-3eb10cccc51e
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          keywords: []
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+        behavior: activated
+        domains:
+          CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
+        guid: 600f506e-0b45-433d-8c96-8f36dfbf613a
+        source: Trait
+        sourceguid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
+      - name: Heady or Not
+        description: ""
+        __typeName: CharacterModifier
+        aura:
+          name: Heady or Not
+          __typeName: Aura
+          applyto: enemies
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 429beae4-f337-40a8-82df-f61074c24b61
+          modifiers:
+          - name: Rip Off Head
+            description: ""
+            __typeName: CharacterModifier
+            activatedAbility:
+              name: Rip Off Head
+              description: Make a hard Might test to rip the head off the bredbeddle. If you fail, the bredbeddle can make a free strike against you.
+              __typeName: ActivatedAbility
+              abilityType: none
+              actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+              behaviors:
+              - __typeName: ActivatedAbilityPowerRollBehavior
+                roll: 2d10 + Might
+                tiers:
+                - You fail, and the bredbeddle can make a free strike against you.
+                - You fail, and the bredbeddle can make a free strike against you.
+                - You rip the head off the bredbeddle.
+              - name: RipOffHead
+                __typeName: ActivatedAbilityScriptBehavior
+                applyto: targets
+                code: |
+                  -- Rip Off Head succeeded: the target (the bredbeddle) loses the head on its neck,
+                  -- which drops next to it.
+                  local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+                  if lib == nil then
+                      return
+                  end
+                  for _, target in ipairs(targets or {}) do
+                      if target.token ~= nil and target.token.valid then
+                          lib.behaviors[1]:Cast(lib, target.token, {}, { symbols = { headop = "drophead", headtoward = casterToken }, headResult = {} })
+                      end
+                  end
+                tiersSelected:
+                - 3
+              - __typeName: ActivatedAbilityInvokeAbilityBehavior
+                abilityType: standard
+                applyto: targets
+                autoTarget: false
+                runOnController: true
+                standardAbility: 952ff59e-8467-4141-aae6-d9ce35094c25
+                standardAbilityParams:
+                  targetid: "<<caster.id>>"
+                tiersSelected:
+                - 1
+                - 2
+              categorization: Ability
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              flavor: ""
+              guid: 43e89f62-0c79-48f9-a5f6-83c44c81ae54
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              keywords: []
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              range: 1
+              reasonedFilters:
+              - formula: Target.Keywords has "Bredbeddle" and not (Target.Ongoing Effects has "Headless")
+                reason: Only a bredbeddle with a head on their neck.
+              repeatTargets: false
+              strain: []
+              targetType: target
+            behavior: activated
+            guid: 1fd892e9-ce4b-4aa1-8a09-436ff36a0110
+            source: Aura
+          triggers: []
+        behavior: aura
+        domains:
+          CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
+        guid: 98f85da0-9c7a-44dc-9799-db1ffbfe09ff
+        radius: "1"
+        source: Trait
+        sourceguid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
       source: Trait
     - name: Solo Monster
       description: |-
@@ -172,6 +323,114 @@ info:
       source: Trait
       tags:
         Hidden: true
+    - name: Envious Imitation
+      description: |-
+        **Trigger:** A creature targets the bredbeddle with a ranged strike.
+        **Effect:** The bredbeddle uses the same ability against the triggering creature after the triggering strike is resolved, using that creature's bonus to any power rolls they make.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:35983c35-c703-4b51-882f-53632984cda7: true
+      guid: 35983c35-c703-4b51-882f-53632984cda7
+      implementation: 4
+      implementationDetails: "Triggered action (2 Malice) when a creature targets the bredbeddle with a ranged strike. After the strike resolves, the bredbeddle uses a free copy of that ability on the creature, rolling with the creature's characteristic."
+      modifiers:
+      - name: Envious Imitation
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:35983c35-c703-4b51-882f-53632984cda7: true
+        guid: 5d089638-d1df-44c0-89a3-16ed37cc5e7d
+        source: Trait
+        sourceguid: 35983c35-c703-4b51-882f-53632984cda7
+        triggeredAbility:
+          name: Envious Imitation
+          description: The bredbeddle uses the same ability against the triggering creature after the triggering strike is resolved, using that creature's bonus to any power rolls they make.
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - name: EnviousImitation
+            __typeName: ActivatedAbilityScriptBehavior
+            applyto: caster
+            code: |
+              -- Envious Imitation (Bredbeddle). A creature has just targeted the bredbeddle
+              -- with a ranged strike, and that strike has resolved. The bredbeddle uses a copy
+              -- of the same ability against that creature. The copy's power rolls use the
+              -- creature's bonus (its characteristic), not the bredbeddle's.
+              -- A script because YAML cannot copy another creature's ability.
+              local attacker = symbols.attacker
+              if type(attacker) == "function" then
+                  attacker = attacker("self")
+              end
+              local attackerToken = attacker ~= nil and dmhub.LookupToken(attacker) or nil
+              if attackerToken == nil or not attackerToken.valid or attackerToken.properties == nil then
+                  return
+              end
+              if casterToken == nil or not casterToken.valid or casterToken.properties == nil or casterToken.properties:IsDead() then
+                  return
+              end
+
+              local used = symbols.usedability
+              local strikeCast = symbols.cast
+              if type(used) ~= "table" and strikeCast ~= nil then
+                  used = strikeCast:try_get("ability")
+              end
+              if type(used) ~= "table" then
+                  return
+              end
+
+              -- A fresh copy: the used ability may be a one-off clone shared with the
+              -- creature's own cast. It is free (the bredbeddle already paid 2 Malice for
+              -- this trigger) and stays off the bredbeddle's action bar.
+              local copy = DeepCopy(used)
+              copy._tmp_temporaryClone = true
+              copy.categorization = "Hidden"
+              copy.actionResourceId = "none"
+              copy.resourceCost = "none"
+              copy.resourceNumber = 0
+              copy.usageLimitOptions = {resourceRefreshType = "none", charges = "0", resourceid = "none"}
+              if copy:has_key("villainAction") then
+                  copy.villainAction = nil
+              end
+
+              -- "Using that creature's bonus to any power rolls they make."
+              ActivatedAbilityStealAbilityBehavior.BakeTargetBonus(copy, attackerToken.properties)
+
+              -- The same mode the creature used, when the ability has several.
+              local invokeSymbols = {}
+              if strikeCast ~= nil and strikeCast:try_get("mode") ~= nil then
+                  invokeSymbols.mode = strikeCast:try_get("mode")
+              end
+
+              -- "inherit" casts on exactly the given target: the triggering creature.
+              ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(casterToken, copy, casterToken, "inherit", invokeSymbols, {
+                  targets = {{ token = attackerToken, loc = attackerToken.loc }},
+              })
+          categorization: Triggered Ability
+          conditionFormula: Target = Self and Used Ability.Keywords has "Ranged" and Used Ability.Keywords has "Strike"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 1ba924cb-c466-4049-a320-d006f193b3dc
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Magic: true
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
+          subject: other
+          targetType: self
+          trigger: targetwithability
+          triggerAfterCasts: true
+          triggerPrompt: Use the same ability against the triggering creature?
+      source: Trait
     cr: 3
     creatureSize: "2"
     damage_taken: 0
@@ -350,7 +609,7 @@ info:
       targetAllegiance: enemy
       targetType: all
     - name: Lop
-      description: A beheaded target has their head fall into an unoccupied square adjacent to the bredbeddle, but they remain alive. While beheaded, the target is bleeding and can't establish line of effect beyond 1 square. The beheaded target can survive without their head for 24 hours, and can reattach their head with a maneuver by entering its square. A target who remains beheaded for 24 hours dies.
+      description: A beheaded target has their head fall into an unoccupied square adjacent to the bredbeddle, but they remain alive. While beheaded this way, the target is bleeding and has line of effect only to adjacent squares. The beheaded target can survive without their head for 24 hours, and can reattach their head as a maneuver by entering its square. A target who remains beheaded for 24 hours dies.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -361,6 +620,51 @@ info:
         - 9 damage; bleeding (save ends); or if the target has M<1 they are beheaded
         - 13 damage; bleeding (save ends); or if the target has M<2 they are beheaded
         - 16 damage; bleeding (save ends); or if the target has M<3 they are beheaded
+      - name: Behead
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: targets
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "behead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "behead" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+        filterTarget: not Cast.PassesPotency(Target, "M", 1)
+        tiersSelected:
+        - 1
+      - name: Behead
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: targets
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "behead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "behead" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+        filterTarget: not Cast.PassesPotency(Target, "M", 2)
+        tiersSelected:
+        - 2
+      - name: Behead
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: targets
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "behead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "behead" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+        filterTarget: not Cast.PassesPotency(Target, "M", 3)
+        tiersSelected:
+        - 3
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -371,7 +675,8 @@ info:
       flavor: ""
       guid: a14b2e8f-c533-41c5-a875-a04ac1ad9018
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 4
+      implementationDetails: "Each target that fails the potency is beheaded: the Beheaded effect (bleeding, line of effect only to adjacent squares, a Reattach Head maneuver) and their head as a skull object on a free square next to the bredbeddle. Death after 24 hours beheaded is not tracked."
       keywords:
         Magic: true
         Melee: true
@@ -385,11 +690,142 @@ info:
       resourceNumber: 3
       targetType: target
     - name: Scramble
-      description: The bredbeddle shifts up to their speed, and can push each creature who comes within their reach during the movement 1 square. Each square the bredbeddle exits during the movement becomes difficult terrain.
+      description: While the bredbeddle is headless, they shift up to their speed. Each time a creature comes adjacent to the bredbeddle during the shift, the bredbeddle can push that creature 1 square. Each square the bredbeddle exits during the shift is difficult terrain.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: custom
+        applyto: caster
+        customAbility:
+          name: Scramble Shift
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityRelocateCreatureBehavior
+            movementType: shift
+            targetMoveVicinity: true
+            targetPassedSquares: true
+            vicinity: 1
+            vicinityFilter: ""
+          - name: ScrambleTrail
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Scramble: the shift above hands over every square the bredbeddle stood in,
+              -- including the ones it ends in. Only squares it exits become difficult terrain,
+              -- so drop the final squares and rebuild the trail areas for the aura below.
+              local areas = options.targetAreaList or {}
+              if options.targetArea ~= nil then
+                  areas = { options.targetArea }
+              end
+              options.targetArea = nil
+              options.targetAreaList = nil
+
+              local final = {}
+              for _, loc in ipairs(casterToken:LocsOccupyingWhenAt(casterToken.loc) or {}) do
+                  final[loc.xyfloorOnly.str] = true
+              end
+
+              local squares = {}
+              local seen = {}
+              for _, area in ipairs(areas) do
+                  for _, loc in ipairs(area.locations or {}) do
+                      local key = loc.xyfloorOnly.str
+                      if not final[key] and not seen[key] then
+                          seen[key] = true
+                          squares[#squares+1] = loc
+                      end
+                  end
+              end
+              if #squares == 0 then
+                  return
+              end
+
+              -- An area must be squares that touch side by side, so group them that way.
+              local assigned = {}
+              local rebuilt = {}
+              for i = 1, #squares do
+                  if not assigned[i] then
+                      assigned[i] = true
+                      local seg = { squares[i] }
+                      local cursor = 1
+                      while cursor <= #seg do
+                          local cur = seg[cursor]
+                          for j = 1, #squares do
+                              if not assigned[j] and math.abs(cur.x - squares[j].x) + math.abs(cur.y - squares[j].y) == 1 then
+                                  assigned[j] = true
+                                  seg[#seg+1] = squares[j]
+                              end
+                          end
+                          cursor = cursor + 1
+                      end
+                      rebuilt[#rebuilt+1] = dmhub.CalculateShape{
+                          shape = "locations",
+                          targetPoint = casterToken:PosAtLoc(seg[1]),
+                          token = casterToken,
+                          range = #squares + 2,
+                          radius = 0,
+                          checklos = false,
+                          locOverride = seg[1],
+                          locations = seg,
+                      }
+                  end
+              end
+
+              if #rebuilt == 1 then
+                  options.targetArea = rebuilt[1]
+              else
+                  options.targetAreaList = rebuilt
+              end
+          - __typeName: ActivatedAbilityAuraBehavior
+            aliveafterdeath: true
+            aura:
+              name: Scramble Difficult Terrain
+              description: Difficult terrain left by the bredbeddle's Scramble.
+              __typeName: Aura
+              applyto: all
+              difficult_terrain: true
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 6831facf-e16f-4865-88c9-556e33a3267f
+              modifiers: []
+              objectid: b7cbb1bf-6ed4-40b8-b1c9-ce091f24f651
+              triggers: []
+            duration: eoe
+          - name: ScrambleClearTrail
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- The push below acts on the creatures passed, not on the trail squares.
+              options.targetArea = nil
+              options.targetAreaList = nil
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            rule: push 1
+          categorization: Hidden
+          disableSquadCoordination: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 8eea8850-f11c-42d1-9208-afeb88ac48a7
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: Movement Speed
+          repeatTargets: false
+          strain: []
+          targetType: emptyspace
+          targeting: pathfind
+        guid: b5de8626-635d-453b-8b65-850ee75105be
+        inheritKeywords: false
+        promptText: Shift up to your speed.
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -400,7 +836,8 @@ info:
       flavor: ""
       guid: 23f626d3-b6cf-462c-8f72-a733e0834f31
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 3
+      implementationDetails: "Only while headless. The bredbeddle shifts up to their speed; the squares they leave (not their final space) become difficult terrain until the end of the encounter. Each creature they came adjacent to can be pushed 1 square, but the pushes happen after the shift rather than during it."
       keywords: []
       modifiers: []
       numTargets: 1
@@ -408,11 +845,28 @@ info:
       repeatTargets: false
       targetType: self
     - name: Headway
-      description: The bredbeddle must have a head in their possession (attached to them or not), which they throw at the target. If the head was attached, the bredbeddle becomes headless.
+      description: The bredbeddle must have a head in their possession (attached to them or not), which they throw at the target. If the head was attached, the bredbeddle is left headless.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
+      - name: ThrowHead
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "throwhead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "throwhead" }
+          -- The head is thrown at the target: it lands next to them. With no head to throw,
+          -- Headway does nothing and costs nothing.
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+          if not options.headResult.done then
+              options.abort = true
+              options.stopProcessing = true
+          end
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
@@ -429,7 +883,8 @@ info:
       flavor: ""
       guid: 6b81b322-074a-4539-b88f-92a8da323dc5
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Throws the head on the bredbeddle's neck (leaving them headless), or a severed head within 1 square, to a free square next to the target, then makes the strike. With no head to throw, the ability stops before the roll and costs no Malice."
       keywords:
         Ranged: true
         Strike: true
@@ -441,32 +896,6 @@ info:
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 5
       targetType: target
-    - name: Envious Imitation
-      description: The bredbeddle uses the same ability against the triggering creature, using that creature's bonus to any power rolls they have to make.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 09d7c8f6-a781-4a44-b082-20a8c2a37760
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords:
-        Magic: true
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 2
-      targetType: self
     - name: Turn Green
       description: Green shadows crawl out from under the bredbeddle's feet and turn each target green. The bredbeddle has a double edge on power rolls against any target turned green this way.
       __typeName: ActivatedAbility
@@ -534,11 +963,196 @@ info:
         resourceid: dd674f4b-0009-4bd6-b24d-2304cea75aa3
       villainAction: Villain Action 1
     - name: Challenge
-      description: The bredbeddle points at the target and issues them a challenge. If the target refuses, they turn green until the end of the encounter (see Turn Green).
+      description: The bredbeddle points at the target and issues them a challenge. If the target refuses, they turn green until the end of the encounter (see Turn Green). If the target accepts the challenge, the bredbeddle shifts adjacent to the target, who makes a Might test with no additional modifiers. On a tier 1 result the target is beheaded (see Lop); on tier 2 they make the test again; on tier 3 they can choose to deal 40 damage to the bredbeddle or remove the bredbeddle's head.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - name: Challenge
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          -- Challenge (Bredbeddle villain action 2). The target's controller chooses to accept or
+          -- refuse. Refusing turns them green until the end of the encounter. Accepting has the
+          -- bredbeddle shift adjacent, then the target makes a Might test with no modifiers:
+          -- tier 1 beheaded, tier 2 test again, tier 3 the target chooses 40 damage to the
+          -- bredbeddle or removing its head.
+          -- The target's choices are abilities the target uses (so their own player picks, on
+          -- their own machine). Each writes the answer into the target's bredbeddleChallenge
+          -- record, which this script waits for.
+          local GREEN = "b4151d23-a1c3-4365-87a1-eb89872d624d"
+          local LIB = "10110922-2281-499e-a622-27656860cc59"
+
+          local bred = casterToken
+          local target = targets ~= nil and targets[1] ~= nil and targets[1].token or nil
+          if bred == nil or not bred.valid or target == nil or not target.valid or target.properties == nil then
+              return
+          end
+
+          -- Asks the target's controller to pick one of two options. Returns 1, 2 or nil.
+          local function AskTarget(name, rules, option1, option2, targetTok)
+              local askid = dmhub.GenerateGuid()
+              local choice = ActivatedAbility.new{
+                  name = name,
+                  description = rules,
+                  categorization = "Hidden",
+                  implementation = 4,
+                  abilityType = "none",
+                  actionResourceId = "none",
+                  targetType = targetTok ~= nil and "target" or "self",
+                  range = 100,
+                  numTargets = "1",
+                  multipleModes = true,
+                  modeList = { { text = option1 }, { text = option2 } },
+                  behaviors = {
+                      ActivatedAbilityScriptBehavior.new{
+                          name = "Answer",
+                          code = string.format([[
+          local mode = symbols.mode or 1
+          casterToken:ModifyProperties{
+              description = "Challenge",
+              undoable = false,
+              execute = function()
+                  casterToken.properties.bredbeddleChallenge = { id = %q, choice = mode }
+              end,
+          }]], askid),
+                      },
+                  },
+              }
+              choice._tmp_temporaryClone = true
+
+              local invokeTargets = { { token = targetTok or target, loc = (targetTok or target).loc } }
+              ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(bred, choice, target, "inherit", {}, { targets = invokeTargets })
+
+              -- The answer may be made on the target's player's machine; wait for it to sync.
+              local deadline = dmhub.Time() + 600
+              while dmhub.Time() < deadline do
+                  if not target.valid or target.properties == nil then
+                      return nil
+                  end
+                  local rec = target.properties:try_get("bredbeddleChallenge")
+                  if type(rec) == "table" and rec.id == askid then
+                      return rec.choice
+                  end
+                  coroutine.yield(0.1)
+              end
+              return nil
+          end
+
+          local function RunLib(op, libTargets, extra)
+              local lib = dmhub.GetTable("standardAbilities")[LIB]
+              if lib == nil then
+                  return
+              end
+              local libSymbols = { headop = op }
+              for k, v in pairs(extra or {}) do
+                  libSymbols[k] = v
+              end
+              lib.behaviors[1]:Cast(lib, bred, libTargets, { symbols = libSymbols, headResult = {} })
+          end
+
+          local accepted = AskTarget("Challenge",
+              "The bredbeddle challenges you. If you refuse, you turn green until the end of the encounter.",
+              "Accept", "Refuse")
+
+          if accepted ~= 1 then
+              target:ModifyProperties{
+                  description = "Refused Challenge",
+                  execute = function()
+                      target.properties:ApplyOngoingEffect(GREEN, "eoe", { tokenid = bred.charid })
+                  end,
+              }
+              return
+          end
+
+          -- The bredbeddle shifts to a space adjacent to the target.
+          local shift = ActivatedAbility.new{
+              name = "Challenge Shift",
+              description = "",
+              categorization = "Hidden",
+              implementation = 4,
+              abilityType = "none",
+              actionResourceId = "none",
+              targetType = "emptyspace",
+              targeting = "pathfind",
+              range = 20,
+              numTargets = "1",
+              promptOverride = "Shift to a space adjacent to the challenged creature.",
+              behaviors = {
+                  ActivatedAbilityRelocateCreatureBehavior.new{ movementType = "shift" },
+              },
+          }
+          shift._tmp_temporaryClone = true
+          if bred:Distance(target) > 1 then
+              ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(bred, shift, bred, "prompt", {}, {})
+          end
+
+          -- The target makes a Might test with no additional modifiers, repeated on tier 2.
+          for attempt = 1, 20 do
+              if not target.valid or target.properties == nil or not bred.valid then
+                  return
+              end
+              local test = ActivatedAbility.new{
+                  name = "Challenge",
+                  description = "",
+                  categorization = "Hidden",
+                  implementation = 4,
+                  abilityType = "none",
+                  actionResourceId = "none",
+                  targetType = "target",
+                  range = 100,
+                  numTargets = "1",
+                  behaviors = {
+                      ActivatedAbilityPowerRollBehavior.new{
+                          roll = "2d10 + Might",
+                          resistanceAttr = "mgt",
+                          resistanceRoll = true,
+                          tiers = {
+                              "The target is beheaded.",
+                              "The target makes the test again.",
+                              "The target deals 40 damage to the bredbeddle or removes the bredbeddle's head.",
+                          },
+                      },
+                  },
+              }
+              test._tmp_temporaryClone = true
+              local tier = nil
+              local testSymbols = {}
+              test.OnFinishCast = function(_, finishOptions)
+                  local c = finishOptions ~= nil and finishOptions.symbols ~= nil and finishOptions.symbols.cast or nil
+                  if c ~= nil then
+                      tier = c:try_get("tokenToTier", {})[target.charid]
+                  end
+              end
+              ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(bred, test, bred, "inherit", testSymbols, {
+                  targets = { { token = target, loc = target.loc } },
+              })
+              if tier == nil and testSymbols.cast ~= nil then
+                  tier = testSymbols.cast:try_get("tokenToTier", {})[target.charid]
+              end
+              print("CHALLENGE:: attempt", attempt, "tier", tier)
+
+              if tier == 1 then
+                  RunLib("behead", { { token = target, loc = target.loc } })
+                  return
+              elseif tier == 3 then
+                  local pick = AskTarget("Challenge Won",
+                      "You won the bredbeddle's challenge.",
+                      "Deal 40 damage", "Remove the bredbeddle's head", bred)
+                  if pick == 2 then
+                      RunLib("drophead", {}, { headtoward = target })
+                  else
+                      bred:ModifyProperties{
+                          description = "Challenge",
+                          execute = function()
+                              bred.properties:TakeDamage(40, "Challenge", { attacker = target.properties })
+                          end,
+                      }
+                  end
+                  return
+              elseif tier ~= 2 then
+                  return
+              end
+          end
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -549,8 +1163,10 @@ info:
       flavor: ""
       guid: 8bb441be-022a-4850-985f-cb0161c17018
       iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
+      implementation: 3
+      implementationDetails: "The target's controller chooses Accept or Refuse. Refuse turns the target green until the end of the encounter. Accept: the bredbeddle shifts next to the target if needed, then the target makes the Might test (tier 1 beheaded, tier 2 test again, tier 3 the target chooses 40 damage or removing the bredbeddle's head). Not enforced: 'no additional modifiers' (edges and banes can still be applied in the roll). Tiers 2 and 3 have not come up in testing."
+      keywords:
+        Ranged: true
       modifiers: []
       numTargets: 1
       range: 5
@@ -575,6 +1191,51 @@ info:
         - 6 damage; bleeding (save ends); or if the target has A<1 they are beheaded (see Lop)
         - 7 damage; bleeding (save ends); or if the target has A<2 they are beheaded (see Lop)
         - 8 damage; bleeding (save ends); or if the target has A<3 they are beheaded (see Lop)
+      - name: Behead
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: targets
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "behead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "behead" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+        filterTarget: not Cast.PassesPotency(Target, "A", 1)
+        tiersSelected:
+        - 1
+      - name: Behead
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: targets
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "behead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "behead" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+        filterTarget: not Cast.PassesPotency(Target, "A", 2)
+        tiersSelected:
+        - 2
+      - name: Behead
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: targets
+        code: |
+          -- Runs the shared Bredbeddle Heads script (a hidden standard ability) with headop = "behead".
+          local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+          if lib == nil then
+              return
+          end
+          options.headResult = {}
+          local libSymbols = { headop = "behead" }
+          lib.behaviors[1]:Cast(lib, casterToken, targets, { symbols = libSymbols, headResult = options.headResult })
+        filterTarget: not Cast.PassesPotency(Target, "A", 3)
+        tiersSelected:
+        - 3
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -641,6 +1302,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d5788c3a-3f9c-4a6d-ad6c-0b4c3816545f
-mtime: 1796427720385
+mtime: 1796818823754
 ord: 0
 parentFolder: 3d6bd08f-6a79-4258-adf3-7cebe5cc1a06
