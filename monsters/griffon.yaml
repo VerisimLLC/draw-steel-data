@@ -901,62 +901,94 @@ info:
         standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
         standardAbilityParams:
           distance: <<movement speed / 2>>
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+      - __typeName: ActivatedAbilityScriptBehavior
+        name: CrackTheEarthLanding
         applyto: caster
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            customAbility:
-              name: Invoked Ability
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityPurgeEffectsBehavior
-                conditions:
-                - 70504ebe-3899-41d3-9f60-74b52ce35e39
-              - __typeName: ActivatedAbilityDelayBehavior
-                delay: "2"
-              - __typeName: ActivatedAbilityFallBehavior
-              castImmediately: true
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 9ce36e26-1acc-4750-a353-992953369118
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              persistence: []
-              range: 1
-              repeatTargets: false
-              strain: []
-              targetType: self
-          castImmediately: true
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 5c148b8d-2da1-4a24-9ecd-f6d461c3ae9c
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          objectTarget: false
-          persistence: []
-          range: "1"
-          repeatTargets: false
-          strain: []
-          targetAllegiance: enemy
-          targetFilter: Target.ConditionCaster("Grabbed").id = <<casterid>>
-          targetType: target
-        standardAbilityParams:
-          casterid: "<<caster.id>>"
+        code: |-
+          --Crack the Earth: the grabbed creature lands in the target area, the grab
+          --ends, and it takes falling damage for its height that can't be reduced.
+          local GRABBED = "70504ebe-3899-41d3-9f60-74b52ce35e39"
+          local PRONE = "da6867b1-01e3-4570-8d1b-1b94ea1ea343"
+
+          local grabbed = nil
+          casterToken.properties:VisitConditionCasterSource(function(conditionid, tok)
+              if conditionid == GRABBED and grabbed == nil and tok.valid then
+                  grabbed = tok
+              end
+          end)
+          if grabbed == nil then
+              return
+          end
+
+          local area = options.targetArea
+          local locs = area ~= nil and area.locations or nil
+          if locs == nil or #locs == 0 then
+              return
+          end
+
+          --Land on the free square nearest the middle of the area.
+          local cx, cy = 0, 0
+          for _, loc in ipairs(locs) do
+              cx = cx + loc.x
+              cy = cy + loc.y
+          end
+          cx = cx / #locs
+          cy = cy / #locs
+
+          local inArea = {}
+          for _, loc in ipairs(locs) do
+              inArea[loc.xyfloorOnly.str] = true
+          end
+
+          local function Free(loc)
+              for _, sq in ipairs(grabbed:LocsOccupyingWhenAt(loc)) do
+                  if not inArea[sq.xyfloorOnly.str] then
+                      return false
+                  end
+                  for _, occ in ipairs(game.GetTokensAtLoc(sq) or {}) do
+                      if occ.charid ~= grabbed.charid then
+                          return false
+                      end
+                  end
+              end
+              return true
+          end
+
+          local best, bestDist = nil, nil
+          for _, loc in ipairs(locs) do
+              local d = (loc.x - cx) * (loc.x - cx) + (loc.y - cy) * (loc.y - cy)
+              if (bestDist == nil or d < bestDist) and Free(loc) then
+                  best = loc
+                  bestDist = d
+              end
+          end
+          if best == nil then
+              return
+          end
+
+          local landing = best.withGroundAltitude
+          --The creature is thrown from wherever the griffon holds it.
+          local height = math.max(grabbed.altitude, casterToken.altitude) - landing.altitude
+
+          grabbed:ModifyProperties{ description = "Crack the Earth", execute = function()
+              grabbed.properties:PurgeCondition(GRABBED)
+          end }
+
+          grabbed.properties._tmp_suppressTeleportEvent = true
+          grabbed:Teleport(landing)
+          grabbed.properties._tmp_suppressTeleportEvent = nil
+
+          if height >= 2 then
+              local damage = math.min(50, height * 2)
+              grabbed:ModifyProperties{ description = "Crack the Earth", execute = function()
+                  grabbed.properties:InflictDamageInstance(damage, "untyped", {}, "Crack the Earth", { cannotBeReduced = true, attacker = casterToken.properties })
+                  grabbed.properties:InflictCondition(PRONE, {
+                      duration = "eoe",
+                      sourceDescription = "Crack the Earth",
+                      casterInfo = { tokenid = casterToken.charid },
+                  })
+              end }
+          end
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
@@ -973,12 +1005,13 @@ info:
       flavor: ""
       guid: 9d11c9b4-0846-475e-9436-83c844adc7c5
       iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
-      implementation: 3
+      implementation: 4
+      implementationDetails: The grabbed creature is dropped in a free space in the area, takes falling damage and is knocked prone if they fell 2 or more squares, and the grab ends.
       keywords:
         Area: true
         Ranged: true
       modeList:
-      - condition: Self.Movement Type = "Fly" and Self.Grab Characteristic = 1
+      - condition: Self.Movement Type = "Fly" and Self.Number of Creatures Grabbed >= 1
         rules: "Special: The griffon must be flying and have a creature or object grabbed"
         text: Standard
       modifiers: []
@@ -1103,6 +1136,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: e174f94f-11ef-4d07-b7a4-7b46c7e9d286
-mtime: 1796427365648
+mtime: 1796817116370
 ord: 0
 parentFolder: f7ab9ad0-44d0-4780-96de-36a39f555b3a
