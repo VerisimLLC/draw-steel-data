@@ -328,7 +328,7 @@ In power roll modifier context, the `Ability` object is available with these fie
 | `Ability.Free Strike` | Boolean | Is a free strike |
 | `Ability.Action` / `Main Action` | Boolean | Costs main action |
 | `Ability.Maneuver` | Boolean | Costs maneuver |
-| `Ability.Trigger` | Boolean | Is triggered ability |
+| `Ability.Trigger` | Boolean | Is a triggered action or free triggered action |
 | `Ability.Heroic` | Boolean | Heroic ability with resource cost |
 | `Ability.Categorization` | Text | "Signature Ability", "Heroic Ability", etc. |
 | `Ability.Heroic Resource Cost` | Number | Heroic resource cost (0 if none) |
