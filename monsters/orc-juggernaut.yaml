@@ -120,7 +120,7 @@ info:
       domains:
         CharacterFeature:a99b77df-f326-4440-8e76-faefe8b2f96b: true
       guid: a99b77df-f326-4440-8e76-faefe8b2f96b
-      implementation: 2
+      implementation: 4
       modifiers:
       - name: Blood in the Water
         description: The juggernaut can move 3 additional squares if they end their movement closer to a prone creature.
@@ -164,12 +164,14 @@ info:
               strain: []
               targetType: emptyspace
               targeting: pathfind
-            filterTarget: Moved This Turn > 3 and Moved This Turn < 10
             invokeOnCaster: true
+            movementConstraint: toward
+            movementConstraintAnchor: all_matching
+            movementConstraintFilter: Target.Conditions has "prone"
             namedAbility: move speed
             promptText: Whenever the Orc Juggernaut willingly moves, they can move 3 additional squares if they end their movement closer to a prone creature.
             standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
-          conditionFormula: Count Nearby Creatures(100, "prone") > 0
+          conditionFormula: Path.Squares >= 1 and not Path.Forced and Count Nearby Creatures(100, "prone") > 0
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -658,6 +660,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 1c686c3c-d0ac-473b-9f1c-bf35b9876369
-mtime: 1796762384473
+mtime: 1796815221667
 ord: 0
 parentFolder: f43667d5-4db9-4db9-8378-2563caa1fbc0
