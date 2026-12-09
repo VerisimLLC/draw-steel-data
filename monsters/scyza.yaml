@@ -218,6 +218,7 @@ info:
         CharacterFeature:538dc609-22be-4438-be13-4c6bac3c427e: true
       guid: 538dc609-22be-4438-be13-4c6bac3c427e
       implementation: 3
+      implementationDetails: Offered only against abilities with a power roll; it is not offered against abilities with no roll, such as a ranged free strike. The 3-square limit on the free strike was not tested.
       modifiers:
       - name: Brace and Break
         description: |-
@@ -284,12 +285,14 @@ info:
                 range: 1
                 repeatTargets: false
                 targetType: self
+              applyto: caster
+              filterTarget: Distance(AbilityCaster) <= 3
               invokeOnCaster: false
               promptText: "Brace and Break: Free Strike against the creature who triggered the Brace and Break ability."
               runOnController: true
-              standardAbility: 6ff06550-b5f4-4259-8146-57f377d16dd9
+              standardAbility: 952ff59e-8467-4141-aae6-d9ce35094c25
               standardAbilityParams:
-                distance: "3"
+                targetid: <<abilitycaster.id>>
             display:
               bgcolor: "#ffffffff"
               brightness: 1
@@ -313,10 +316,11 @@ info:
           rollType: ability_power_roll
           rules: ""
           source: Trigger
-        range: "0"
+        range: ""
         rules: Halve the damage, then make a free strike against the triggering creature.
         source: Character Feature
         sourceguid: 538dc609-22be-4438-be13-4c6bac3c427e
+        targetFilter: Target.ID = Triggerer.ID or (Target.Mounted and Target.Mount.ID = Triggerer.ID)
         targetType: selforally
         trigger: takedamage
         type: trigger
@@ -769,6 +773,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 0fbd7baf-e499-41d5-bcf0-f3eac24da146
-mtime: 1796427365648
+mtime: 1796815221667
 ord: 0
 parentFolder: f43667d5-4db9-4db9-8378-2563caa1fbc0
