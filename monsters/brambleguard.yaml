@@ -210,7 +210,7 @@ info:
     initiativeGrouping: b5938675-ae15-437e-a1eb-699580d77ca9
     innateActivatedAbilities:
     - name: Wall of Roses
-      description: The brambleguard's speed becomes 0 and they extend themself into a 5 wall until the start of their next turn. Each ally adjacent to the brambleguard at the start of their turn regains 5 Stamina and can apply the Magic keyword to their weapon abilities until the end of their turn.
+      description: Until the start of the brambleguard's next turn, their speed is 0 and they extend themself into a 5 wall. Each ally who starts their turn adjacent to the brambleguard regains 5 Stamina and can apply the Magic keyword to their weapon abilities until the end of their turn.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -221,64 +221,95 @@ info:
         durationUntilEndOfTurn: false
         ongoingEffect: 1b9edf8d-fdd9-4489-a5a7-9974e6b87a4b
         ongoingEffectCustom: 1b9edf8d-fdd9-4489-a5a7-9974e6b87a4b
-      - __typeName: ActivatedAbilityCreateObjectBehavior
-        objectid: 6ff00cb4-0f4c-4052-8920-71a2f96807e3
-        randomize: false
-      - __typeName: ActivatedAbilityTransformBehavior
-      - __typeName: ActivatedAbilityCreateObjectBehavior
-        applyto: caster
-        objectid: 76477f9b-2d93-4b91-90bc-b05114f6a6f5
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        applyto: caster
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityCreateObjectBehavior
-            objectid: 76477f9b-2d93-4b91-90bc-b05114f6a6f5
+      - name: WallIncludesBody
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |-
+          --The wall is the brambleguard's own body extended, so the squares the
+          --brambleguard stands on are added to the targeted wall squares. The
+          --auras placed after this then cover the body and the wall as one area,
+          --and an ally next to both is healed only once.
+          local seen = {}
+          for _, target in ipairs(targets) do
+              if target.loc ~= nil then
+                  seen[target.loc.str] = true
+              end
+          end
+          for _, loc in ipairs(casterToken:LocsOccupyingWhenAt(casterToken.loc) or {}) do
+              if not seen[loc.str] then
+                  seen[loc.str] = true
+                  targets[#targets+1] = { loc = loc }
+              end
+          end
+      - __typeName: ActivatedAbilityAuraBehavior
+        aura:
+          name: Wall of Roses
+          description: The brambleguard's wall blocks line of effect and movement for enemies.
+          __typeName: Aura
+          applyto: enemies
+          blocks_line_of_effect: true
+          blocks_movement: true
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: ea39c563-c263-4b97-a66b-55da4bf11690
+          guid: 7c1e9a42-3b5d-4f08-a6e2-91d4c0b8f6a1
           iconid: ui-icons/skills/1.png
+          implementation: 4
           modifiers: []
-          numTargets: "1"
-          persistence: []
-          range: 1
-          repeatTargets: false
-          strain: []
-          targetType: emptyspace
-        invokeOnCaster: true
-        promptText: The brambleguard extends themselves into a 5 wall. Choose the first square for the wall to extend to.
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        applyto: caster
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityCreateObjectBehavior
-            objectid: 76477f9b-2d93-4b91-90bc-b05114f6a6f5
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+        duration: nextturn
+        perTargetSquare: true
+      - __typeName: ActivatedAbilityAuraBehavior
+        aura:
+          name: Wall of Roses
+          description: Each ally who starts their turn adjacent to the brambleguard or their wall regains 5 Stamina and can apply the Magic keyword to their weapon abilities until the end of their turn.
+          __typeName: Aura
+          applyto: friends
           display:
             bgcolor: "#ffffffff"
             brightness: 1
             hueshift: 0
             saturation: 1
-          guid: af28842f-3c2b-4ec4-8f66-d1ecddb31b5a
+          guid: 2f8d6b13-9a4e-4c7f-b5d0-6e3a1c9f8b24
           iconid: ui-icons/skills/1.png
+          implementation: 4
           modifiers: []
-          numTargets: "1"
-          persistence: []
-          range: "2"
-          repeatTargets: false
-          strain: []
-          targetType: emptyspace
-        promptText: The brambleguard extends themselves into a 5 wall. Choose the next square for the wall to extend to.
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+          triggers:
+          - ability:
+              name: Wall of Roses
+              description: ""
+              __typeName: TriggeredAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityHealBehavior
+                applyto: targets
+                roll: "5"
+              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+                applyto: targets
+                duration: 0
+                ongoingEffect: 1037e232-2b5b-46a6-a4c3-cb46f340481c
+                ongoingEffectCustom: false
+              castImmediately: true
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 9b4f2c6e-1d7a-4e83-8c5b-3a6f0d2e7c19
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              range: 1
+              repeatTargets: false
+              strain: []
+              targetType: self
+              trigger: targetstartturnaura
+            trigger: targetstartturnaura
+        duration: nextturn
+        expandTargetSquares: 1
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -289,23 +320,26 @@ info:
       flavor: ""
       guid: fa388094-505b-446e-ad0c-47e119698e49
       iconid: ui-icons/skills/1.png
-      implementation: 2
-      implementationDetails: The 5 wall is not built; allies adjacent to the extra bramble squares get nothing.
+      implementation: 3
+      implementationDetails: You place the 5 wall square by square (it need not touch the brambleguard). The wall blocks line of effect and movement for enemies and is shown as an aura, not as the brambleguard's body, so attacks against the wall squares do not damage the brambleguard and enemies starting their turn next to the wall do not take Thicket and Thorns damage. The speed 0 effect is round-based, not tied to the start of the brambleguard's next turn.
       keywords:
         Area: true
         Magic: true
       modifiers: []
-      numTargets: 1
+      numTargets: "5"
       objectTarget: false
       persistence: []
-      range: 1
+      range: 5
+      rangeTextOverride: Special
       repeatTargets: false
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 122
       strain: []
+      targetTextOverride: Self
       targetType: emptyspace
+      targeting: contiguous_wall
     - name: Whip Frenzy
       description: ""
       __typeName: ActivatedAbility
@@ -389,6 +423,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 47344274-6499-48c5-a94b-6e0e3cf08c69
-mtime: 1796428039200
+mtime: 1796819069423
 ord: 0
 parentFolder: 32508dc1-a157-427c-a73e-c5bf45b86a8d
