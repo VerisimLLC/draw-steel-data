@@ -1091,12 +1091,54 @@ info:
           targetAllegiance: ally
           targetType: all
         invokeOnCaster: true
-      - __typeName: ActivatedAbilityChangeElevationBehavior
-        height: "-2"
-        shape: square
-      - __typeName: ActivatedAbilityChangeTerrainBehavior
-        shape: square
-        tileid: "-MBVQqKrE73ix3K9-MjS"
+      - name: DropArea
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --The whole 5 burst drops 2 squares and gets rubble. The stock elevation and
+          --terrain behaviors only change each target's own square when there are two
+          --or more targets, so this does the area in one go.
+          local DROP = 2
+          local TILE = "-MBVQqKrE73ix3K9-MjS"
+          local area = options.targetArea
+          if area == nil then
+              area = dmhub.CalculateShape{ shape = "RadiusFromCreature", token = casterToken, range = 5, radius = 5, checklos = true }
+          end
+          if area == nil or area.perimeter == nil or #area.perimeter == 0 then
+              return
+          end
+          local floor = game.currentMap:GetFloorFromLoc(casterToken.loc) or game.currentFloor
+
+          --Creatures standing in the area before it drops.
+          local fallers = {}
+          for _, tok in pairs(dmhub.tokenInfo.TokensInShape(area) or {}) do
+              if tok.valid and tok.floorIndex == casterToken.floorIndex then
+                  fallers[#fallers+1] = tok
+              end
+          end
+
+          ActivatedAbility.BeginMapModificationRecording(ability, casterToken, options, area.origin)
+          floor:ChangeElevation{
+              type = "polygon",
+              points = area.perimeter,
+              opacity = 1,
+              height = -DROP,
+              add = true,
+              --left in the air, so they fall below (allies carry Fall Reduction 2 from the step above).
+              recalculateTokenElevation = false,
+          }
+          local points = {}
+          for _, pt in ipairs(area.perimeter) do
+              points[#points+1] = pt.x
+              points[#points+1] = pt.y
+          end
+          floor:ExecutePolygonOperation{ points = { points }, closed = true, tileid = TILE, terrain = true, fade = 0.2 }
+          ActivatedAbility.EndMapModificationRecording()
+
+          for _, tok in ipairs(fallers) do
+              if tok.valid then
+                  tok:TryFall()
+              end
+          end
       - __typeName: ActivatedAbilityAuraBehavior
         aura:
           __typeName: Aura
@@ -1108,6 +1150,7 @@ info:
             saturation: 1
           guid: 81b00ed5-55e2-487c-9ad2-92dc306d1d7e
           modifiers: []
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
         duration: eoe
       categorization: Villain Action
       display:
@@ -1119,8 +1162,8 @@ info:
       flavor: ""
       guid: 809eca07-c52a-424c-b5fd-671ed1b8946a
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
-      implementationDetails: The Agility test, damage and prone, the 2-square drop with enemies falling and allies dropping safely, and the difficult terrain are automated. On tier 3 the target is moved to the nearest unoccupied space outside the area before the drop.
+      implementation: 4
+      implementationDetails: The Agility test, damage and prone, the whole area dropping 2 squares with enemies falling and allies dropping safely, and the difficult terrain are automated. On tier 3 the target is moved to the nearest unoccupied space outside the area before the drop.
       keywords:
         Area: true
       modifiers: []
@@ -1230,6 +1273,7 @@ info:
       guid: 0639eea1-a1f8-4f5a-adfd-32826e97ca2a
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
       implementation: 3
+      implementationDetails: Both power rolls are automated, and the second roll asks for its own targets. On tier 3 of the second roll a target touching the ceiling is restrained, but a vertical slide can drop the target back to the floor before that check.
       keywords:
         Ranged: true
       modifiers: []
@@ -1353,6 +1397,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: eab31709-702f-4feb-a4f9-b0fe0cdff50b
-mtime: 1796818946951
+mtime: 1796841675276
 ord: 0
 parentFolder: 8e3de31c-8a1a-42a0-990a-75038c32ffa7
