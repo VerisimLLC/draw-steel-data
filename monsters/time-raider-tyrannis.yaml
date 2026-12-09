@@ -638,8 +638,11 @@ info:
       - name: SensorMines
         __typeName: ActivatedAbilityScriptBehavior
         code: |
-          --A sensor mine in each unoccupied square of the 5 burst: a one-square aura that deals
-          --3 damage to the first enemy who enters it, then is gone (destroyaura).
+          --A sensor mine in each unoccupied square of the 5 burst. All the mines are ONE aura
+          --on one map object, whose area is the squares still mined: the engine registers a
+          --cast aura only through its object, and an object per mine (up to 140) is heavy.
+          --When an enemy enters a mine square, the trigger deals 3 damage and takes that
+          --creature's squares out of the area (see MineExplodes below).
           local RADIUS = 5
           local casterLocs = casterToken:LocsOccupyingWhenAt(casterToken.loc) or { casterToken.loc }
 
@@ -652,33 +655,141 @@ info:
               return false
           end
 
-          local squares = {}
+          local locs = {}
           local seen = {}
+          local minAlt, maxAlt = nil, nil
           for _, c in ipairs(casterLocs) do
               for _, loc in ipairs(c:LocsInRadius(RADIUS) or {}) do
                   if not seen[loc.str] then
                       seen[loc.str] = true
                       if loc.isOnMap and inBurst(loc) and #(dmhub.GetTokensAtLoc(loc) or {}) == 0 then
-                          squares[#squares+1] = { loc = loc }
+                          locs[#locs+1] = loc
+                          local alt = tonumber(loc.altitude) or 0
+                          minAlt = math.min(minAlt or alt, alt)
+                          maxAlt = math.max(maxAlt or alt, alt)
                       end
                   end
               end
           end
 
-          if #squares == 0 then
+          local floor = game.currentMap:GetFloorFromLoc(casterToken.loc)
+          if #locs == 0 or floor == nil then
               return
           end
 
+          local area = dmhub.CalculateShape{
+              shape = "locations",
+              locations = locs,
+              locOverride = locs[1],
+              targetPoint = core.Vector3(locs[1].x + 0.5, locs[1].y + 0.5, 0),
+              radius = 0,
+              range = 0,
+              checklos = false,
+          }
+          if area == nil then
+              return
+          end
+
+          --Runs when a creature steps on a mine (it arrives as a target; casterToken is checked
+          --too, as it costs nothing). Removes the
+          --squares it stands on from the mine field, and gives the aura a fresh guid: the engine
+          --lets each aura trigger once per creature per turn, keyed by guid, so the next mine it
+          --walks onto this turn still counts.
+          local mineExplodes = [==[
+          local obj = game.LookupObject(symbols.minefloorid, symbols.mineobjid)
+          if obj == nil or not obj.valid then
+              return
+          end
+          local comp = obj:GetComponent("Aura")
+          local inst = comp ~= nil and comp.properties ~= nil and comp.properties:try_get("aura") or nil
+          if inst == nil or inst:try_get("area") == nil then
+              return
+          end
+
+          local hit = {}
+          local candidates = { casterToken }
+          for _, t in ipairs(targets or {}) do
+              candidates[#candidates+1] = t.token
+          end
+          for _, tok in ipairs(candidates) do
+              if tok ~= nil and tok.valid then
+                  for _, loc in ipairs(tok:LocsOccupyingWhenAt(tok.loc) or { tok.loc }) do
+                      hit[loc.x .. "," .. loc.y] = true
+                  end
+              end
+          end
+          local remaining = {}
+          for _, loc in ipairs(inst.area.locations or {}) do
+              if not hit[loc.x .. "," .. loc.y] then
+                  remaining[#remaining+1] = loc
+              end
+          end
+
+          if #remaining == 0 then
+              --the last mine: remove the field and the tyrannis's record of it.
+              obj:DestroyWithBehavior{ ttl = 3 }
+              local owner = dmhub.GetTokenById(comp.properties:try_get("casterid"))
+              local ownAuraId = comp.properties:try_get("auraid")
+              if owner ~= nil and owner.valid and ownAuraId ~= nil then
+                  owner:ModifyProperties{
+                      description = "Sensor mine explodes",
+                      undoable = false,
+                      execute = function()
+                          owner.properties:RemoveAura(ownAuraId)
+                      end,
+                  }
+              end
+              return
+          end
+
+          local newArea = dmhub.CalculateShape{
+              shape = "locations",
+              locations = remaining,
+              locOverride = remaining[1],
+              targetPoint = core.Vector3(remaining[1].x + 0.5, remaining[1].y + 0.5, 0),
+              radius = 0,
+              range = 0,
+              checklos = false,
+          }
+          if newArea == nil then
+              return
+          end
+
+          comp:BeginChanges()
+          inst.area = newArea
+          inst.guid = dmhub.GenerateGuid()
+          comp:CompleteChanges("Sensor mine explodes")
+
+          --Keep the tyrannis's own record of the aura in step (the Director's aura list reads it).
+          local casterTok = dmhub.GetTokenById(comp.properties:try_get("casterid"))
+          local auraid = comp.properties:try_get("auraid")
+          if casterTok ~= nil and casterTok.valid and auraid ~= nil then
+              casterTok:ModifyProperties{
+                  description = "Sensor mine explodes",
+                  undoable = false,
+                  execute = function()
+                      local own = casterTok.properties:GetAura(auraid)
+                      if own ~= nil then
+                          own.area = newArea
+                      end
+                  end,
+              }
+          end
+          ]==]
+
+          local guid = dmhub.GenerateGuid()
           local mine = Aura.new{
               guid = dmhub.GenerateGuid(),
               name = "Sensor Mine",
               description = "An enemy who enters this square takes 3 damage, and the mine is gone.",
               applyto = "enemies",
               modifiers = {},
+              --one ground-level band covering every mined square.
+              auraAltitude = minAlt,
+              auraHeight = maxAlt - minAlt,
               triggers = {
                   {
                       trigger = "onenter",
-                      destroyaura = true,
                       ability = TriggeredAbility.new{
                           name = "Sensor Mine",
                           description = "",
@@ -689,56 +800,53 @@ info:
                           numTargets = "1",
                           behaviors = {
                               ActivatedAbilityDamageBehavior.new{ roll = "3", chatMessage = "Sensor mine explodes" },
+                              ActivatedAbilityScriptBehavior.new{ name = "MineExplodes", code = mineExplodes },
                           },
                       },
                   },
               },
           }
 
-          --One aura per square, all added in a single ModifyProperties. Casting a
-          --perTargetSquare aura behavior instead uploads the tyrannis once per mine,
-          --and each upload re-registers every mine so far (about 7 seconds for 140).
-          local instances = {}
-          for _, target in ipairs(squares) do
-              local loc = target.loc
-              local area = dmhub.CalculateShape{
-                  shape = "locations",
-                  locations = { loc },
-                  locOverride = loc,
-                  targetPoint = core.Vector3(loc.x + 0.5, loc.y + 0.5, 0),
-                  radius = 0,
-                  range = 0,
-                  checklos = false,
-              }
-              if area ~= nil then
-                  local auraDef = DeepCopy(mine)
-                  --ground-level band, as CastOnArea gives a one-square aura.
-                  auraDef.auraHeight = 0
-                  auraDef.auraAltitude = tonumber(loc.altitude) or 0
-                  instances[#instances+1] = AuraInstance.new{
-                      guid = dmhub.GenerateGuid(),
-                      sourceAbilityId = ability:try_get("guid"),
-                      casterid = casterToken.charid,
-                      casterPartyId = casterToken.partyId or "",
-                      casterInitiativeId = InitiativeQueue.GetInitiativeId(casterToken),
-                      iconid = ability.iconid,
-                      name = ability.name,
-                      display = ability.display,
-                      area = area,
-                      time = TimePoint.Create(),
-                      duration = "eoe",
-                      symbols = {},
-                      aura = auraDef,
-                  }
-              end
+          local instance = AuraInstance.new{
+              guid = guid,
+              sourceAbilityId = ability:try_get("guid"),
+              casterid = casterToken.charid,
+              casterPartyId = casterToken.partyId or "",
+              casterInitiativeId = InitiativeQueue.GetInitiativeId(casterToken),
+              iconid = ability.iconid,
+              name = ability.name,
+              display = ability.display,
+              area = area,
+              time = TimePoint.Create(),
+              duration = "eoe",
+              symbols = {},
+              aura = mine,
+          }
+
+          local obj = floor:SpawnObjectLocal("c994501f-85ec-475e-b9f6-8113a814f8d1")
+          if obj == nil then
+              return
           end
+          --the trigger finds the field through these.
+          instance.symbols = { minefloorid = obj.floorid, mineobjid = obj.objid }
+          instance.object = { floorid = obj.floorid, objid = obj.objid }
+          obj:AddComponentFromJson("AURA", {
+              ["@class"] = "ObjectComponentAura",
+              auraHeight = 0,
+              properties = AuraComponent.new{
+                  casterid = casterToken.charid,
+                  auraid = guid,
+                  aura = instance,
+              },
+          })
+          obj.x = area.xpos
+          obj.y = area.ypos
+          obj:Upload()
 
           casterToken:ModifyProperties{
               description = "Sensor Mines",
               execute = function()
-                  for _, instance in ipairs(instances) do
-                      casterToken.properties:AddAura(instance)
-                  end
+                  casterToken.properties:AddAura(instance)
               end,
           }
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
@@ -889,6 +997,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b656bcd1-6b5a-4b74-8bcc-dadadb964887
-mtime: 1796818946951
+mtime: 1796841675276
 ord: 0
 parentFolder: 37d52d89-62a2-4615-ad94-8549d23e461a
