@@ -177,7 +177,8 @@ info:
         saturation: 1
         brightness: 1
         hueshift: 0
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Jumps 2 squares, or up to 4 when the path crosses the mentor's space. Test-cast 2026-12-09."
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
@@ -220,6 +221,7 @@ info:
           - __typeName: ActivatedAbilityRelocateCreatureBehavior
             movementType: jump
           range: "4"
+          targetFilter: '((max(max(target.x - x, x - target.x), max(target.y - y, y - target.y))) <= 2) or (Retainer and (((max(max(0, max(Mentor.x - x, x - (Mentor.x + Mentor.TileSize - 1))), max(0, max(Mentor.y - y, y - (Mentor.y + Mentor.TileSize - 1))))) + (max(max(0, max(Mentor.x - target.x, target.x - (Mentor.x + Mentor.TileSize - 1))), max(0, max(Mentor.y - target.y, target.y - (Mentor.y + Mentor.TileSize - 1)))))) <= (max(max(target.x - x, x - target.x), max(target.y - y, y - target.y)))))'
           iconid: ui-icons/skills/1.png
           repeatTargets: false
           name: Invoked Ability
@@ -254,6 +256,7 @@ info:
           - __typeName: ActivatedAbilityRelocateCreatureBehavior
             movementType: jump
           range: "4"
+          targetFilter: '((max(max(target.x - x, x - target.x), max(target.y - y, y - target.y))) <= 2) or (Retainer and (((max(max(0, max(Mentor.x - x, x - (Mentor.x + Mentor.TileSize - 1))), max(0, max(Mentor.y - y, y - (Mentor.y + Mentor.TileSize - 1))))) + (max(max(0, max(Mentor.x - target.x, target.x - (Mentor.x + Mentor.TileSize - 1))), max(0, max(Mentor.y - target.y, target.y - (Mentor.y + Mentor.TileSize - 1)))))) <= (max(max(target.x - x, x - target.x), max(target.y - y, y - target.y)))))'
           iconid: ui-icons/skills/1.png
           repeatTargets: false
           name: Invoked Ability
@@ -356,7 +359,7 @@ info:
           range: 1
           modifiers: []
           strain: []
-          conditionFormula: Has Attacker and Condition is grabbed and (Self.Distance(Attacker) <= 1)
+          conditionFormula: Has Attacker and Condition is grabbed and (Self.Distance(Attacker) <= 1) and not Friends(Self, Attacker)
           repeatTargets: false
           persistence: []
           hasManualVersion: true
@@ -394,7 +397,7 @@ info:
           range: 1
           modifiers: []
           strain: []
-          conditionFormula: Self.Distance(Attacker) <= 1
+          conditionFormula: Self.Distance(Attacker) <= 1 and not Friends(Self, Attacker)
           subjectRange: "1"
           persistence: []
           repeatTargets: false
@@ -444,6 +447,6 @@ parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
 artist: null
 ord: 1
 ctime: 1786137021524
-mtime: 1786402199000
+mtime: 1796816657446
 hidden: false
 id: 8075b9f5-2bec-41a3-9c69-ae53c9107f70
