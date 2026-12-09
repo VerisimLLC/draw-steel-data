@@ -98,6 +98,7 @@ info:
         CharacterFeature:eb4af70b-5da4-42e6-9284-0f83f05e5060: true
       guid: eb4af70b-5da4-42e6-9284-0f83f05e5060
       implementation: 3
+      implementationDetails: "Not test-cast. The once-per-turn use may refresh per round rather than per turn."
       modifiers:
       - name: Corruptive Phasing
         description: The unquiet spirit can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
@@ -153,7 +154,7 @@ info:
             resourceRefreshType: turn
             resourceid: 83731820-b002-4f24-8a47-10250be9873e
       - name: Corruptive Phasing
-        description: The ghost can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
+        description: The unquiet spirit can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
         __typeName: CharacterModifier
         attribute: 8e55aa4a-aae4-4df7-85b7-07ce1b93a6c9
         behavior: attribute
@@ -165,7 +166,7 @@ info:
         sourceguid: f492943e-a198-49cb-8715-3f704c13bea4
         value: 1
       - name: Corruptive Phasing
-        description: The ghost can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
+        description: The unquiet spirit can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
         __typeName: CharacterModifier
         behavior: movementtext
         color: green
@@ -231,15 +232,78 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
         filterTarget: Ongoing Effects has not "Spirit Meld"
-        ongoingEffect: 3fdfb157-027a-43e4-955b-264c82ba68d0
-        ongoingEffectCustom: 3fdfb157-027a-43e4-955b-264c82ba68d0
-      - __typeName: ActivatedAbilityPurgeEffectsBehavior
-        conditions: []
+        guid: 32df29f9-16d9-4dbb-9472-fefc6dc20ff3
+        promptText: Choose your mentor
+        customAbility:
+          name: Spirit Meld
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityClimbCreatureBehavior
+            guid: 53ccc78c-06ee-4258-89ca-2e2c632e38d6
+            operation: climb
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            applyto: caster
+            guid: e8a81ed2-9eb3-40af-aa84-8cfba2a61bb8
+            ongoingEffect: 3fdfb157-027a-43e4-955b-264c82ba68d0
+            ongoingEffectCustom: 3fdfb157-027a-43e4-955b-264c82ba68d0
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 44b656a3-625e-4a93-9ce6-988c3e8b3d8a
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetFilter: Target = Caster.Mentor
+          targetType: target
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
         filterTarget: Ongoing Effects has "Spirit Meld"
-        mode: effect
-        ongoingEffect: 3fdfb157-027a-43e4-955b-264c82ba68d0
+        guid: 4e57d9e5-7cbe-4cfc-adb6-41912db9bbcf
+        promptText: Choose a space adjacent to your mentor
+        customAbility:
+          name: Spirit Meld
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityClimbCreatureBehavior
+            guid: 249a67df-6f35-4f6d-91e4-51d266a76365
+            operation: dismount
+          - __typeName: ActivatedAbilityPurgeEffectsBehavior
+            applyto: caster
+            conditions: []
+            guid: e9a2ab9f-54bb-4889-a9b0-cc512d2aa0b4
+            mode: effect
+            ongoingEffect: 3fdfb157-027a-43e4-955b-264c82ba68d0
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 66920a03-443c-4434-9d37-3b0b7252607c
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          suppressMovementArrow: true
+          targetType: emptyspace
+          targeting: direct
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -248,7 +312,8 @@ info:
         saturation: 1
       guid: 728ebe37-5a23-44f8-a550-e92dd5079cbc
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 3
+      implementationDetails: "Enter: the spirit climbs onto its mentor and gains the Spirit Meld effect (moves with the mentor, can't be targeted or affected, can only use Spirit Meld to leave). Leave: the spirit lands on the nearest legal square, which is not always the square chosen. Test-cast 2026-12-09."
       modifiers: []
       numTargets: "1"
       persistence: []
@@ -280,6 +345,8 @@ info:
         saturation: 1
       guid: a37f6ec6-3f77-4660-bccc-0a6a7bd4ba7a
       iconid: ui-icons/skills/1.png
+      implementation: 4
+      implementationDetails: "Test-cast 2026-12-09."
       keywords:
         Magic: true
         Ranged: true
@@ -347,6 +414,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 04e4dcf2-2c75-4012-aaa6-038641364203
-mtime: 1796814416764
+mtime: 1796816657446
 ord: 15
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
