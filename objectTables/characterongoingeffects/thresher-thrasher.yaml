@@ -16,8 +16,7 @@ domains:
   CharacterOngoingEffect:441faa43-b719-40a0-ade2-43e11b5f344b: true
 guid: 441faa43-b719-40a0-ade2-43e11b5f344b
 iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-implementation: 2
-implementationDetails: Adjacent start-of-turn triggers are automated. Entry reactions use the granted ability until exact adjacency-entry events exist.
+implementation: 4
 modifiers:
 - name: Thresher Thrasher
   description: Until the end of the encounter, whenever a creature comes adjacent to a target or starts their turn there, the target can make a free strike against them.
@@ -133,11 +132,18 @@ modifiers:
     triggerPrompt: whenever a creature starts their turn adjacent to you, you can make a free strike against them.
     whenActive: combat
 - name: Thresher Thrasher
+  description: Until the end of the encounter, whenever a creature comes adjacent to a target or starts their turn there, the target can make a free strike against them.
   __typeName: CharacterModifier
-  activatedAbility:
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:441faa43-b719-40a0-ade2-43e11b5f344b: true
+  guid: 4ebaa5ff-ee33-4fa2-8385-153026bbdc5e
+  source: Ongoing Effect
+  sourceguid: 441faa43-b719-40a0-ade2-43e11b5f344b
+  triggeredAbility:
     name: Thresher Thrasher
-    description: When a creature enters adjacency, you may make a free strike against that creature.
-    __typeName: ActivatedAbility
+    description: ""
+    __typeName: TriggeredAbility
     abilityType: none
     actionResourceId: 5e551b7d-17fb-4099-a303-bafb3c146f98
     behaviors:
@@ -169,7 +175,7 @@ modifiers:
                 brightness: 1
                 hueshift: 0
                 saturation: 1
-              guid: 65db4263-3972-4684-9569-211495dd0530
+              guid: b394dee3-a673-417b-9f0e-9069af913106
               iconid: ui-icons/skills/1.png
               modifiers: []
               numTargets: "1"
@@ -180,7 +186,7 @@ modifiers:
             behavior: modifyability
             cannotModifyAction: true
             filterAbility: ability.Free Strike
-            guid: 79ba17f6-2607-412f-9936-1c93e9601f25
+            guid: fc3420ab-367e-418c-a421-aa4ca2c0f527
             modifyDescription: ""
             source: ""
         categorization: Hidden
@@ -189,7 +195,7 @@ modifiers:
           brightness: 1
           hueshift: 0
           saturation: 1
-        guid: 3d14cb7f-5eac-4d83-a49e-7f503450ba2a
+        guid: e1551e40-0b6f-44f6-8944-b89c4c15b5fa
         iconid: ui-icons/skills/1.png
         modifiers: []
         numTargets: "1"
@@ -205,19 +211,22 @@ modifiers:
       brightness: 1
       hueshift: 0
       saturation: 1
-    guid: 3e9ce07b-b209-4172-8245-2e42743f663c
+    domains:
+      CharacterOngoingEffect:441faa43-b719-40a0-ade2-43e11b5f344b: true
+    guid: 5290777b-4601-4362-9d16-8c8bf99f429f
     iconid: ui-icons/skills/1.png
-    implementation: 2
-    implementationDetails: Activate for the creature entering adjacency. Exact adjacency-entry detection needs Lua support.
+    mandatory: false
     modifiers: []
     numTargets: "1"
     range: 1
     repeatTargets: false
-    targetType: target
-  behavior: activated
-  guid: b8253f62-b0f3-4705-8345-44caa356c902
-  source: Trait
-  sourceguid: 441faa43-b719-40a0-ade2-43e11b5f344b
-mtime: 1788745365000
+    strain: []
+    subject: other
+    subjectRange: "1"
+    targetType: subject
+    trigger: enterwithinrange
+    triggerPrompt: A creature came adjacent to you. You can make a free strike against them.
+    whenActive: combat
+mtime: 1796815294431
 source: Ongoing Effect
 statusEffect: true

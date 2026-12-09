@@ -503,6 +503,12 @@ info:
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: 0
+        ongoingEffect: e708d0ba-c66b-4a46-9d48-a392a1b92017
+        ongoingEffectCustom: false
+        ongoingEffectSource: specific
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: standard
         applyto: caster
@@ -510,7 +516,7 @@ info:
         standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
         standardAbilityParams:
           distance: WalkingSpeed
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -521,8 +527,8 @@ info:
       guid: e80e5d59-4e33-40bd-8289-5e88d807dd40
       hasCustomIcon: true
       iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-      implementation: 2
-      implementationDetails: Movement is automated. Make a free strike against each creature that actually makes an opportunity attack during this movement; attacker identity tracking requires Lua support.
+      implementation: 3
+      implementationDetails: The free strike is offered against each creature who makes an opportunity attack against the deathrex until the end of their turn, not only during this move.
       keywords: []
       modifiers: []
       numTargets: 1
@@ -616,15 +622,12 @@ info:
         resourceRefreshType: encounter
         resourceid: 49fd7631-a9ea-43b0-a8ef-c6582b491c29
       villainAction: Villain Action 1
-    - name: 'Shed Some Skin '
+    - name: Shed Some Skin
       description: The deathrex shifts up to their speed, leaving behind a skin shed duplicate in the space that they started in. The duplicate has 10 Stamina, has no villain actions, shares the rest of the deathrex's characteristics, and takes their turn at the same time as the deathrex.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors:
-      - __typeName: ActivatedAbilitySummonBehavior
-        duplicateMode: false
-        monsterType: b1db52fd-9236-41d2-a011-860f1a55ed64
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         abilityType: standard
         applyto: caster
@@ -647,10 +650,16 @@ info:
           repeatTargets: false
           targetType: self
         invokeOnCaster: true
-        promptText: A shedskin duplicate has already been created, and now the Deathrex shifts up to their speed.
+        promptText: The deathrex shifts up to their speed. The shed skin duplicate appears in the space they leave.
         standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
         standardAbilityParams:
           distance: walking speed
+      - __typeName: ActivatedAbilitySummonBehavior
+        duplicateMode: false
+        monsterType: b1db52fd-9236-41d2-a011-860f1a55ed64
+        tweakAnchor: casterstart
+        tweakPlacement: true
+        tweakRadius: "0"
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -662,8 +671,7 @@ info:
       guid: 57738a1d-a466-4aa7-b906-6b16fb99ee5a
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 2
-      implementationDetails: Summons the 10-Stamina shedskin template and shifts the deathrex. Copying current characteristics, enforcing original-square placement, and automatic shared initiative require richer duplicate overrides. The Director must place and group the duplicate correctly.
+      implementation: 4
       keywords: []
       modifiers: []
       numTargets: 1
@@ -708,8 +716,7 @@ info:
       guid: 6c35709c-d299-4be2-885c-73a5934661d8
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 2
-      implementationDetails: Initial movement and adjacent start-of-turn free strikes are automated. Use the granted Thresher Thrasher ability when a creature enters adjacency; precise entry detection requires Lua support.
+      implementation: 4
       keywords:
         Area: true
       modifiers: []
@@ -773,6 +780,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b82d0114-7142-43f9-b431-21c8e0f4c8c6
-mtime: 1796622086950
+mtime: 1796815294431
 ord: 0
 parentFolder: 40714605-54b3-4a20-b782-f427973a5a25
