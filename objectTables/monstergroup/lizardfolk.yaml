@@ -37,8 +37,57 @@ maliceAbilities:
   abilityType: none
   actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
   behaviors:
-  - __typeName: ActivatedAbilityCreateObjectBehavior
-    objectid: a85283a8-4cc4-4c97-aad9-47a0f54c1862
+  - __typeName: ActivatedAbilityAuraBehavior
+    aliveafterdeath: true
+    duration: eoe
+    aura:
+      name: Net Trap
+      description: The first time an enemy steps into a square with a net trap, they make an Agility test. If the creature was unaware of the trap, they take a bane on the test.
+      __typeName: Aura
+      applyto: enemies
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 152b12f4-9bb0-43c3-a617-35e2519ae5ee
+      hideFromPlayers: true
+      modifiers: []
+      objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+      triggers:
+      - trigger: onenter
+        destroyaura: true
+        ability:
+          name: Net Trap
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityPowerRollBehavior
+            isTest: true
+            resistanceAttr: agl
+            resistanceRoll: true
+            roll: 2d10 + Agility
+            tiers:
+            - restrained (save ends)
+            - restrained (EoT)
+            - No effect
+          castImmediately: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 391d57bb-9d92-4069-9311-c740b0d2a198
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
   channeledResource: none
   display:
     bgcolor: "#ffffffff"
@@ -47,8 +96,8 @@ maliceAbilities:
     saturation: 1
   guid: 2fbcb4da-efc8-4544-a93f-efea82ed390e
   iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
-  implementation: 2
-  implementationDetails: Creates a one-use trap with an Agility test and restraint outcomes. The Director confirms enemy eligibility and applies a bane only for an unaware creature. Source-linked rescue maneuvers need Lua support.
+  implementation: 3
+  implementationDetails: The net is a one-use area that makes the first enemy to enter it roll the Agility test and applies the restrained result. The Director adds the bane for an unaware creature in the roll dialog. Freeing a creature restrained by the net as a maneuver is manual.
   keywords:
     Area: true
     Ranged: true
@@ -146,7 +195,7 @@ maliceAbilities:
   strain: []
   targetFilter: ""
   targetType: map
-mtime: 1796066933000
+mtime: 1796764626048
 sampleEncounters:
 - name: Marsh Hunters
   composition: Eight shellguard, eight tonguers, one scaletooth

@@ -90,7 +90,104 @@ maliceAbilities:
   behaviors:
   - __typeName: ActivatedAbilityCreateObjectBehavior
     objectid: 905466c6-57ab-4e3a-8769-deebb6318439
-    randomize: true
+    randomize: false
+    placement: area
+  - __typeName: ActivatedAbilityMacroBehavior
+    applyto: caster
+    macro: broadcast screenshake 0.5 0.8 14 90
+  - __typeName: ActivatedAbilityDamageBehavior
+    chatMessage: Unstable Terrain
+    damageType: untyped
+    roll: "5"
+    filterTarget: not Target.PassesPotency("A", 2)
+  - __typeName: ActivatedAbilityInvokeAbilityBehavior
+    abilityType: custom
+    applyto: caster
+    invokeOnCaster: true
+    promptText: Place the second stone.
+    customAbility:
+      name: Unstable Terrain
+      description: ""
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors:
+      - __typeName: ActivatedAbilityCreateObjectBehavior
+        objectid: 905466c6-57ab-4e3a-8769-deebb6318439
+        randomize: false
+        placement: area
+      - __typeName: ActivatedAbilityMacroBehavior
+        applyto: caster
+        macro: broadcast screenshake 0.5 0.8 14 90
+      - __typeName: ActivatedAbilityDamageBehavior
+        chatMessage: Unstable Terrain
+        damageType: untyped
+        roll: "5"
+        filterTarget: not Target.PassesPotency("A", 2)
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 1d1bb8aa-7c65-49c5-8eaa-bb58331e5e33
+      iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+      implementation: 4
+      keywords:
+        Area: true
+      modifiers: []
+      numTargets: "1"
+      persistence: []
+      range: "100"
+      repeatTargets: false
+      strain: []
+      targetType: cube
+      categorization: Hidden
+      radius: "4"
+      targetTextOverride: Each creature in the area
+      rangeTextOverride: 4 cube anywhere on the map
+  - __typeName: ActivatedAbilityInvokeAbilityBehavior
+    abilityType: custom
+    applyto: caster
+    invokeOnCaster: true
+    promptText: Place the third stone.
+    customAbility:
+      name: Unstable Terrain
+      description: ""
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors:
+      - __typeName: ActivatedAbilityCreateObjectBehavior
+        objectid: 905466c6-57ab-4e3a-8769-deebb6318439
+        randomize: false
+        placement: area
+      - __typeName: ActivatedAbilityMacroBehavior
+        applyto: caster
+        macro: broadcast screenshake 0.5 0.8 14 90
+      - __typeName: ActivatedAbilityDamageBehavior
+        chatMessage: Unstable Terrain
+        damageType: untyped
+        roll: "5"
+        filterTarget: not Target.PassesPotency("A", 2)
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 9d25a6ed-8e89-42e8-af08-0d7f44dcd040
+      iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+      implementation: 4
+      keywords:
+        Area: true
+      modifiers: []
+      numTargets: "1"
+      persistence: []
+      range: "100"
+      repeatTargets: false
+      strain: []
+      targetType: cube
+      categorization: Hidden
+      radius: "4"
+      targetTextOverride: Each creature in the area
+      rangeTextOverride: 4 cube anywhere on the map
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -99,11 +196,16 @@ maliceAbilities:
   guid: 3e0f0cb2-2167-4881-9aa1-90f9f3ba5112
   hasCustomIcon: true
   iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
-  implementation: 2
+  implementation: 4
+  implementationDetails: Each stone is placed by aiming a 4 cube; the stone fills its middle 2 x 2 squares and each creature in the rest of the cube with A<2 takes 5 damage. Place the stone where no creature stands. A creature next to two stones takes the damage twice.
+  keywords:
+    Area: true
   modifiers: []
-  numTargets: "3"
+  numTargets: "1"
   persistence: []
+  radius: "4"
   range: "100"
+  rangeTextOverride: 4 cube anywhere on the map
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "5"
@@ -112,13 +214,27 @@ maliceAbilities:
     docid: cc66844a-04d0-49a0-8687-65ef83b15363
     page: 56
   strain: []
-  targetType: emptyspace
+  targetTextOverride: Each creature in the area
+  targetType: cube
 - name: Ashen Clouds
   description: |
     Until the start of the chimera's next turn, all areas of the encounter map are shrouded in a thick cloud of ash. All creatures and objects on the map have concealment that the chimera ignores. Additionally, each enemy in the cloud who has I<1 has line of effect only within 3 squares. The potency of this feature increases by 1 each time it's used.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    applyto: all_creatures
+    duration: 1
+    durationUntilEndOfTurn: false
+    filterTarget: not Friends(Target, Caster) and not Target.PassesPotency("I", 1 + Caster.Stacks("Ashen Clouds Uses"))
+    ongoingEffect: ee6a7c75-a7c4-4528-974a-39cc69902eb0
+    ongoingEffectCustom: false
+    ongoingEffectSource: specific
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    applyto: caster
+    duration: eoe
+    ongoingEffect: d3a990d6-78c7-4a3e-9d85-11584ebe92df
+    ongoingEffectCustom: false
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -127,7 +243,8 @@ maliceAbilities:
   guid: a482f113-dfdb-41cd-a9c4-1ce29de95d50
   hasCustomIcon: true
   iconid: e1fd5b75-e4a2-49c4-905b-e15ea6528d70
-  implementation: 1
+  implementation: 2
+  implementationDetails: Enemies who fail the Intuition potency have line of effect only within 3 squares, and the potency rises by 1 each time this is used in the encounter. The limit ends at the start of the chimera's first turn next round, not its second turn this round. Manual - the map-wide concealment that the chimera ignores.
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -137,5 +254,5 @@ maliceAbilities:
   resourceNumber: "7"
   strain: []
   targetType: self
-mtime: 1796066933000
+mtime: 1796764669456
 traits: []

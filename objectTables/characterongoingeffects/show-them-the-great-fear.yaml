@@ -1,0 +1,75 @@
+id: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
+name: Show Them the Great Fear
+description: Your speed is doubled and you can automatically climb at full speed while moving. When you strike a target who has I<1, they are frightened (save ends) and must move their speed in a straight line away from you.
+_table: characterOngoingEffects
+__typeName: CharacterOngoingEffect
+association: []
+buffType: buff
+ctime: 1796780943001
+custom: true
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+domains:
+  CharacterOngoingEffect:8c0d0192-2f40-4ce9-af72-7bd3a106f896: true
+guid: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
+iconid: ui-icons/skills/1.png
+modifiers:
+- name: Show Them the Great Fear
+  description: Your speed is doubled.
+  __typeName: CharacterModifier
+  attribute: speed
+  behavior: attribute
+  guid: 53dfdda9-569f-4f20-ae74-7742cec2b688
+  source: Ongoing Effect
+  sourceguid: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
+  value: Walking Speed
+- name: Show Them the Great Fear
+  description: You can automatically climb at full speed while moving.
+  __typeName: CharacterModifier
+  attribute: climb
+  behavior: attribute
+  guid: 2c75a12a-f92c-41c1-aac9-08cd90363054
+  operation: max
+  source: Ongoing Effect
+  sourceguid: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
+  value: 1
+- name: Show Them the Great Fear
+  description: When you strike a target who has I<1, they are frightened (save ends) and must move their speed in a straight line away from you.
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:8c0d0192-2f40-4ce9-af72-7bd3a106f896: true
+  guid: 3a16df14-58d5-4b22-839c-59556a37d9e2
+  sourceguid: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
+  triggeredAbility:
+    name: Show Them the Great Fear
+    description: ""
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+      guid: 0b79c7b3-834f-473a-a84e-a9f2bbe99b67
+      rule: frightened (save ends); push {Target.Movement Speed} ignoring stability
+    castImmediately: true
+    conditionFormula: Keywords has "Strike" and not Target.PassesPotency("I", 1)
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: 124fb392-b7cd-46db-8cb8-975093586573
+    iconid: ui-icons/skills/1.png
+    mandatory: true
+    numTargets: "1"
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetFilter: ""
+    targetType: target
+    trigger: dealdamage
+    whenActive: combat
+mtime: 1796780943001
+source: Ongoing Effect

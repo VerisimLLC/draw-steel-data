@@ -1,6 +1,6 @@
 id: e7c1ccbb-8c55-4e48-96bf-0cc4c0bc7c07
 name: Punishing Regrowth
-description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf’s strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
+description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf's strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
 _table: characterOngoingEffects
 __typeName: CharacterOngoingEffect
 association: []
@@ -16,7 +16,7 @@ hiddenFromEnemies: true
 iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
 modifiers:
 - name: Punishing Regrowth
-  description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf’s strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
+  description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf's strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
   __typeName: CharacterModifier
   activationCondition: true
   behavior: power
@@ -27,66 +27,56 @@ modifiers:
   source: Ongoing Effect
   sourceguid: e7c1ccbb-8c55-4e48-96bf-0cc4c0bc7c07
 - name: Punishing Regrowth
-  description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf’s strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
+  description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf's strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
   __typeName: CharacterModifier
   activationCondition: true
+  addText: slide 2
+  applyToFreeStrikes: true
   behavior: power
-  customTrigger:
-    name: Punishing Regrowth
-    description: Wode Elf strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf’s strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
-    __typeName: TriggeredAbility
-    abilityType: none
-    behaviors:
-    - __typeName: ActivatedAbilityInvokeAbilityBehavior
-      abilityType: standard
-      applyto: targets
-      autoTarget: false
-      customAbility:
-        name: Invoked Ability
-        description: ""
-        __typeName: ActivatedAbility
-        abilityType: none
-        behaviors: []
-        display:
-          bgcolor: "#ffffffff"
-          brightness: 1
-          hueshift: 0
-          saturation: 1
-        guid: 5956c484-b36a-43c5-9593-d1e073871639
-        iconid: ui-icons/skills/1.png
-        modifiers: []
-        numTargets: "1"
-        range: 1
-        repeatTargets: false
-        targetType: self
-      standardAbility: 21f855e5-cef6-46a9-96aa-976d1ac35a6c
-      standardAbilityParams:
-        range: "2"
-    display:
-      bgcolor: "#ffffffff"
-      brightness: 1
-      hueshift: 0
-      saturation: 1
-    guid: 2adbf1a1-48b7-496f-95f6-cb4d177f20b1
-    iconid: ui-icons/skills/1.png
-    mandatory: false
-    modifierCustomTrigger: true
-    modifiers: []
-    numTargets: "1"
-    persistence: []
-    range: 1
-    repeatTargets: false
-    strain: []
-    targetType: abilitytarget
-    trigger: d20roll
-    triggerPrompt: "Punishing Regrowth Malice Ability: You may slide the target an additional 2 squares."
   guid: bc900737-8582-48d8-ae90-d526906ca097
-  hasCustomTrigger: true
   keywords:
     Strike: true
   modtype: none
   rollType: ability_power_roll
   source: Ongoing Effect
   sourceguid: e7c1ccbb-8c55-4e48-96bf-0cc4c0bc7c07
-mtime: 1769685436677
+- name: Punishing Regrowth
+  description: Until the end of the round, each wode elf gains an edge on abilities, and their strikes can slide a target up to 2 squares in addition to their usual effects. If a strike already imposes forced movement, this slide happens after that forced movement. A creature force moved by a wode elf's strike who ends this forced movement in difficult terrain is restrained until the end of their next turn.
+  __typeName: CharacterModifier
+  behavior: trigger
+  guid: eb799589-ab8c-4dee-ad2c-52e6dd3552e8
+  source: Ongoing Effect
+  sourceguid: e7c1ccbb-8c55-4e48-96bf-0cc4c0bc7c07
+  triggeredAbility:
+    name: Punishing Regrowth
+    description: ""
+    __typeName: TriggeredAbility
+    abilityFilters: []
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+      filterTarget: ""
+      rule: restrained (EoT)
+    conditionFormula: Strike and HasAttacker and (Attacker = Self) and Subject.In Difficult Terrain
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: 25087da1-dbc8-4f5b-9dc9-97a1a937143e
+    iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    subject: enemy
+    subjectRange: ""
+    targetType: subject
+    trigger: forcemove
+    triggerPrompt: Restrain the creature force moved into difficult terrain
+    whenActive: always
+mtime: 1796783310703
 source: Ongoing Effect

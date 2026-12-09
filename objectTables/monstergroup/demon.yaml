@@ -145,7 +145,8 @@ maliceAbilities:
     saturation: 1
   guid: 8f82a06b-055e-4775-967d-47466410de95
   iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
-  implementation: 1
+  implementation: 3
+  implementationDetails: Ignoring difficult terrain, moving through solid matter and not provoking opportunity attacks are automated until the start of the demon's next turn. If the demon ends their turn inside solid matter, the Director moves them back to the space from which they entered it.
   minLevel: 4
   modifiers: []
   numTargets: "1"
@@ -163,7 +164,58 @@ maliceAbilities:
     One demon acting this turn expels blight -- digested soul juice -- onto the ground around them in a 3 burst that lingers until the start of their next turn. Any enemy who enters the area or starts their turn there takes 6 corruption damage, and has a double bane on power rolls until the start of their next turn.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityAuraBehavior
+    aliveafterdeath: true
+    aura:
+      name: Seeping Blight
+      description: Any enemy who enters the area or starts their turn there takes 6 corruption damage, and has a double bane on power rolls until the start of their next turn.
+      __typeName: Aura
+      applyto: enemies
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 21223da4-1d7b-4fbc-9a2b-cd9397b1741e
+      implementation: 4
+      modifiers: []
+      objectid: b7cbb1bf-6ed4-40b8-b1c9-ce091f24f651
+      source: Demon Malice
+      triggers:
+      - ability:
+          name: Seeping Blight
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDamageBehavior
+            damageType: corruption
+            roll: "6"
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: 1
+            ongoingEffect: 2378b77e-dc66-4f7b-9851-ba4365a4d969
+            ongoingEffectCustom: false
+          castImmediately: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 65321156-9b07-41e2-9747-30b842f7cfe3
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          radius: 0
+          range: 5
+          repeatTargets: false
+          silent: true
+          strain: []
+          targetType: self
+          trigger: onenter
+        trigger: onenter
+    duration: nextturn
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -171,19 +223,19 @@ maliceAbilities:
     saturation: 1
   guid: b7641a96-4536-445a-9468-14c2e6a257ad
   iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
-  implementation: 1
+  implementation: 4
   minLevel: 7
   modifiers: []
   numTargets: "1"
+  objectTarget: false
   persistence: []
-  range: 1
+  range: "3"
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: 5
-  selfTarget: true
   strain: []
   targetFilter: ""
-  targetType: map
+  targetType: all
 - name: Soul Flense
   description: |
     One demon acting this turn unleashes their pent-up agony and pain on every non-demon in a 5 burst. Each target makes a Presence test.
@@ -193,7 +245,15 @@ maliceAbilities:
     Effect: The demon removes all conditions and effects on themself that can be ended by a saving throw, and transfers all those effects to each creature soul flensed this way.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityPowerRollBehavior
+    resistanceAttr: prs
+    resistanceRoll: true
+    roll: 2d10 + Presence
+    tiers:
+    - 10 corruption damage; the target is soul flensed
+    - The target is soul flensed
+    - No effect
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -201,18 +261,19 @@ maliceAbilities:
     saturation: 1
   guid: d5a7c63b-7cc8-4222-8cfd-3687bf28b117
   iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
-  implementation: 1
+  implementation: 2
+  implementationDetails: The Presence test and the tier 1 damage are automated. The Director removes the demon's save-ends conditions and effects and applies them to each soul flensed target.
   minLevel: 10
   modifiers: []
   numTargets: "1"
+  objectTarget: false
   persistence: []
-  range: 1
+  range: "5"
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: 7
-  selfTarget: true
   strain: []
-  targetFilter: ""
-  targetType: map
-mtime: 1796066933000
+  targetFilter: not (target.Keywords has "Demon")
+  targetType: all
+mtime: 1796764700299
 traits: []

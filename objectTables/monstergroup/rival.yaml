@@ -40,7 +40,7 @@ maliceAbilities:
     saturation: 1
   guid: a2198cd2-2630-4fbe-a554-76c122f29823
   iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
-  implementation: 1
+  implementation: 4
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -187,18 +187,117 @@ maliceAbilities:
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "7"
+  selfTarget: true
   sourceReference:
     __typeName: SourceReference
     docid: cc66844a-04d0-49a0-8687-65ef83b15363
     page: 232
   strain: []
-  targetFilter: ""
-  targetType: self
+  targetFilter: target.keywords has "Rival"
+  targetType: map
 - name: Coordinated Takedown
   description: Each rival moves up to their speed and uses a main action or maneuver that doesn't cost Malice.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityInvokeAbilityBehavior
+    customAbility:
+      name: Invoked Ability
+      description: ""
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 3ab3d33f-70cc-4ea7-989f-a017e73f8075
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        invokeOnCaster: true
+        standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: custom
+        applyto: caster
+        customAbility:
+          name: Coordinated Takedown
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityAugmentedAbilityBehavior
+            guid: 4bec3a46-1a19-4ae7-912d-95afe993747d
+            modifier:
+              name: Coordinated Takedown
+              description: ""
+              __typeName: CharacterModifier
+              ability:
+                name: New Ability
+                description: ""
+                __typeName: ActivatedAbility
+                abilityModification: true
+                abilityType: none
+                behaviors: []
+                display:
+                  bgcolor: "#ffffffff"
+                  brightness: 1
+                  hueshift: 0
+                  saturation: 1
+                guid: ca6c1e94-65b3-4973-b071-b697aa89af37
+                iconid: ui-icons/skills/1.png
+                modifiers: []
+                numTargets: "1"
+                range: 1
+                repeatTargets: false
+                targetType: self
+              attributes: []
+              behavior: modifyability
+              cannotModifyAction: true
+              filterAbility: (Ability.Action or Ability.Maneuver) and Ability.MaliceCost = 0 and not Ability.Trigger
+              guid: e306b5c0-652f-4472-9c30-ccba9b7d37c8
+              modifyDescription: ""
+              source: ""
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: dee755a7-17f5-440e-a869-1bddcff8972e
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        runOnController: true
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: f3de0264-f8c1-45e2-97cc-248e0a4c3b66
+      iconid: ui-icons/skills/1.png
+      modifiers: []
+      numTargets: "1"
+      persistence: []
+      range: 1
+      repeatTargets: false
+      strain: []
+      targetType: self
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -206,7 +305,8 @@ maliceAbilities:
     saturation: 1
   guid: 72d812e5-ae02-47af-ac83-71a4eba15ebc
   iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
-  implementation: 1
+  implementation: 4
+  implementationDetails: Each rival moves, then picks a main action or maneuver with no Malice cost.
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -214,8 +314,10 @@ maliceAbilities:
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "10"
+  selfTarget: true
   strain: []
-  targetType: self
+  targetFilter: target.keywords has "Rival"
+  targetType: map
 - name: Check Out Our Loot 3 Cube
   description: "One rival pulls out a magic consumable and hurls it, targeting a 3 cube within 10 squares of them. Each enemy in the area makes an Agility test. The rival chooses a damage type and a condition for the outcome of the test from one of the following pairs: sonic damage and dazed, poison damage and weakened, or fire damage and frightened."
   __typeName: MaliceAbility
@@ -284,5 +386,5 @@ maliceAbilities:
   strain: []
   targetAllegiance: enemy
   targetType: cube
-mtime: 1796066933000
+mtime: 1796764755336
 traits: []

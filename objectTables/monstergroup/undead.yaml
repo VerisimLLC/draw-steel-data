@@ -341,7 +341,99 @@ maliceAbilities:
     Until the end of the round, whenever an undead is reduced to 0 Stamina, they deal 8 corruption damage to each enemy within 3 squares of them.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityAuraBehavior
+    aliveafterdeath: true
+    aura:
+      name: Necrotic Rupture
+      description: ""
+      __typeName: Aura
+      applyto: all
+      creatureFilter: Keywords has "Undead"
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 0c5f0980-1d2a-4378-a7a5-34103051fa3e
+      implementation: 4
+      modifiers:
+      - name: Necrotic Rupture
+        description: When this undead is reduced to 0 Stamina, they deal 8 corruption damage to each enemy within 3 squares of them.
+        __typeName: CharacterModifier
+        behavior: trigger
+        guid: 5b4eaab1-f46f-401c-88f0-f160006aa6d9
+        source: Aura
+        sourceguid: 0c5f0980-1d2a-4378-a7a5-34103051fa3e
+        triggeredAbility:
+          name: Necrotic Rupture
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDamageBehavior
+            chatMessage: Necrotic Rupture
+            damageType: corruption
+            roll: "8"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 47fddea8-3a0a-46e0-bfcd-4291f86278ed
+          iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          objectTarget: false
+          persistence: []
+          range: "3"
+          repeatTargets: false
+          strain: []
+          targetAllegiance: enemy
+          targetType: all
+          trigger: zerohitpoints
+          triggerPrompt: When this undead is reduced to 0 Stamina, they deal 8 corruption damage to each enemy within 3 squares of them.
+      - name: Necrotic Rupture (Minion)
+        description: When this undead is reduced to 0 Stamina, they deal 8 corruption damage to each enemy within 3 squares of them.
+        __typeName: CharacterModifier
+        behavior: trigger
+        guid: 8d2f6c1e-3b7a-4e59-9f04-6a1c2e7b9d35
+        source: Aura
+        sourceguid: 0c5f0980-1d2a-4378-a7a5-34103051fa3e
+        triggeredAbility:
+          name: Necrotic Rupture
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDamageBehavior
+            chatMessage: Necrotic Rupture
+            damageType: corruption
+            roll: "8"
+          conditionFormula: Minion
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 2e9b7d41-5c86-4a3f-b1e0-7f4d9c2a6b18
+          iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          objectTarget: false
+          persistence: []
+          range: "3"
+          repeatTargets: false
+          strain: []
+          targetAllegiance: enemy
+          targetType: all
+          trigger: creaturedeath
+          triggerPrompt: When this undead is reduced to 0 Stamina, they deal 8 corruption damage to each enemy within 3 squares of them.
+      objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+      triggers: []
+    duration: endround
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -349,7 +441,8 @@ maliceAbilities:
     saturation: 1
   guid: fe24e33d-d354-459c-8ea0-bc455b106df7
   iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
-  implementation: 1
+  implementation: 4
+  implementationDetails: Places an invisible map-wide aura until the end of the round; any undead reduced to 0 Stamina while it lasts deals 8 corruption damage to each enemy within 3 squares.
   minLevel: 7
   modifiers: []
   numTargets: "1"
@@ -374,8 +467,60 @@ maliceAbilities:
     - Tier 3 (17+): 5 corruption damage
     Effect: A target who has fewer Recoveries than they would lose is also weakened (save ends). This ability can't be used by a minion.
   __typeName: MaliceAbility
+  abilityFilters:
+  - formula: not Minion
+    reason: Cannot be used by a minion
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityPowerRollBehavior
+    filterTarget: ""
+    resistanceAttr: mgt
+    resistanceRoll: true
+    roll: 2d10 + Might
+    tiers:
+    - 10 corruption damage; the target loses 2 Recoveries
+    - 8 corruption damage; the target loses 1 Recovery
+    - 5 corruption damage
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    applyto: targets
+    duration: save_ends
+    filterTarget: Target.Recoveries Available to Spend < 2
+    ongoingEffect: b9b52786-292c-4dad-9ac0-247bbfa77662
+    ongoingEffectCustom: false
+    tiersSelected:
+    - 1
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    applyto: targets
+    duration: save_ends
+    filterTarget: Target.Recoveries Available to Spend < 1
+    ongoingEffect: b9b52786-292c-4dad-9ac0-247bbfa77662
+    ongoingEffectCustom: false
+    tiersSelected:
+    - 2
+  - __typeName: ActivatedAbilityReplenishBehavior
+    applyto: targets
+    filterTarget: Target.Recoveries Available to Spend = 1
+    mode: expend
+    quantity: "1"
+    resourceid: 5bd90f9b-46be-4cf2-8ca6-a96430d62949
+    tiersSelected:
+    - 1
+  - __typeName: ActivatedAbilityReplenishBehavior
+    applyto: targets
+    filterTarget: Target.Recoveries Available to Spend >= 2
+    mode: expend
+    quantity: "2"
+    resourceid: 5bd90f9b-46be-4cf2-8ca6-a96430d62949
+    tiersSelected:
+    - 1
+  - __typeName: ActivatedAbilityReplenishBehavior
+    applyto: targets
+    filterTarget: Target.Recoveries Available to Spend >= 1
+    mode: expend
+    quantity: "1"
+    resourceid: 5bd90f9b-46be-4cf2-8ca6-a96430d62949
+    tiersSelected:
+    - 2
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -383,22 +528,22 @@ maliceAbilities:
     saturation: 1
   guid: 1fe018ee-2c3d-4c34-88ae-50d6ae809644
   iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
-  implementation: 1
+  implementation: 4
+  implementationDetails: Each enemy within 5 squares makes the Might test; damage, Recovery loss and weakened (save ends) for a target with too few Recoveries apply by tier. Minions can't use it.
   minLevel: 10
   modifiers: []
   numTargets: "1"
   persistence: []
-  range: 1
+  range: "5"
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: 7
-  selfTarget: true
   sourceReference:
     __typeName: SourceReference
     docid: cc66844a-04d0-49a0-8687-65ef83b15363
     page: 273
   strain: []
-  targetFilter: ""
-  targetType: map
-mtime: 1796066933000
+  targetAllegiance: enemy
+  targetType: all
+mtime: 1796773375406
 traits: []

@@ -510,20 +510,90 @@ maliceAbilities:
   behaviors:
   - __typeName: ActivatedAbilityPowerRollBehavior
     applyto: targets
-    filterTarget: ""
+    filterTarget: not Friends(Caster, Target)
     roll: 2d10 + Highest Characteristic
     tiers:
     - 7 psychic damage
     - 11 psychic damage; P<4 frightened (save ends)
     - 14 psychic damage; P<5 frightened (save ends)
+  - __typeName: ActivatedAbilityPurgeEffectsBehavior
+    applyto: targets
+    conditions: []
+    filterTarget: Friends(Caster, Target)
+    mode: conditions_and_effects
+    purgeType: all
+    targetDuration: save|eot
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    applyto: targets
+    duration: end_of_next_turn
+    filterTarget: Friends(Caster, Target) and not Target.Your Turn
+    ongoingEffect: cffb52f1-a0e9-46e5-8217-e8cc4ee529c4
+    ongoingEffectCustom: cffb52f1-a0e9-46e5-8217-e8cc4ee529c4
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    applyto: targets
+    duration: end_of_next_turn_from_turnstart
+    filterTarget: Friends(Caster, Target) and Target.Your Turn
+    ongoingEffect: cffb52f1-a0e9-46e5-8217-e8cc4ee529c4
+    ongoingEffectCustom: cffb52f1-a0e9-46e5-8217-e8cc4ee529c4
+  - __typeName: ActivatedAbilityInvokeAbilityBehavior
+    abilityType: standard
+    applyto: targets
+    customAbility:
+      name: Invoked Ability
+      description: ""
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors: []
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: ccda3bd2-e1ac-432f-bede-ecdb7de03559
+      iconid: ui-icons/skills/1.png
+      modifiers: []
+      numTargets: "1"
+      range: 1
+      repeatTargets: false
+      targetType: self
+    filterTarget: Friends(Caster, Target)
+    promptText: Shift up to your speed
+    standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+    standardAbilityParams:
+      distance: movement speed
+  - __typeName: ActivatedAbilityInvokeAbilityBehavior
+    abilityType: standard
+    applyto: targets
+    customAbility:
+      name: Invoked Ability
+      description: ""
+      __typeName: ActivatedAbility
+      abilityType: none
+      behaviors: []
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      guid: 42411839-4664-4b33-bef6-a64fc2c613a0
+      iconid: ui-icons/skills/1.png
+      modifiers: []
+      numTargets: "1"
+      range: 1
+      repeatTargets: false
+      targetType: self
+    filterTarget: Friends(Caster, Target)
+    promptText: Make a free strike
+    standardAbility: 6ff06550-b5f4-4259-8146-57f377d16dd9
   display:
     bgcolor: "#ffffffff"
     brightness: 1
     hueshift: 0
     saturation: 1
+  forceCasterTarget: true
   guid: 619304c6-03a2-4f76-81fb-05c67699c5ee
   iconid: bc90bb09-9e3c-46d4-bf16-0e5c0134dbf8
-  implementation: 2
+  implementation: 4
   keywords:
     Area: true
     Magic: true
@@ -537,12 +607,11 @@ maliceAbilities:
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: 7
-  selfTarget: true
   strain: []
-  targetAllegiance: enemy
-  targetFilter: ""
+  targetFilter: Enemy or Keywords has "War Dog"
+  targetTextOverride: Each enemy in the area
   targetType: all
-mtime: 1795838115000
+mtime: 1796783310703
 sampleEncounters:
 - name: Camp Patrol
   composition: Eight conscripts, eight sharpshooters, one eviscerite, one crucibite

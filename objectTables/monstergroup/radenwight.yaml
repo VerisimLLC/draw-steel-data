@@ -36,51 +36,24 @@ maliceAbilities:
     - Tier 3 (17+): 13 damage; push 5, taunted (EoT)
     Effect: If the target is wearing clothing covering the lower half of their body, they must use a maneuver once to pull that clothing up before they can move. This ability can't be used by a minion.
   __typeName: MaliceAbility
+  abilityFilters:
+  - formula: not Minion
+    reason: This ability can't be used by a minion.
   abilityType: none
+  actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
   behaviors:
-  - __typeName: ActivatedAbilityInvokeAbilityBehavior
-    customAbility:
-      name: Trouser Cut
-      description: If the target is wearing clothing covering the lower half of their body, they must use a maneuver once to pull that clothing up before they can move.
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        guid: a889c511-c84d-467c-af5e-773e1f1f1b45
-        roll: 2d10 + 2
-        tiers:
-        - 7 damage; push 3
-        - 10 damage; push 3; taunted (EoT)
-        - 13 damage; push 5; taunted (EoT)
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        modesSelected:
-        - 1
-        ongoingEffect: 9d02f1df-cf11-408e-b972-55751f036a40
-        ongoingEffectCustom: 9d02f1df-cf11-408e-b972-55751f036a40
-      disableSplitIntoMeleeAndRanged: true
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      guid: 7fa8d039-3fcc-475b-965b-da046561e597
-      iconid: ui-icons/skills/1.png
-      keywords:
-        Melee: true
-        Strike: true
-        Weapon: true
-      modeList:
-      - text: Target Is Wearing Clothes
-      - text: Target No Clothes
-      modifiers: []
-      multipleModes: true
-      numTargets: "1"
-      persistence: []
-      range: 1
-      repeatTargets: false
-      strain: []
-      targetType: target
-    invokeOnCaster: false
+  - __typeName: ActivatedAbilityPowerRollBehavior
+    guid: a889c511-c84d-467c-af5e-773e1f1f1b45
+    roll: 2d10 + 2
+    tiers:
+    - 7 damage; push 3
+    - 10 damage; push 3; taunted (EoT)
+    - 13 damage; push 5; taunted (EoT)
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: eoe
+    modesSelected:
+    - 1
+    ongoingEffect: 9d02f1df-cf11-408e-b972-55751f036a40
   disableSplitIntoMeleeAndRanged: true
   display:
     bgcolor: "#ffffffff"
@@ -89,22 +62,25 @@ maliceAbilities:
     saturation: 1
   guid: dfa284b4-4f33-4a69-b770-900c60353b46
   iconid: ui-icons/skills/1.png
-  implementation: 1
+  implementation: 4
   keywords:
     Melee: true
     Strike: true
     Weapon: true
+  modeList:
+  - text: Target Is Wearing Clothes
+  - text: Target No Clothes
   modifiers: []
+  multipleModes: true
   numTargets: "1"
   objectTarget: false
   persistence: []
-  range: ""
+  range: 1
   rangeTextOverride: ""
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "3"
   strain: []
-  targetFilter: not Minion and target.Keywords has "Radenwight"
   targetType: target
 - name: Rat Race
   description: Each radenwight in the encounter shifts up to their speed. If a radenwight ends this shift adjacent to one or more radenwights, they can make a melee free strike against each enemy adjacent to them.
@@ -136,15 +112,18 @@ maliceAbilities:
     promptText: 'Each radenwight in the encounter shifts up to their speed. '
     standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
     standardAbilityParams:
-      distance: "<<Movement Speed>>"
+      distance: "<<Target.Movement Speed>>"
   - __typeName: ActivatedAbilityInvokeAbilityBehavior
-    abilityType: standard
     customAbility:
-      name: Invoked Ability
+      name: Rat Race Free Strike
       description: ""
       __typeName: ActivatedAbility
       abilityType: none
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityDamageBehavior
+        chatMessage: Rat Race Free Strike
+        roll: Free Strike Damage
+      castImmediately: true
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -152,13 +131,21 @@ maliceAbilities:
         saturation: 1
       guid: 68a7b6f4-8ea9-4585-8a76-7eaaf7f1ec70
       iconid: ui-icons/skills/1.png
+      keywords:
+        Melee: true
+        Strike: true
+        Weapon: true
       modifiers: []
       numTargets: "1"
+      objectTarget: false
+      persistence: []
       range: 1
       repeatTargets: false
-      targetType: self
+      strain: []
+      targetAllegiance: enemy
+      targetType: all
+    filterTarget: Target.Count Nearby Friends(1, "Radenwight") > 0
     promptText: If a radenwight ends this shift adjacent to one or more radenwights, they can make a melee free strike against each enemy adjacent to them.
-    standardAbility: 0a68f64c-67f7-4279-9741-38aedaab7029
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -166,7 +153,7 @@ maliceAbilities:
     saturation: 1
   guid: 28bf86af-9fff-49f7-a101-2ea23b3b215a
   iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
-  implementation: 3
+  implementation: 4
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -202,5 +189,5 @@ maliceAbilities:
   repeatTargets: false
   strain: []
   targetType: self
-mtime: 1796066933000
+mtime: 1796775702307
 traits: []

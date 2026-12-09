@@ -1,6 +1,6 @@
 id: 779d685d-cc4f-4a58-825b-03a3aea18333
 name: Calling the Shots
-description: ""
+description: Until the end of the round, whenever a rival uses an ability against an enemy, each other rival adjacent to that enemy can make a free strike against them.
 _table: characterOngoingEffects
 __typeName: CharacterOngoingEffect
 association: []
@@ -27,8 +27,11 @@ modifiers:
     description: ""
     __typeName: TriggeredAbility
     abilityType: none
-    behaviors: []
-    conditionFormula: 'target.keywords has "Rival" '
+    behaviors:
+    - __typeName: ActivatedAbilityDamageBehavior
+      chatMessage: Calling the Shots Free Strike
+      roll: Free Strike Damage
+    conditionFormula: Attacker.Keywords has "Rival" and (not Target.Is Friend(Self)) and Self.Distance(Target) <= 1 and (not Used Ability.Trigger)
     display:
       bgcolor: "#ffffffff"
       brightness: 1
@@ -42,9 +45,11 @@ modifiers:
     range: 1
     repeatTargets: false
     strain: []
-    subject: self
-    targetType: self
-    trigger: losehitpoints
+    mandatory: false
+    subject: allies
+    targetType: target
+    trigger: targetwithability
+    triggerPrompt: Free strike the enemy another rival used an ability against.
     whenActive: combat
-mtime: 1786588420000
+mtime: 1796779389039
 source: Ongoing Effect

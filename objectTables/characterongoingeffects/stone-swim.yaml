@@ -1,0 +1,108 @@
+id: 4f96fff1-1835-43f1-aeff-852638591f73
+name: Stone Swim
+description: The basilisk can burrow, including through stone, and has damage immunity 2 while underground. At the start of its turn this ends unless the Director spends 1 Malice.
+_table: characterOngoingEffects
+__typeName: CharacterOngoingEffect
+association: []
+buffType: buff
+ctime: 1796787760470
+custom: true
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+guid: 4f96fff1-1835-43f1-aeff-852638591f73
+iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
+implementation: 4
+modifiers:
+- name: Stone Swim
+  description: The basilisk can burrow.
+  __typeName: CharacterModifier
+  attribute: burrow
+  behavior: attribute
+  guid: 8fc59f20-c762-4989-bdfd-001b0d1891b6
+  source: Ongoing Effect
+  sourceguid: 4f96fff1-1835-43f1-aeff-852638591f73
+  value: 1
+- name: Stone Swim
+  description: Damage immunity 2 while underground.
+  __typeName: CharacterModifier
+  behavior: resistance
+  filterCondition: Movement Type = "burrow" and Distance Below Ground > 0
+  guid: 904a2000-858f-4aa2-ae51-881feeeb52cf
+  resistances:
+  - __typeName: ResistanceEntry
+    apply: Damage Reduction
+    damageType: all
+    dr: "2"
+  source: Ongoing Effect
+  sourceguid: 4f96fff1-1835-43f1-aeff-852638591f73
+- name: Stone Swim
+  description: At the start of the basilisk's turn, Stone Swim ends unless the Director spends 1 Malice.
+  __typeName: CharacterModifier
+  behavior: trigger
+  guid: e3ee8220-a163-4563-91db-3ea4f38612dc
+  source: Ongoing Effect
+  sourceguid: 4f96fff1-1835-43f1-aeff-852638591f73
+  triggeredAbility:
+    name: Stone Swim
+    description: ""
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityPurgeEffectsBehavior
+      applyto: caster
+      conditions: []
+      mode: effect
+      ongoingEffect: 4f96fff1-1835-43f1-aeff-852638591f73
+    - __typeName: ActivatedAbilityInvokeAbilityBehavior
+      abilityType: custom
+      applyto: caster
+      customAbility:
+        name: Keep Burrowing
+        description: Spend 1 Malice to keep burrowing until the start of the basilisk's next turn.
+        __typeName: ActivatedAbility
+        abilityType: none
+        behaviors:
+        - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+          ongoingEffect: 4f96fff1-1835-43f1-aeff-852638591f73
+          ongoingEffectCustom: false
+        categorization: Hidden
+        display:
+          bgcolor: "#ffffffff"
+          brightness: 1
+          hueshift: 0
+          saturation: 1
+        guid: f475dfbd-ad6b-4828-a792-0e273c41bab0
+        iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
+        implementation: 4
+        modifiers: []
+        numTargets: "1"
+        range: 1
+        repeatTargets: false
+        resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+        resourceNumber: "1"
+        targetType: self
+      invokeOnCaster: true
+      promptText: Spend 1 Malice to keep burrowing?
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: f3f4292d-6039-4287-a6ad-cf0763225364
+    iconid: 3cfaa0fb-fa04-4b54-b082-6c5fdb72f21e
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+    trigger: beginturn
+    triggerPrompt: Stone Swim ends unless you spend 1 Malice
+    whenActive: always
+mtime: 1796787760470
+source: Ongoing Effect

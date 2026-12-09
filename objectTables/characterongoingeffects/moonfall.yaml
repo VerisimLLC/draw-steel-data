@@ -1,6 +1,6 @@
 id: 85f356e6-a07b-486c-a001-eca594fd6e8e
 name: Moonfall
-description: Additional maneuver and move action while the Werewolf has line of effect to the moon.
+description: Additional move action or maneuver while the Werewolf has line of effect to the moon.
 _table: characterOngoingEffects
 __typeName: CharacterOngoingEffect
 association: []
@@ -17,7 +17,7 @@ guid: 85f356e6-a07b-486c-a001-eca594fd6e8e
 iconid: e1fd5b75-e4a2-49c4-905b-e15ea6528d70
 modifiers:
 - name: Moonfall
-  description: Additional maneuver and move action while the Werewolf has line of effect to the moon.
+  description: Additional move action or maneuver while the Werewolf has line of effect to the moon.
   __typeName: CharacterModifier
   behavior: trigger
   domains:
@@ -55,7 +55,7 @@ modifiers:
     trigger: endturn
     triggerPrompt: If you have line of effect to the moon and have 1 or more rage, gain 2 additional rage.
 - name: Moonfall
-  description: Additional maneuver and move action while the Werewolf has line of effect to the moon.
+  description: Additional move action or maneuver while the Werewolf has line of effect to the moon.
   __typeName: CharacterModifier
   behavior: trigger
   domains:
@@ -70,10 +70,45 @@ modifiers:
     __typeName: TriggeredAbility
     abilityType: none
     behaviors:
-    - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-      duration: 0
-      ongoingEffect: 327bde95-9b44-4781-ba79-64e80a1f0cff
-      ongoingEffectCustom: 327bde95-9b44-4781-ba79-64e80a1f0cff
+    - __typeName: ActivatedAbilityInvokeAbilityBehavior
+      customAbility:
+        name: Moonfall
+        description: Gain an additional move action or maneuver this turn.
+        __typeName: ActivatedAbility
+        abilityType: none
+        behaviors:
+        - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+          duration: end_of_next_turn
+          modesSelected:
+          - 1
+          ongoingEffect: 75f3c8d3-9015-453b-9c8b-0eef8f53423d
+          ongoingEffectCustom: 75f3c8d3-9015-453b-9c8b-0eef8f53423d
+        - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+          duration: end_of_next_turn
+          modesSelected:
+          - 2
+          ongoingEffect: 327bde95-9b44-4781-ba79-64e80a1f0cff
+          ongoingEffectCustom: 327bde95-9b44-4781-ba79-64e80a1f0cff
+        categorization: Hidden
+        display:
+          bgcolor: "#ffffffff"
+          brightness: 1
+          hueshift: 0
+          saturation: 1
+        guid: e39d7bf8-a55e-48f5-98a8-15cb49624915
+        iconid: ui-icons/skills/1.png
+        implementation: 4
+        modeList:
+        - text: Move Action
+        - text: Maneuver
+        modifiers: []
+        multipleModes: true
+        numTargets: "1"
+        range: 1
+        repeatTargets: false
+        strain: []
+        targetType: self
+      promptText: Choose an additional move action or maneuver
     castImmediately: true
     display:
       bgcolor: "#ffffffff"
@@ -91,7 +126,7 @@ modifiers:
     strain: []
     targetType: self
     trigger: beginturn
-    triggerPrompt: If you have line of effect to the moon, gain an additional maneuver and move action
-mtime: 1796066933000
+    triggerPrompt: If you have line of effect to the moon, gain an additional move action or maneuver.
+mtime: 1796783310703
 source: Ongoing Effect
 statusEffect: true

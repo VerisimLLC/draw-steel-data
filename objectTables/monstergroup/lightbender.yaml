@@ -182,52 +182,28 @@ maliceAbilities:
   __typeName: MaliceAbility
   abilityType: none
   behaviors:
-  - __typeName: ActivatedAbilityInvokeAbilityBehavior
-    applyto: caster_and_targets
-    customAbility:
-      name: Light Distortion 5 Burst
-      description: ""
-      __typeName: ActivatedAbility
-      abilityType: none
-      behaviors:
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        isTest: false
-        resistanceAttr: rea
-        resistanceRoll: true
-        roll: 2d10 + Highest Characteristic
-        tiers:
-        - The target doesn’t have line of effect to any lightbender (save ends).
-        - The target doesn’t have line of effect to any lightbender (EoT).
-        - No effect.
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        duration: save_ends
-        ongoingEffect: 2ab76a97-6627-4e53-a7b9-42c33de59885
-        ongoingEffectCustom: 2ab76a97-6627-4e53-a7b9-42c33de59885
-        tiersSelected:
-        - 1
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        duration: end_of_next_turn
-        guid: 623696ce-0726-47c0-9ab2-a5ec5a26b06d
-        ongoingEffect: 2ab76a97-6627-4e53-a7b9-42c33de59885
-        ongoingEffectCustom: 2ab76a97-6627-4e53-a7b9-42c33de59885
-        tiersSelected:
-        - 2
-      categorization: Hidden
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      guid: 7c1083f6-63a7-4426-a1f5-beba76eb086e
-      iconid: ui-icons/skills/1.png
-      modifiers: []
-      numTargets: "1"
-      objectTarget: false
-      range: "5"
-      repeatTargets: false
-      strain: []
-      targetAllegiance: enemy
-      targetType: all
+  - __typeName: ActivatedAbilityPowerRollBehavior
+    isTest: false
+    resistanceAttr: rea
+    resistanceRoll: true
+    roll: 2d10 + Highest Characteristic
+    tiers:
+    - The target doesn’t have line of effect to any lightbender (save ends).
+    - The target doesn’t have line of effect to any lightbender (EoT).
+    - No effect.
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: save_ends
+    ongoingEffect: 2ab76a97-6627-4e53-a7b9-42c33de59885
+    ongoingEffectCustom: 2ab76a97-6627-4e53-a7b9-42c33de59885
+    tiersSelected:
+    - 1
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: end_of_next_turn
+    guid: 623696ce-0726-47c0-9ab2-a5ec5a26b06d
+    ongoingEffect: 2ab76a97-6627-4e53-a7b9-42c33de59885
+    ongoingEffectCustom: 2ab76a97-6627-4e53-a7b9-42c33de59885
+    tiersSelected:
+    - 2
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -235,7 +211,8 @@ maliceAbilities:
     saturation: 1
   guid: be4b0b46-e642-452a-97f5-70bcb68fc192
   iconid: e1fd5b75-e4a2-49c4-905b-e15ea6528d70
-  implementation: 3
+  implementation: 4
+  implementationDetails: Every enemy within 5 squares of a lightbender (duplicates do not count) makes one Reason test, even if near several lightbenders. Tier 1 or 2 gives an effect that stops it targeting lightbenders and duplicates with non-area abilities and blocks its line of effect to them.
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -249,7 +226,7 @@ maliceAbilities:
     docid: cc66844a-04d0-49a0-8687-65ef83b15363
     page: 196
   strain: []
-  targetFilter: Target.Keywords has "Lightbender"
+  targetFilter: Enemy and Target.CountNearbyCreatures(5, "Lightbender", "~Duplicate") > 0
   targetType: map
-mtime: 1789933710000
+mtime: 1796764518102
 traits: []

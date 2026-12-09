@@ -67,14 +67,15 @@ maliceAbilities:
             isTest: true
             modifiers:
             - condition: ""
-              details: ""
-              text: Iron Jaws Trap
+              details: Target is unaware of the snare
+              text: Unaware of Snare
               type: bane
-            resistanceRoll: false
+            resistanceAttr: agl
+            resistanceRoll: true
             roll: 2d10 + Agility
             tiers:
             - 6 damage; bleeding (save ends)
-            - 4 damage; bleeding (Eot)
+            - 4 damage; bleeding (EoT)
             - No effect
           - __typeName: ActivatedAbilityApplyRidersBehavior
             conditionid: 18ff50ab-053b-49d2-a456-927f8e4f9cf9
@@ -82,21 +83,6 @@ maliceAbilities:
             tiersSelected:
             - 1
             - 2
-          - __typeName: ActivatedAbilityModifyPowerRollBehavior
-            guid: b32ea77a-03a1-49f3-b87c-c42667c066f5
-            modifier:
-              name: Unaware of Snare
-              description: Target is unaware of the snare
-              __typeName: CharacterModifier
-              activationCondition: true
-              attribute: agl
-              behavior: power
-              domains: []
-              guid: df9eed08-dd07-4057-8218-bad968ea42d6
-              keywords: []
-              modtype: bane
-              rollType: test_power_roll
-              sourceguid: b32ea77a-03a1-49f3-b87c-c42667c066f5
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -132,7 +118,8 @@ maliceAbilities:
     saturation: 1
   guid: 74cf7dae-fbaa-4187-81c1-f54a74b7e2da
   iconid: 68a50a43-9131-4592-b267-4cf53d26eb40
-  implementation: 3
+  implementation: 4
+  implementationDetails: The snare does not track whether an enemy knew about it. Its Agility test offers an Unaware of Snare bane to tick by hand.
   keywords:
     Area: true
     Ranged: true
@@ -160,7 +147,7 @@ maliceAbilities:
   behaviors:
   - __typeName: ActivatedAbilityInvokeAbilityBehavior
     customAbility:
-      name: Invoked Ability
+      name: Bloodpool
       description: ""
       __typeName: ActivatedAbility
       abilityType: none
@@ -177,23 +164,37 @@ maliceAbilities:
             hueshift: 0
             saturation: 1
           guid: b0c03bc7-00eb-4ead-bfa0-85c1e3b9cec5
-          modifiers:
-          - name: Bloodpool
-            description: ""
-            __typeName: CharacterModifier
-            activationCondition: true
-            behavior: power
-            damageModifier: "5"
-            guid: a3913041-a4a3-45cc-838e-0a5619c18706
-            keywords:
-              Strike: true
-            modtype: none
-            resourceRefreshType: turn
-            rollType: ability_power_roll
-            source: Aura
-            sourceguid: b0c03bc7-00eb-4ead-bfa0-85c1e3b9cec5
+          modifiers: []
           objectid: 92c156f1-fd26-4ffd-a3b4-43ad7e29dae6
-          triggers: []
+          triggers:
+          - trigger: targetstartturnaura
+            ability:
+              name: Bloodpool
+              description: ""
+              __typeName: TriggeredAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+                duration: 0
+                filterTarget: Target.Type = "Gnoll"
+                ongoingEffect: 36cc3465-f1e5-43ae-b130-895fb34f2189
+                ongoingEffectCustom: 36cc3465-f1e5-43ae-b130-895fb34f2189
+                stacks: 5
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 6d1f0c3e-8b2a-4f7e-9c51-2a7e4b9d3f10
+              iconid: ui-icons/skills/1.png
+              mandatory: true
+              modifiers: []
+              numTargets: "1"
+              range: 1
+              repeatTargets: false
+              silent: true
+              targetType: self
+              trigger: targetstartturnaura
         duration: eoe
         guid: 4b9a6c78-dab1-4bbd-ad89-f70960ec8f8e
       display:
@@ -222,7 +223,8 @@ maliceAbilities:
     saturation: 1
   guid: 3828dd0f-c687-419e-b032-87a64bc108b9
   iconid: ui-icons/skills/1.png
-  implementation: 2
+  implementation: 3
+  implementationDetails: A gnoll who starts their turn in the pool deals an extra 5 damage on their next strike that turn. Manual - an abyssal hyena who starts their turn in the pool turning into a gnoll marauder with 7 Stamina.
   modifiers: []
   numTargets: "1"
   objectTarget: false
@@ -272,5 +274,5 @@ maliceAbilities:
   strain: []
   targetFilter: Enemy
   targetType: map
-mtime: 1796170623347
+mtime: 1796777126691
 traits: []

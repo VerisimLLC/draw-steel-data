@@ -36,8 +36,15 @@ maliceAbilities:
   description: |
     For every 3 Malice spent, one non-minion bugbear acting this turn grabs an iron ball and can use a maneuver to throw it at a creature within 5 squares of them. The creature takes damage equal to 8 - the number of squares the iron ball was thrown, and if they have M<1, they are slowed (save ends).
   __typeName: MaliceAbility
+  abilityFilters:
+  - formula: not Minion
+    reason: This ability can't be used by a minion.
   abilityType: none
-  behaviors: []
+  actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+  behaviors:
+  - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+    guid: f6319785-f523-4e69-90d1-699057cf57a8
+    rule: "{8 - Self.Distance(Target)} damage; M<1 slowed (save ends)"
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -45,11 +52,12 @@ maliceAbilities:
     saturation: 1
   guid: d5d48a97-f13e-43fc-b6ea-70d6f2ed7122
   iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-  implementation: 1
+  implementation: 4
+  implementationDetails: The bugbear that activates this throws the ball as its maneuver. For each further bugbear, activate it again from that bugbear for another 3 Malice.
   modifiers: []
   numTargets: "1"
   persistence: []
-  range: 1
+  range: 5
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "3"
@@ -58,13 +66,20 @@ maliceAbilities:
     docid: cc66844a-04d0-49a0-8687-65ef83b15363
     page: 52
   strain: []
-  targetType: self
+  targetType: target
 - name: Grab Javelin
   description: |
     For every 5 Malice spent, one non-minion bugbear acting this turn grabs a javelin and can use a maneuver to throw it at a creature within 5 squares of them. The creature takes damage equal to 12 - the number of squares the javelin was thrown, and if they have M<1, they are bleeding (save ends). While a creature is bleeding this way, any ally of the bugbear within 2 squares of them can use a free maneuver to pull the bleeding creature up to 2 squares.
   __typeName: MaliceAbility
+  abilityFilters:
+  - formula: not Minion
+    reason: This ability can't be used by a minion.
   abilityType: none
-  behaviors: []
+  actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+  behaviors:
+  - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+    guid: 52a713fa-fd67-4275-9c9b-a930077757d3
+    rule: "{12 - Self.Distance(Target)} damage; M<1 bleeding (save ends)"
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -72,11 +87,12 @@ maliceAbilities:
     saturation: 1
   guid: db7be112-72aa-41cc-82d9-2c1d005c2ba5
   iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-  implementation: 1
+  implementation: 3
+  implementationDetails: The bugbear that activates this throws the javelin as its maneuver. For each further bugbear, activate it again from that bugbear for another 5 Malice. Not automated -- the free maneuver for allies within 2 squares to pull the bleeding creature up to 2 squares; the Director moves it by hand.
   modifiers: []
   numTargets: "1"
   persistence: []
-  range: 1
+  range: 5
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "5"
@@ -85,13 +101,17 @@ maliceAbilities:
     docid: cc66844a-04d0-49a0-8687-65ef83b15363
     page: 52
   strain: []
-  targetType: self
+  targetType: target
 - name: Show Them the Great Fear
   description: |
     A bugbear infuses the encounter map with bu'gathic magic. Until the end of the encounter, all bugbears and allies have their speed doubled and can automatically climb at full speed while moving. Additionally, if the target of any bugbear or ally's strike has I<1, the target is also frightened (save ends) and must move their speed in a straight line away from the creature who made the strike.
   __typeName: MaliceAbility
   abilityType: none
-  behaviors: []
+  behaviors:
+  - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+    duration: eoe
+    ongoingEffect: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
+    ongoingEffectCustom: 8c0d0192-2f40-4ce9-af72-7bd3a106f896
   display:
     bgcolor: "#ffffffff"
     brightness: 1
@@ -99,7 +119,8 @@ maliceAbilities:
     saturation: 1
   guid: 8dbf70c2-15ab-4057-ae5a-b72406adab38
   iconid: e1fd5b75-e4a2-49c4-905b-e15ea6528d70
-  implementation: 1
+  implementation: 3
+  implementationDetails: Gives every bugbear and ally on the map doubled speed, full-speed climbing, and the strike rider until the end of the encounter. The rider pushes the target their speed, ignoring stability, in place of their own move away. Creatures who join the encounter later do not get it.
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -107,8 +128,10 @@ maliceAbilities:
   repeatTargets: false
   resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
   resourceNumber: "10"
+  selfTarget: true
   strain: []
-  targetType: self
+  targetFilter: not Enemy
+  targetType: map
 - name: Goblin Malice Features
   description: |
     The bugbear activates a Malice Feature available to goblins.
@@ -134,5 +157,5 @@ maliceAbilities:
   strain: []
   targetFilter: ""
   targetType: map
-mtime: 1796066933000
+mtime: 1796764594253
 traits: []
