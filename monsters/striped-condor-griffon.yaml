@@ -169,6 +169,7 @@ info:
         CharacterFeature:7be1aba1-9362-4ed2-a880-477848382c5e: true
       guid: 7be1aba1-9362-4ed2-a880-477848382c5e
       implementation: 2
+      implementationDetails: The griffon can hide while observed, and is offered a hide at the end of their turn when no enemy has line of effect to them. This has not been tested in play yet.
       modifiers:
       - name: Banded Predator
         description: The griffon can attempt hide even while observed. Additionally, while no enemy has line of effect to them, the griffon can attempt to hide at the end of their turn.
@@ -185,10 +186,41 @@ info:
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
-          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-            ongoingEffect: 0aa81848-85f7-4c0a-915c-146de14eb8aa
-            ongoingEffectCustom: false
-          conditionFormula: Concealed
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: BandedPredatorUnseen
+            applyto: caster
+            code: |-
+              --Banded Predator: only while no enemy has line of effect to the griffon.
+              for _, tok in ipairs(dmhub.allTokens) do
+                  if tok.valid and tok.charid ~= casterToken.charid and tok.properties ~= nil
+                      and not tok.properties:IsDead() and IsEnemyOf(casterToken, tok)
+                      and RuleUtils.HasLineOfEffect(tok, casterToken) then
+                      options.stopProcessing = true
+                      return
+                  end
+              end
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: standard
+            customAbility:
+              name: Invoked Ability
+              description: ""
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors: []
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 6deecaa0-e264-4202-bf0f-f6249d4cefe4
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: "1"
+              range: 1
+              repeatTargets: false
+              targetType: self
+            standardAbility: 9683c15c-de03-4129-869c-d4054928cf97
+          conditionFormula: CanHideHere
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -207,7 +239,210 @@ info:
           trigger: endturn
           triggerPrompt: While no enemy has line of effect to them, the griffon can attempt to hide at the end of their turn.
           whenActive: combat
+      - name: Banded Predator
+        description: The griffon can attempt to hide even while observed.
+        __typeName: CharacterModifier
+        attribute: ca68d527-0d5c-4139-94db-5f3b4f02c177
+        behavior: attribute
+        domains:
+          CharacterFeature:7be1aba1-9362-4ed2-a880-477848382c5e: true
+        guid: 14234805-4a6d-47ca-8676-1e772e2b6d4d
+        source: Trait
+        sourceguid: 7be1aba1-9362-4ed2-a880-477848382c5e
+        value: 1
       source: Trait
+    - name: Circle and Strike
+      description: |-
+        Trigger: The griffon flies directly above a creature within 5 squares.
+
+        Effect: The griffon dives down onto the target, taking no damage from falling if they reach the ground. The target takes 3 damage for each square the griffon dove, and if they have A<2 they are grabbed or knocked prone.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:fb3a6fc8-6f9b-4682-abb3-2381be466389: true
+      guid: fb3a6fc8-6f9b-4682-abb3-2381be466389
+      implementation: 3
+      implementationDetails: The dive to the ground next to the target, the damage, and the grab or prone choice are automated. The trigger is offered when the griffon ends a move in the air with an enemy within 5 squares, and only after the whole move; it dives on the nearest enemy it flew over.
+      modifiers:
+      - name: Circle and Strike
+        description: The griffon dives down onto the target, taking no damage from falling if they reach the ground. The target takes 3 damage for each square the griffon dove, and if they have A<2 they are grabbed or knocked prone.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:fb3a6fc8-6f9b-4682-abb3-2381be466389: true
+        guid: 65f3f40e-b80c-44ab-8781-2b7aecf74903
+        source: Character Feature
+        sourceguid: fb3a6fc8-6f9b-4682-abb3-2381be466389
+        triggeredAbility:
+          name: Circle and Strike
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: CircleAndStrikeFindTarget
+            code: |-
+              --Circle and Strike: find the creature the griffon flew directly above during
+              --this move, within 5 squares below, nearest to where the griffon ended.
+              local pathMoved = symbols.path
+              local steps = pathMoved ~= nil and pathMoved.path ~= nil and pathMoved.path.steps or nil
+              if steps == nil then
+                  options.stopProcessing = true
+                  return
+              end
+              local size = casterToken.tileSize
+              local best, bestDist = nil, nil
+              for _, tok in ipairs(dmhub.allTokens) do
+                  if tok.valid and tok.charid ~= casterToken.charid and tok.properties ~= nil
+                      and not tok.properties:IsDead() and IsEnemyOf(casterToken, tok) then
+                      local below = false
+                      for _, step in ipairs(steps) do
+                          for _, sq in ipairs(tok.locsOccupying) do
+                              if sq.floor == step.floor and sq.x >= step.x and sq.x < step.x + size
+                                  and sq.y >= step.y and sq.y < step.y + size
+                                  and step.altitude > tok.altitude and step.altitude - tok.altitude <= 5 then
+                                  below = true
+                              end
+                          end
+                      end
+                      if below then
+                          local d = (tok.loc.x - casterToken.loc.x) ^ 2 + (tok.loc.y - casterToken.loc.y) ^ 2
+                          if bestDist == nil or d < bestDist then
+                              best = tok
+                              bestDist = d
+                          end
+                      end
+                  end
+              end
+              if best == nil then
+                  options.stopProcessing = true
+                  return
+              end
+              for i = #targets, 1, -1 do
+                  targets[i] = nil
+              end
+              targets[1] = { token = best, loc = best.loc }
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: CircleAndStrikeDive
+            code: |-
+              --Circle and Strike: the griffon dives onto the target, landing on the ground
+              --next to them with no falling damage. The target takes 3 damage for each
+              --square the griffon dove.
+              local target = targets[1] and targets[1].token
+              if target == nil or not target.valid then
+                  return
+              end
+
+              local targetSquares = target:LocsOccupyingWhenAt(target.loc)
+              local function NextToTarget(squares)
+                  for _, a in ipairs(squares) do
+                      for _, b in ipairs(targetSquares) do
+                          if math.abs(a.x - b.x) <= 1 and math.abs(a.y - b.y) <= 1 then
+                              return true
+                          end
+                      end
+                  end
+                  return false
+              end
+
+              local function Free(squares)
+                  for _, sq in ipairs(squares) do
+                      for _, occ in ipairs(game.GetTokensAtLoc(sq) or {}) do
+                          if occ.charid ~= casterToken.charid then
+                              return false
+                          end
+                      end
+                  end
+                  return true
+              end
+
+              local size = #casterToken:LocsOccupyingWhenAt(casterToken.loc)
+              local reach = math.ceil(math.sqrt(size)) + 2
+              local best, bestDist = nil, nil
+              for dx = -reach, reach do
+                  for dy = -reach, reach do
+                      local loc = target.loc:dir(dx, dy)
+                      local squares = casterToken:LocsOccupyingWhenAt(loc)
+                      if NextToTarget(squares) and Free(squares) then
+                          local d = (loc.x - casterToken.loc.x) ^ 2 + (loc.y - casterToken.loc.y) ^ 2
+                          if bestDist == nil or d < bestDist then
+                              best = loc
+                              bestDist = d
+                          end
+                      end
+                  end
+              end
+              if best == nil then
+                  return
+              end
+
+              local landing = best.withGroundAltitude
+              local dive = casterToken.altitude - landing.altitude
+              if dive < 0 then
+                  dive = 0
+              end
+
+              casterToken.properties._tmp_suppressTeleportEvent = true
+              casterToken:Teleport(landing)
+              casterToken.properties._tmp_suppressTeleportEvent = nil
+
+              if dive > 0 then
+                  target:ModifyProperties{ description = "Circle and Strike", execute = function()
+                      target.properties:InflictDamageInstance(3 * dive, "untyped", {}, "Circle and Strike", { attacker = casterToken.properties })
+                  end }
+              end
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            modesSelected:
+            - 1
+            rule: A<2 grabbed
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            modesSelected:
+            - 2
+            rule: A<2 prone
+          conditionFormula: Floor Altitude > 0 and Count Nearby Enemies(5) > 0
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 0cb7600f-8549-4d21-a0f8-3ccf62e6bf73
+          iconid: ui-icons/skills/1.png
+          mandatory: false
+          modeList:
+          - rules: A<2 grabbed
+            text: Grab
+          - rules: A<2 prone
+            text: Knock Prone
+          modifiers: []
+          multipleModes: true
+          numTargets: "1"
+          range: 5
+          repeatTargets: false
+          strain: []
+          subject: self
+          targetTextOverride: The creature below the griffon.
+          targetType: self
+          trigger: finishmove
+          triggerPrompt: "Trigger: The griffon may dive onto the creature below them."
+      - name: Circle and Strike
+        description: The griffon dives down onto the target, taking no damage from falling if they reach the ground. The target takes 3 damage for each square the griffon dove, and if they have A<2 they are grabbed or knocked prone.
+        __typeName: CharacterModifier
+        ability:
+          __typeName: TriggeredAbilityDisplay
+          effect: The griffon dives down onto the target, taking no damage from falling if they reach the ground. The target takes 3 damage for each square the griffon dove, and if they have A<2 they are grabbed or knocked prone.
+          guid: 1ad38df0-2cb2-48f3-b666-1ad6e6bd1cb9
+          keywords:
+          - Ranged
+          trigger: The griffon flies directly above a creature within distance
+        behavior: triggerdisplay
+        domains:
+          CharacterFeature:fb3a6fc8-6f9b-4682-abb3-2381be466389: true
+        guid: 1cd7bf75-4ad3-45f7-b4bd-23cc25479377
+        source: Character Feature
+        sourceguid: fb3a6fc8-6f9b-4682-abb3-2381be466389
+      source: Character Feature
+      tags:
+        Trigger: true
     cr: 2
     creatureSize: "3"
     d19658a2-4d7b-4504-af9e-1a5410fb17fd_history:
@@ -861,34 +1096,6 @@ info:
         page: 168
       strain: []
       targetType: line
-    - name: Circle and Strike
-      description: |
-        The griffon dives down onto the target, taking no damage from falling if they reach the ground. The target takes 3 damage for each square the griffon dove, and if they have A<2 they are grabbed or knocked prone.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      flavor: ""
-      guid: f14b5a65-3f49-4cc9-b8bd-d023ac9bdcff
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords:
-        Ranged: true
-      modifiers: []
-      numTargets: 1
-      range: 5
-      repeatTargets: false
-      sourceReference:
-        __typeName: SourceReference
-        docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 167
-      targetType: target
     innateAttacks: []
     keywords:
       Beast: true
@@ -935,6 +1142,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 2a10092a-b389-495d-a0a0-6df9249f183d
-mtime: 1796427365648
+mtime: 1796817116370
 ord: 0
 parentFolder: f7ab9ad0-44d0-4780-96de-36a39f555b3a
