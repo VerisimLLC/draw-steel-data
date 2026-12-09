@@ -214,15 +214,16 @@ info:
         sourceguid: 8b02e33a-922f-4739-a157-12c42714e377
         value: 1
       - name: Seismic Step- Concealed and not on ground
-        description: The cryptic has line of effect to concealed creatures touching the ground. However this target is not touching the ground and so the concealment prevents line of effect.
+        description: This target is concealed and not touching the ground, so Seismic Step doesn't ignore their concealment.
         __typeName: CharacterModifier
-        activationCondition: ""
+        activationCondition: Target.Concealed and Target.Undetectable <= 0 and Target.Movement Type = "Fly" and Target.Altitude > 0
         behavior: power
-        displayCondition: Target.Ongoing Effects has "concealment" and not Movement Type is "walk"
+        displayCondition: Target.Concealed and Target.Undetectable <= 0 and Target.Movement Type = "Fly" and Target.Altitude > 0
         domains:
           CharacterFeature:8b02e33a-922f-4739-a157-12c42714e377: true
         guid: 444e7958-55f5-4261-aa15-a9c42a5f7962
-        keywords: []
+        keywords:
+          Strike: true
         modtype: bane
         rollType: ability_power_roll
         source: Trait
@@ -971,12 +972,90 @@ info:
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors:
-      - __typeName: ActivatedAbilityChangeElevationBehavior
-        height: "-2	"
-        shape: square
-      - __typeName: ActivatedAbilityChangeTerrainBehavior
-        shape: square
-        tileid: "-MBVQqKrE73ix3K9-MjS"
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        isTest: false
+        resistanceAttr: agl
+        resistanceRoll: true
+        roll: 2d10 + Might or Agility
+        tiers:
+        - 9 damage; prone
+        - 5 damage
+        - the target moves to the nearest unoccupied space outside the area
+      - name: MoveOutOfArea
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --Tier 3: the target moves to the nearest unoccupied space outside the 5 burst,
+          --before the area drops. Same search as an object displacing creatures from its area.
+          local RADIUS = 5
+          local casterLocs = casterToken:LocsOccupyingWhenAt(casterToken.loc) or { casterToken.loc }
+
+          local function key(loc)
+              return string.format("%d,%d", loc.x, loc.y)
+          end
+
+          local function insideArea(loc)
+              for _, c in ipairs(casterLocs) do
+                  if loc:DistanceInTiles(c) <= RADIUS then
+                      return true
+                  end
+              end
+              return false
+          end
+
+          local claimed = {}
+          local function freeFor(tok, loc)
+              local locs = tok:LocsOccupyingWhenAt(loc)
+              if locs == nil or #locs == 0 then
+                  return false
+              end
+              for _, occ in ipairs(locs) do
+                  if (not occ.isOnMap) or insideArea(occ) or claimed[key(occ)] then
+                      return false
+                  end
+                  for _, other in ipairs(dmhub.GetTokensAtLoc(occ) or {}) do
+                      if other.charid ~= tok.charid then
+                          return false
+                      end
+                  end
+              end
+              return true
+          end
+
+          for _, target in ipairs(targets) do
+              local tok = target.token
+              if tok ~= nil and tok.valid then
+                  --Only squares the creature could walk to (no walls, no map edge).
+                  local walkable = nil
+                  pcall(function()
+                      local tiles = tok:CalculateMovementPerimeter(90, { moveFlags = { "IgnoreOtherCreatures" } })
+                      if tiles ~= nil then
+                          walkable = {}
+                          for _, l in ipairs(tiles) do
+                              walkable[key(l)] = true
+                          end
+                      end
+                  end)
+
+                  local best, bestDist = nil, nil
+                  for _, loc in ipairs(tok.loc:LocsInRadius(RADIUS + 6) or {}) do
+                      local dist = loc:DistanceInTiles(tok.loc)
+                      if (bestDist == nil or dist < bestDist)
+                          and (walkable == nil or walkable[key(loc)])
+                          and freeFor(tok, loc) then
+                          best, bestDist = loc, dist
+                      end
+                  end
+
+                  if best ~= nil then
+                      tok:Teleport(best.withGroundAltitude)
+                      for _, occ in ipairs(tok:LocsOccupyingWhenAt(best) or {}) do
+                          claimed[key(occ)] = true
+                      end
+                  end
+              end
+          end
+        tiersSelected:
+        - 3
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         applyto: caster
         customAbility:
@@ -1012,6 +1091,12 @@ info:
           targetAllegiance: ally
           targetType: all
         invokeOnCaster: true
+      - __typeName: ActivatedAbilityChangeElevationBehavior
+        height: "-2"
+        shape: square
+      - __typeName: ActivatedAbilityChangeTerrainBehavior
+        shape: square
+        tileid: "-MBVQqKrE73ix3K9-MjS"
       - __typeName: ActivatedAbilityAuraBehavior
         aura:
           __typeName: Aura
@@ -1024,43 +1109,6 @@ info:
           guid: 81b00ed5-55e2-487c-9ad2-92dc306d1d7e
           modifiers: []
         duration: eoe
-      - __typeName: ActivatedAbilityPowerRollBehavior
-        isTest: false
-        resistanceAttr: agl
-        resistanceRoll: true
-        roll: 2d10 + Might or Agility
-        tiers:
-        - 9 damage; prone
-        - 5 damage
-        - the target moves to the nearest unoccupied space outside the area
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors: []
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 86df5eb2-a4de-4f2f-a747-148272c4be28
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          targetType: self
-        namedAbility: move
-        promptText: You may move to the nearest unoccupied space outside the area.
-        promptWhenResolving: false
-        standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
-        standardAbilityParams:
-          distance: "6"
-        tiersSelected:
-        - 3
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -1072,7 +1120,7 @@ info:
       guid: 809eca07-c52a-424c-b5fd-671ed1b8946a
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
       implementation: 3
-      implementationDetails: Tier 3 Agility result guides the player's to move into the nearest unoccupied space outside the affected area.
+      implementationDetails: The Agility test, damage and prone, the 2-square drop with enemies falling and allies dropping safely, and the difficult terrain are automated. On tier 3 the target is moved to the nearest unoccupied space outside the area before the drop.
       keywords:
         Area: true
       modifiers: []
@@ -1125,6 +1173,32 @@ info:
             - 2 damage; vertical slide 2
             - 3 damage; vertical slide 4
             - 4 damage; vertical slide 6; if this movement brings the target into contact with the ceiling, they are restrained (save ends).
+          - name: PinnedToCeiling
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              --Tier 3: a target the slide brought into contact with the ceiling is restrained (save ends).
+              --Contact = the top of the creature reaches the floor's ceiling height.
+              local RESTRAINED_EFFECT = "edf8e3e7-a511-48af-a78a-9e38fb7fe385"
+              for _, target in ipairs(targets) do
+                  local tok = target.token
+                  if tok ~= nil and tok.valid then
+                      local floor = game.currentMap:GetFloorFromLoc(tok.loc)
+                      local ceiling = nil
+                      if floor ~= nil and floor.hasCeiling then
+                          ceiling = floor.ceilingHeightInTiles
+                      end
+                      if ceiling ~= nil and ceiling > 0 and tok.altitude + tok.characterHeight >= ceiling then
+                          tok:ModifyProperties{
+                              description = "No Escape: restrained against the ceiling",
+                              execute = function()
+                                  tok.properties:ApplyOngoingEffect(RESTRAINED_EFFECT, "save_ends", { tokenid = casterToken.id })
+                              end,
+                          }
+                      end
+                  end
+              end
+            tiersSelected:
+            - 3
           categorization: Hidden
           display:
             bgcolor: "#ffffffff"
@@ -1279,6 +1353,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: eab31709-702f-4feb-a4f9-b0fe0cdff50b
-mtime: 1796427365648
+mtime: 1796818946951
 ord: 0
 parentFolder: 8e3de31c-8a1a-42a0-990a-75038c32ffa7
