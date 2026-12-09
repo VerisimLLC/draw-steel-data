@@ -1058,11 +1058,35 @@ info:
         standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
         tiersSelected:
         - 1
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        filterTarget: Ongoing Effects has "Rage"
-        ongoingEffect: bf68d026-4fd0-4280-9dba-5756f2e45b51
-        ongoingEffectCustom: false
-        stacks: "4"
+      - __typeName: ActivatedAbilityScriptBehavior
+        name: HowlAlong
+        applyto: caster
+        code: |-
+          --Howl: every enemy anywhere on the map who already has rage gains 4 rage,
+          --not just the creatures in the burst. Runs once for the whole ability.
+          local RAGE = "bf68d026-4fd0-4280-9dba-5756f2e45b51"
+          for _, tok in ipairs(dmhub.allTokens) do
+              if tok.valid and tok.properties ~= nil and tok.charid ~= casterToken.charid and IsEnemyOf(casterToken, tok) then
+                  local hasRage = false
+                  for _, effect in ipairs(tok.properties:ActiveOngoingEffects()) do
+                      if effect.ongoingEffectid == RAGE then
+                          hasRage = true
+                      end
+                  end
+                  if hasRage then
+                      tok:ModifyProperties{
+                          description = "Howl",
+                          execute = function()
+                              tok.properties:ApplyOngoingEffect(RAGE, nil, nil, {
+                                  guid = dmhub.GenerateGuid(),
+                                  stacks = 4,
+                                  sourceDescription = "Howl",
+                              })
+                          end,
+                      }
+                  end
+              end
+          end
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         duration: save_ends
         ongoingEffect: 3cc61ad4-03d5-4db9-af58-bf59318c9d5a
@@ -1085,7 +1109,7 @@ info:
       guid: 34be4019-b39b-4058-b67e-cd34242c1cea
       iconid: 92a6d94b-65ab-49b6-b33e-0dae78f3a332
       implementation: 3
-      implementationDetails: The Intuition test, frightened effects, rage gain, and tier 1 legal destinations are restricted to a straight line away from the werewolf. The controller must still choose the farthest reachable point, and rage-bearing enemies outside the burst must be added manually.
+      implementationDetails: The Intuition test, frightened effects, and the 4 rage for every enemy on the map who has rage are automated. Tier 1 destinations are limited to a straight line away from the werewolf, but the target can stop short or skip the move instead of moving their full speed.
       keywords:
         Area: true
       modifiers: []
@@ -1356,6 +1380,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 81fdf9d0-9a4c-43e4-8fed-77f82af8e584
-mtime: 1796427365648
+mtime: 1796816068013
 ord: 0
 parentFolder: 37ca2eb0-89f5-41a9-bbb9-351dc695d98a
