@@ -99,7 +99,8 @@ info:
       domains:
         CharacterFeature:6450780b-d70f-4bf2-ae23-9620e047e693: true
       guid: 2d5182ef-04c0-46f8-b680-5e2831444d68
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Size 1L. Test-cast 2026-12-09."
       modifiers:
       - name: Custom Modification
         description: ""
@@ -125,6 +126,7 @@ info:
         CharacterFeature:5952213f-0e3e-4db5-a101-862e06842c6b: true
       guid: 5952213f-0e3e-4db5-a101-862e06842c6b
       implementation: 3
+      implementationDetails: "Two triggers: a creature of size 1L or smaller, or an object, force moved into a square adjacent to the commando. Not test-cast yet."
       modifiers:
       - name: Catcher
         description: ""
@@ -141,7 +143,7 @@ info:
           name: Catcher
           description: |-
             Trigger: A size 1 creature or object is force moved within distance, or a size 1 ally willingly moves within distance.
-            Effect: The target is grabbed by the channeler.
+            Effect: The target is grabbed by the commando.
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
@@ -149,7 +151,7 @@ info:
             distance: 1
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
             rule: grabbed
-          conditionFormula: ((Not Friends(self, Subject)) and Path.DistanceToCreature(Self) <= 1 and path.Forced) or (Friends(self, subject) and Path.DistanceToCreature(Self) <= 1)
+          conditionFormula: (Subject.Size <= 4 and (Not Friends(self, Subject)) and Path.DistanceToCreature(Self) <= 1 and path.Forced) or (Subject.Size <= 4 and Friends(self, subject) and Path.DistanceToCreature(Self) <= 1)
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -176,6 +178,51 @@ info:
           triggerPrompt: A size 1 creature or object is force moved within distance, or a size 1 ally willingly moves within distance.
           whenActive: combat
       - name: Catcher
+        description: |-
+          Trigger: A size 1 object is force moved and ends that movement within distance.
+          Effect: The target is grabbed by the commando.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:5952213f-0e3e-4db5-a101-862e06842c6b: true
+        guid: 97ae39f8-2270-4bc7-bd78-e4f1f9441c32
+        source: Character Feature
+        sourceguid: 5952213f-0e3e-4db5-a101-862e06842c6b
+        triggeredAbility:
+          name: Catcher
+          description: The target is grabbed by the commando.
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            rule: grabbed
+          conditionFormula: Subject.Object and Subject.Size <= 4 and Distance(Subject) <= 1
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:5952213f-0e3e-4db5-a101-862e06842c6b: true
+          guid: 82e4a18a-9bd1-47a3-aed5-cae3e1a9812a
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Melee: true
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          objectTarget: true
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          subject: other
+          subjectRange: "20"
+          targetType: subject
+          trigger: forcemove
+          triggerPrompt: A size 1 object ended its forced movement within distance and can be grabbed by the commando.
+          whenActive: combat
+      - name: Catcher
         description: ""
         __typeName: CharacterModifier
         ability:
@@ -186,7 +233,7 @@ info:
           guid: 7b623c1d-a490-4b86-90ca-c1d1f2b02af7
           keywords:
             Melee: true
-          target: The triggering creature or objec
+          target: The triggering creature or object
           trigger: A size 1 creature or object is force moved within distance, or a size 1 ally willingly moves within distance.
           type: free
         behavior: triggerdisplay
@@ -231,10 +278,11 @@ info:
       - __typeName: ActivatedAbilityModifyPowerRollBehavior
         guid: 89396c14-e887-4c2c-8073-7804e6018e5d
         modifier:
-          name: Concealed or Hidden
-          description: If the commando started their turn with concealment from the target or hidden from them, they gain 1 surge that can be used immediately.
+          name: Started Turn Hidden
+          description: If the commando started their turn hidden from the target, they gain 1 surge that can be used immediately.
           __typeName: CharacterModifier
-          activationCondition: false
+          activationCondition: OngoingEffects has "Started their turn Hidden" and (Target.IgnoreHiddenWithinRange <= 0 or Distance(Target) > Target.IgnoreHiddenWithinRange)
+          displayCondition: OngoingEffects has "Started their turn Hidden"
           behavior: power
           domains: []
           guid: 2fafd679-e4d0-4b89-994c-c5f647bcd12f
@@ -242,6 +290,22 @@ info:
           modtype: none
           rollType: ability_power_roll
           sourceguid: 89396c14-e887-4c2c-8073-7804e6018e5d
+          surges: "1"
+          surgesCanBeKept: true
+      - __typeName: ActivatedAbilityModifyPowerRollBehavior
+        guid: 4467d410-3d0b-401d-90d3-93b379afc7c5
+        modifier:
+          name: Started Turn Concealed
+          description: If the commando started their turn with concealment from the target, they gain 1 surge that can be used immediately.
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          domains: []
+          guid: c10c2f0d-3b8d-45e6-b11b-c839a0093ee6
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          sourceguid: 4467d410-3d0b-401d-90d3-93b379afc7c5
           surges: "1"
           surgesCanBeKept: true
       categorization: Signature Ability
@@ -253,6 +317,7 @@ info:
       guid: d50fb0a5-a7b7-4334-8240-943bbe2b5317
       iconid: ui-icons/skills/1.png
       implementation: 3
+      implementationDetails: "The edge for a creature hidden at the start of the commando's turn applies automatically. Concealment at the start of the turn is not tracked, so that case is a manual modifier (Started Turn Concealed)."
       keywords:
         Melee: true
         Strike: true
@@ -312,7 +377,7 @@ info:
             value: 1
           source: Ongoing Effect
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        rule: vertical push 5; allies ignore stability
+        rule: vertical push 5
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -321,7 +386,8 @@ info:
         saturation: 1
       guid: 413e2a6a-4195-4cdc-a1d5-8bc76e1fc437
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Vertical push 5. Test-cast 2026-12-09. An enemy took landing damage; an ally took no forced-movement damage."
       keywords:
         Melee: true
         Strike: true
@@ -382,6 +448,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 727c41b9-f24e-47e6-a6b6-dffc1eb6c210
-mtime: 1796814416764
+mtime: 1796816657446
 ord: 2
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
