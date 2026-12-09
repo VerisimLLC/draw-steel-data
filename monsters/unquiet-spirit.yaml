@@ -97,8 +97,8 @@ info:
       domains:
         CharacterFeature:eb4af70b-5da4-42e6-9284-0f83f05e5060: true
       guid: eb4af70b-5da4-42e6-9284-0f83f05e5060
-      implementation: 3
-      implementationDetails: "Not test-cast. The once-per-turn use may refresh per round rather than per turn."
+      implementation: 4
+      implementationDetails: "Moving through a creature deals 2 corruption damage the first time in a round. Test-cast 2026-12-09."
       modifiers:
       - name: Corruptive Phasing
         description: The unquiet spirit can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
@@ -118,7 +118,7 @@ info:
         domains:
           CharacterFeature:eb4af70b-5da4-42e6-9284-0f83f05e5060: true
         guid: 83731820-b002-4f24-8a47-10250be9873e
-        resourceRefreshType: turn
+        resourceRefreshType: round
         source: Character Feature
         sourceguid: eb4af70b-5da4-42e6-9284-0f83f05e5060
         triggeredAbility:
@@ -151,7 +151,7 @@ info:
           trigger: movethrough
           usageLimitOptions:
             charges: "1"
-            resourceRefreshType: turn
+            resourceRefreshType: round
             resourceid: 83731820-b002-4f24-8a47-10250be9873e
       - name: Corruptive Phasing
         description: The unquiet spirit can move through creatures and objects at their usual speed, but can't end their turn inside a creature or object. The first time in a round that the spirit moves through a creature other than their mentor, that creature takes 2 corruption damage.
@@ -234,6 +234,37 @@ info:
       behaviors:
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
         applyto: caster
+        filterTarget: Ongoing Effects has "Spirit Meld"
+        guid: 4e57d9e5-7cbe-4cfc-adb6-41912db9bbcf
+        promptText: Choose a space adjacent to your mentor
+        customAbility:
+          name: Spirit Meld
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityClimbCreatureBehavior
+            guid: 249a67df-6f35-4f6d-91e4-51d266a76365
+            operation: dismount
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 66920a03-443c-4434-9d37-3b0b7252607c
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          suppressMovementArrow: true
+          targetType: emptyspace
+          targeting: direct
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
         filterTarget: Ongoing Effects has not "Spirit Meld"
         guid: 32df29f9-16d9-4dbb-9472-fefc6dc20ff3
         promptText: Choose your mentor
@@ -267,43 +298,13 @@ info:
           strain: []
           targetFilter: Target = Caster.Mentor
           targetType: target
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+      - __typeName: ActivatedAbilityPurgeEffectsBehavior
         applyto: caster
-        filterTarget: Ongoing Effects has "Spirit Meld"
-        guid: 4e57d9e5-7cbe-4cfc-adb6-41912db9bbcf
-        promptText: Choose a space adjacent to your mentor
-        customAbility:
-          name: Spirit Meld
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors:
-          - __typeName: ActivatedAbilityClimbCreatureBehavior
-            guid: 249a67df-6f35-4f6d-91e4-51d266a76365
-            operation: dismount
-          - __typeName: ActivatedAbilityPurgeEffectsBehavior
-            applyto: caster
-            conditions: []
-            guid: e9a2ab9f-54bb-4889-a9b0-cc512d2aa0b4
-            mode: effect
-            ongoingEffect: 3fdfb157-027a-43e4-955b-264c82ba68d0
-          categorization: Hidden
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: 66920a03-443c-4434-9d37-3b0b7252607c
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          persistence: []
-          range: 1
-          repeatTargets: false
-          strain: []
-          suppressMovementArrow: true
-          targetType: emptyspace
-          targeting: direct
+        conditions: []
+        filterTarget: Ongoing Effects has "Spirit Meld" and not Mounted
+        guid: 5b0e6f2a-7c1d-4e3b-9a8f-2d6c4b1e9f37
+        mode: effect
+        ongoingEffect: 3fdfb157-027a-43e4-955b-264c82ba68d0
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -312,8 +313,8 @@ info:
         saturation: 1
       guid: 728ebe37-5a23-44f8-a550-e92dd5079cbc
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: "Enter: the spirit climbs onto its mentor and gains the Spirit Meld effect (moves with the mentor, can't be targeted or affected, can only use Spirit Meld to leave). Leave: the spirit lands on the nearest legal square, which is not always the square chosen. Test-cast 2026-12-09."
+      implementation: 4
+      implementationDetails: "Enter: the spirit climbs onto its mentor and gains the Spirit Meld effect (moves with the mentor, can't be targeted or affected, can only use Spirit Meld to leave). Leave: the spirit appears in the chosen space adjacent to the mentor and the effect ends. Test-cast 2026-12-09."
       modifiers: []
       numTargets: "1"
       persistence: []
@@ -414,6 +415,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 04e4dcf2-2c75-4012-aaa6-038641364203
-mtime: 1796816657446
+mtime: 1796842627284
 ord: 15
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
