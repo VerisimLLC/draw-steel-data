@@ -373,6 +373,99 @@ info:
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
+      - __typeName: ActivatedAbilityScriptBehavior
+        name: EyeBeamLanes
+        applyto: caster
+        code: |-
+          --Petrifying Eye Beams: the 5 x 2 line is two beams, one from each eye. Each beam hits only
+          --the first creature in its lane (nearest the basilisk) that has no cover from the basilisk.
+          --This prunes the ability's targets in place, so the roll and every effect after it use only those.
+          local list = options.targets
+          local locs = (options.targetArea and options.targetArea.locations) or {}
+          if list == nil or #locs == 0 then
+              return
+          end
+
+          --Centre of a token's squares, in tiles.
+          local function Center(tok)
+              local sx, sy, n = 0, 0, 0
+              for _, loc in ipairs(tok:LocsOccupyingWhenAt(tok.loc) or {}) do
+                  sx = sx + loc.x
+                  sy = sy + loc.y
+                  n = n + 1
+              end
+              if n == 0 then
+                  return tok.loc.x, tok.loc.y
+              end
+              return sx / n, sy / n
+          end
+
+          --The line's long axis, from the spread of its squares, pointing away from the basilisk.
+          local ax, ay = 0, 0
+          for _, loc in ipairs(locs) do
+              ax = ax + loc.x
+              ay = ay + loc.y
+          end
+          ax, ay = ax / #locs, ay / #locs
+          local sxx, syy, sxy = 0, 0, 0
+          for _, loc in ipairs(locs) do
+              local px, py = loc.x - ax, loc.y - ay
+              sxx = sxx + px * px
+              syy = syy + py * py
+              sxy = sxy + px * py
+          end
+          local angle = 0.5 * math.atan(2 * sxy, sxx - syy)
+          local dx, dy = math.cos(angle), math.sin(angle)
+          local cx, cy = Center(casterToken)
+          if (ax - cx) * dx + (ay - cy) * dy < 0 then
+              dx, dy = -dx, -dy
+          end
+
+          local inArea = {}
+          for _, loc in ipairs(locs) do
+              inArea[loc.x .. "," .. loc.y] = true
+          end
+
+          --For each lane (1 or 2), the uncovered creature nearest the basilisk.
+          local best = {}
+          for _, target in ipairs(list) do
+              local tok = target.token
+              if tok ~= nil and tok.valid and tok.charid ~= casterToken.charid then
+                  local coverInfo = dmhub.GetCoverInfo(casterToken, tok, casterToken.properties:GetPierceWalls())
+                  if coverInfo == nil or (coverInfo.cover or 0) <= 0 then
+                      for _, loc in ipairs(tok:LocsOccupyingWhenAt(tok.loc) or {}) do
+                          if inArea[loc.x .. "," .. loc.y] then
+                              local px, py = loc.x - ax, loc.y - ay
+                              local lane = ((dx * py - dy * px) >= 0) and 1 or 2
+                              local along = (loc.x - cx) * dx + (loc.y - cy) * dy
+                              if best[lane] == nil or along < best[lane].along then
+                                  best[lane] = { target = target, along = along }
+                              end
+                          end
+                      end
+                  end
+              end
+          end
+
+          local keep = {}
+          local kept = {}
+          for lane = 1, 2 do
+              local entry = best[lane]
+              if entry ~= nil and not kept[entry.target.token.charid] then
+                  kept[entry.target.token.charid] = true
+                  keep[#keep + 1] = entry.target
+              end
+          end
+
+          for i = #list, 1, -1 do
+              table.remove(list, i)
+          end
+          for _, target in ipairs(keep) do
+              list[#list + 1] = target
+          end
+          if symbols ~= nil and symbols.cast ~= nil then
+              symbols.cast.targets = list
+          end
       - name: Ability Duration Effect
         __typeName: ActivatedAbilityApplyAbilityDurationEffect
         applyto: caster
@@ -478,12 +571,11 @@ info:
       flavor: ""
       guid: 93b9b007-017f-41c5-96fc-894343fa446c
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: Targeting is left to the director.
+      implementation: 4
+      implementationDetails: The line is split into two lanes along its length, and each lane hits the nearest creature in it that has no cover.
       keywords:
         Area: true
         Magic: true
-        Ranged: true
       lineDistance: "1"
       modifiers: []
       numTargets: 1
@@ -595,6 +687,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: f80f01a5-75c3-4b57-90f6-66df5232b604
-mtime: 1796427700378
+mtime: 1796817116370
 ord: 0
 parentFolder: a2e7e9a5-6ef8-4681-bc88-fd6aa8612059
