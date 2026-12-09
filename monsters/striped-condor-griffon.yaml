@@ -168,8 +168,8 @@ info:
       domains:
         CharacterFeature:7be1aba1-9362-4ed2-a880-477848382c5e: true
       guid: 7be1aba1-9362-4ed2-a880-477848382c5e
-      implementation: 2
-      implementationDetails: The griffon can hide while observed. In combat, a hide is offered at the end of their turn whenever they could hide there; if an enemy has line of effect to them, taking it does nothing. Not tested in play.
+      implementation: 4
+      implementationDetails: The griffon can hide while observed. In combat, a hide is offered at the end of their turn only when they could hide there and no enemy has line of effect to them.
       modifiers:
       - name: Banded Predator
         description: The griffon can attempt hide even while observed. Additionally, while no enemy has line of effect to them, the griffon can attempt to hide at the end of their turn.
@@ -186,19 +186,6 @@ info:
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
-          - __typeName: ActivatedAbilityScriptBehavior
-            name: BandedPredatorUnseen
-            applyto: caster
-            code: |-
-              --Banded Predator: only while no enemy has line of effect to the griffon.
-              for _, tok in ipairs(dmhub.allTokens) do
-                  if tok.valid and tok.charid ~= casterToken.charid and tok.properties ~= nil
-                      and not tok.properties:IsDead() and IsEnemyOf(casterToken, tok)
-                      and RuleUtils.HasLineOfEffect(tok, casterToken) then
-                      options.stopProcessing = true
-                      return
-                  end
-              end
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
             customAbility:
@@ -220,7 +207,7 @@ info:
               repeatTargets: false
               targetType: self
             standardAbility: 9683c15c-de03-4129-869c-d4054928cf97
-          conditionFormula: CanHideHere
+          conditionFormula: CanHideHere and not InEnemyLineOfEffect
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -1142,6 +1129,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 2a10092a-b389-495d-a0a0-6df9249f183d
-mtime: 1796840888073
+mtime: 1796848890970
 ord: 0
 parentFolder: f7ab9ad0-44d0-4780-96de-36a39f555b3a
