@@ -634,7 +634,193 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - name: SensorMines
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --A sensor mine in each unoccupied square of the 5 burst: a one-square aura that deals
+          --3 damage to the first enemy who enters it, then is gone (destroyaura).
+          local RADIUS = 5
+          local casterLocs = casterToken:LocsOccupyingWhenAt(casterToken.loc) or { casterToken.loc }
+
+          local function inBurst(loc)
+              for _, c in ipairs(casterLocs) do
+                  if loc:DistanceInTiles(c) <= RADIUS then
+                      return true
+                  end
+              end
+              return false
+          end
+
+          local squares = {}
+          local seen = {}
+          for _, c in ipairs(casterLocs) do
+              for _, loc in ipairs(c:LocsInRadius(RADIUS) or {}) do
+                  if not seen[loc.str] then
+                      seen[loc.str] = true
+                      if loc.isOnMap and inBurst(loc) and #(dmhub.GetTokensAtLoc(loc) or {}) == 0 then
+                          squares[#squares+1] = { loc = loc }
+                      end
+                  end
+              end
+          end
+
+          if #squares == 0 then
+              return
+          end
+
+          local mine = Aura.new{
+              guid = dmhub.GenerateGuid(),
+              name = "Sensor Mine",
+              description = "An enemy who enters this square takes 3 damage, and the mine is gone.",
+              applyto = "enemies",
+              modifiers = {},
+              triggers = {
+                  {
+                      trigger = "onenter",
+                      destroyaura = true,
+                      ability = TriggeredAbility.new{
+                          name = "Sensor Mine",
+                          description = "",
+                          trigger = "onenter",
+                          silent = true,
+                          targetType = "self",
+                          range = 5,
+                          numTargets = "1",
+                          behaviors = {
+                              ActivatedAbilityDamageBehavior.new{ roll = "3", chatMessage = "Sensor mine explodes" },
+                          },
+                      },
+                  },
+              },
+          }
+
+          --One aura per square, all added in a single ModifyProperties. Casting a
+          --perTargetSquare aura behavior instead uploads the tyrannis once per mine,
+          --and each upload re-registers every mine so far (about 7 seconds for 140).
+          local instances = {}
+          for _, target in ipairs(squares) do
+              local loc = target.loc
+              local area = dmhub.CalculateShape{
+                  shape = "locations",
+                  locations = { loc },
+                  locOverride = loc,
+                  targetPoint = core.Vector3(loc.x + 0.5, loc.y + 0.5, 0),
+                  radius = 0,
+                  range = 0,
+                  checklos = false,
+              }
+              if area ~= nil then
+                  local auraDef = DeepCopy(mine)
+                  --ground-level band, as CastOnArea gives a one-square aura.
+                  auraDef.auraHeight = 0
+                  auraDef.auraAltitude = tonumber(loc.altitude) or 0
+                  instances[#instances+1] = AuraInstance.new{
+                      guid = dmhub.GenerateGuid(),
+                      sourceAbilityId = ability:try_get("guid"),
+                      casterid = casterToken.charid,
+                      casterPartyId = casterToken.partyId or "",
+                      casterInitiativeId = InitiativeQueue.GetInitiativeId(casterToken),
+                      iconid = ability.iconid,
+                      name = ability.name,
+                      display = ability.display,
+                      area = area,
+                      time = TimePoint.Create(),
+                      duration = "eoe",
+                      symbols = {},
+                      aura = auraDef,
+                  }
+              end
+          end
+
+          casterToken:ModifyProperties{
+              description = "Sensor Mines",
+              execute = function()
+                  for _, instance in ipairs(instances) do
+                      casterToken.properties:AddAura(instance)
+                  end
+              end,
+          }
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: custom
+        applyto: caster
+        customAbility:
+          name: Armageddon Gravity Well
+          description: A gravity well whose area contains one or more of the tyrannis's squares.
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityAuraBehavior
+            aura:
+              name: Gravity Well
+              __typeName: Aura
+              applyto: enemies
+              difficult_terrain: true
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: c7920a99-a400-4e46-80d9-3ca0c70755b3
+              iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+              modifiers:
+              - name: Gravity Well
+                description: ""
+                __typeName: CharacterModifier
+                behavior: trigger
+                guid: 223b75fe-3ce6-4b45-9ab4-53125e4e61e6
+                source: Aura
+                sourceguid: c7920a99-a400-4e46-80d9-3ca0c70755b3
+                triggeredAbility:
+                  name: Gravity Well
+                  description: You are pulled up to 4 squares toward the gravity well.
+                  __typeName: TriggeredAbility
+                  abilityType: none
+                  behaviors:
+                  - __typeName: ActivatedAbilityForcedMovementLocBehavior
+                    type: aura
+                  - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+                    rule: pull 4
+                  display:
+                    bgcolor: "#ffffffff"
+                    brightness: 1
+                    hueshift: 0
+                    saturation: 1
+                  guid: f46094ae-a3c7-4910-992d-ce2e9cb92c2b
+                  iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+                  mandatory: true
+                  modifiers: []
+                  numTargets: "1"
+                  persistence: []
+                  range: 1
+                  repeatTargets: false
+                  strain: []
+                  subject: self
+                  targetType: self
+                  trigger: endturn
+              objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+              source: Gravity Well
+            duration: eoe
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 1a8a8015-84d1-4eef-8671-8df03fe9c658
+          iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+          keywords:
+            Area: true
+            Psionic: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          radius: "5"
+          range: "2"
+          repeatTargets: false
+          strain: []
+          targetType: cube
+        invokeOnCaster: true
+        promptText: Place the gravity well so its area contains one or more of the tyrannis's squares.
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -646,7 +832,8 @@ info:
       guid: 6b674979-b029-41c9-89ef-1151a1526faa
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 1
+      implementation: 3
+      implementationDetails: A sensor mine goes in each unoccupied square within 5 squares and deals 3 damage to the first enemy who enters it, then is gone. The gravity well is placed by the Director as a 5 cube within 2 squares, with difficult terrain and the end-of-turn pull 4. Mines are placed without a line of effect check, and the gravity well can't be deactivated by a maneuver.
       keywords:
         Area: true
       modifiers: []
@@ -702,6 +889,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b656bcd1-6b5a-4b74-8bcc-dadadb964887
-mtime: 1796814416764
+mtime: 1796818946951
 ord: 0
 parentFolder: 37d52d89-62a2-4615-ad94-8549d23e461a
