@@ -77,7 +77,7 @@ info:
     availableRolls: 0
     characterFeatures:
     - name: Arise
-      description: The first time the servitor is reduced to Stamina 0 by damage that isn't fire damage or holy damage and their body isn't destroyed, they instead have 1 Stamina and fall prone.
+      description: The first time in an encounter that the servitor is reduced to 0 Stamina by damage that isn't fire damage or holy damage and their body isn't destroyed, they regain half their Stamina maximum and fall prone.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:08f89b13-2bf8-4767-af17-c7ef8fe95091: true
@@ -85,9 +85,10 @@ info:
         CharacterFeature:5dfcd239-8451-4760-b966-de47ace83f71: true
       guid: 2de7cf4f-188c-4f27-b2c5-facec658ddb7
       implementation: 4
+      implementationDetails: "As a retainer the servitor dies at -10 Stamina (the follower kill threshold), so Arise triggers there. Test-cast 2026-12-09."
       modifiers:
       - name: Arise
-        description: The first time the servitor is reduced to Stamina 0 by damage that isn't fire damage or holy damage and their body isn't destroyed, they instead have 1 Stamina and fall prone.
+        description: The first time in an encounter that the servitor is reduced to 0 Stamina by damage that isn't fire damage or holy damage and their body isn't destroyed, they regain half their Stamina maximum and fall prone.
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -100,13 +101,13 @@ info:
         sourceguid: 2de7cf4f-188c-4f27-b2c5-facec658ddb7
         triggeredAbility:
           name: Arise
-          description: The first time the servitor is reduced to Stamina 0 by damage that isn't fire damage or holy damage and their body isn't destroyed, they instead have 1 Stamina and fall prone.
+          description: The first time in an encounter that the servitor is reduced to 0 Stamina by damage that isn't fire damage or holy damage and their body isn't destroyed, they regain half their Stamina maximum and fall prone.
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
           - __typeName: ActivatedAbilityHealBehavior
             applyto: caster
-            roll: (-Stamina) + 1
+            roll: (-Stamina) + floor(Maximum Stamina / 2)
           - __typeName: ActivatedAbilityFloatTextBehavior
             applyto: caster
             color: "#ffffffff"
@@ -175,7 +176,8 @@ info:
         saturation: 1
       guid: 3ba7033b-4dfa-445c-abb2-7b99fa110e4c
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Test-cast 2026-12-09."
       keywords:
         Melee: true
         Strike: true
@@ -229,6 +231,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 4c6f8a19-c987-4f3b-ad6d-01139e37360c
-mtime: 1788485920000
+mtime: 1796816657446
 ord: 14
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
