@@ -128,6 +128,123 @@ info:
           triggerPrompt: Select confirm if the creature is outside or in a natural environment this encounter, select skip if not.
           whenActive: combat
       source: Trait
+    - name: Animal Rally
+      description: |-
+        Trigger: An ally within 20 squares is knocked prone.
+
+        Effect: The animal moves up to their speed. If they end their turn adjacent to the target, they can use the Stand Up maneuver to let the target stand, then get on to ride them.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:89cd1220-5e98-44bb-8ea0-16b379ae07b8: true
+      guid: 89cd1220-5e98-44bb-8ea0-16b379ae07b8
+      implementation: 3
+      implementationDetails: The trigger and the move are automated. If the animal ends the move adjacent to the ally, the ally always stands and gets on; there is no choice to skip that.
+      modifiers:
+      - name: Animal Rally
+        description: The animal moves up to their speed. If they end their turn adjacent to the target, they can use the Stand Up maneuver to let the target stand, then get on to ride them.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:89cd1220-5e98-44bb-8ea0-16b379ae07b8: true
+        guid: c3fbf474-0cc1-44c2-a426-3431f9ea013e
+        source: Character Feature
+        sourceguid: 89cd1220-5e98-44bb-8ea0-16b379ae07b8
+        triggeredAbility:
+          name: Animal Rally
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: standard
+            applyto: caster
+            customAbility:
+              name: Invoked Ability
+              description: ""
+              __typeName: ActivatedAbility
+              abilityType: none
+              behaviors: []
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 88d5954e-4ec1-4e3d-b0b1-1bde01be2a37
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: "1"
+              range: 1
+              repeatTargets: false
+              targetType: self
+            invokeOnCaster: true
+            namedAbility: move speed
+            promptText: Move up to your speed.
+            standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
+            standardAbilityParams:
+              distance: <<movement speed>>
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: AnimalRallyMount
+            code: |-
+              --Animal Rally: if the animal ended the move adjacent to the prone ally,
+              --the ally stands up and gets on to ride the animal.
+              local target = targets[1] and targets[1].token
+              if target == nil or not target.valid then
+                  return
+              end
+              local adjacent = false
+              for _, a in ipairs(casterToken:LocsOccupyingWhenAt(casterToken.loc)) do
+                  for _, b in ipairs(target:LocsOccupyingWhenAt(target.loc)) do
+                      if a.floor == b.floor and math.abs(a.x - b.x) <= 1 and math.abs(a.y - b.y) <= 1 then
+                          adjacent = true
+                      end
+                  end
+              end
+              if not adjacent then
+                  return
+              end
+              target:ModifyProperties{ description = "Animal Rally", execute = function()
+                  target.properties:PurgeCondition("da6867b1-01e3-4570-8d1b-1b94ea1ea343")
+              end }
+              target:ClimbOntoCreature(casterToken)
+          conditionFormula: Condition = "Prone"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 06a22164-e2c2-44cf-89db-08f9d1d07e8d
+          iconid: ui-icons/skills/1.png
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          range: 20
+          repeatTargets: false
+          strain: []
+          subject: allies
+          subjectRange: "20"
+          targetTextOverride: The ally who was knocked prone.
+          targetType: subject
+          trigger: inflictcondition
+          triggerPrompt: "Trigger: The animal may move to the prone ally and let them ride."
+      - name: Animal Rally
+        description: The animal moves up to their speed. If they end their turn adjacent to the target, they can use the Stand Up maneuver to let the target stand, then get on to ride them.
+        __typeName: CharacterModifier
+        ability:
+          __typeName: TriggeredAbilityDisplay
+          effect: The animal moves up to their speed. If they end their turn adjacent to the target, they can use the Stand Up maneuver to let the target stand, then get on to ride them.
+          guid: 60e40ab8-7c69-48b0-b247-054d0233fd18
+          keywords: []
+          trigger: The target is knocked prone
+        behavior: triggerdisplay
+        domains:
+          CharacterFeature:89cd1220-5e98-44bb-8ea0-16b379ae07b8: true
+        guid: e859546e-8661-4afc-b452-267b4021aa56
+        source: Character Feature
+        sourceguid: 89cd1220-5e98-44bb-8ea0-16b379ae07b8
+      source: Character Feature
+      tags:
+        Trigger: true
     cr: 2
     creatureSize: "3"
     creatureTemplates:
@@ -209,7 +326,34 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: bc148791-0d33-4f09-91b3-ed265cde13a3
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        invokeOnCaster: true
+        namedAbility: move speed
+        promptText: Move up to your speed.
+        standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
+        standardAbilityParams:
+          distance: <<movement speed>>
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -220,30 +364,8 @@ info:
       flavor: ""
       guid: f8a40f5d-bf99-4c6d-ac9e-573240d8f5b1
       iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      targetType: self
-    - name: Animal Rally
-      description: The beast moves up to their speed. If they end their turn adjacent to the triggering ally, they can pick the ally up and allow them to climb on top of the beast.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Signature Ability
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: adfb46de-2041-4d47-aea2-8a0d91ae9aeb
-      iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 2
+      implementationDetails: The move is automated. The free strikes against creatures who make opportunity attacks during it are not; the Director makes them by hand.
       keywords: []
       modifiers: []
       numTargets: 1
@@ -287,6 +409,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: e4865de2-15b8-486f-95d1-aa8e2aae2ef0
-mtime: 1796427700378
+mtime: 1796817116370
 ord: 5
 parentFolder: 4b3931af-633a-4d06-a87c-a4139290d258
