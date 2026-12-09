@@ -83,6 +83,7 @@ info:
         CharacterFeature:c8f15ef7-e34d-4144-be61-a2e33daee800: true
       guid: c8f15ef7-e34d-4144-be61-a2e33daee800
       implementation: 3
+      implementationDetails: "Tier 2 floor on tests using the Navigate and Search skills. Seek tests that use another skill are not covered. Not test-cast."
       modifiers:
       - name: Minotaur Sense
         description: The gorer can't obtain less than a tier 2 outcome when making tests to navigate, search, or seek
@@ -107,7 +108,8 @@ info:
       domains:
         CharacterFeature:564d2ca6-a6ae-4ef2-b045-9a8c517420f5: true
       guid: 564d2ca6-a6ae-4ef2-b045-9a8c517420f5
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Compels the gorer toward the attacker with Charge, then Gore. Test-cast 2026-12-09."
       modifiers:
       - name: Retaliatory Strike
         description: The gorer uses the Charge main action and Gore against the target.
@@ -146,6 +148,7 @@ info:
           behaviors:
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
+            applyto: caster
             customAbility:
               name: Invoked Ability
               description: ""
@@ -166,9 +169,10 @@ info:
               targetType: self
             standardAbility: 2ed70c5e-6494-47e3-bf84-3dd30e9e8b9c
             standardAbilityParams:
-              targetid: attacker.id
+              targetid: <<Cast.Primary Target.id>>
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: named
+            applyto: caster
             customAbility:
               name: Invoked Ability
               description: ""
@@ -187,8 +191,9 @@ info:
               range: 1
               repeatTargets: false
               targetType: self
+            invokeOnCaster: true
             namedAbility: Charge
-          conditionFormula: ""
+          conditionFormula: Has Attacker and not (Attacker = Self) and Attacker.Distance(Self) <= 6
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -200,11 +205,11 @@ info:
           modifiers: []
           numTargets: "1"
           persistence: []
-          range: 1
+          range: "6"
           repeatTargets: false
           strain: []
           targetFilter: ""
-          targetType: self
+          targetType: attacker
           trigger: losehitpoints
       source: Character Feature
       tags:
@@ -244,7 +249,8 @@ info:
         saturation: 1
       guid: 5d125203-facf-4088-8247-2b3a1257cde9
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Test-cast 2026-12-09."
       keywords:
         Charge: true
         Melee: true
@@ -303,6 +309,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: beafb343-7ac0-49b0-bf1e-406278d3bdda
-mtime: 1796814416764
+mtime: 1796816657446
 ord: 10
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
