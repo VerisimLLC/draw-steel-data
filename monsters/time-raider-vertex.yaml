@@ -286,7 +286,9 @@ info:
                   --Teleport the creature to the nearest unoccupied space at the portal's
                   --destination. The vertex going through ends the portal.
                   local x, y, floor = symbols.portaldestx, symbols.portaldesty, symbols.portaldestfloor
-                  local tok = casterToken
+                  --The creature that entered (or started its turn) arrives as the target;
+                  --casterToken is the aura's owner, the vertex.
+                  local tok = targets ~= nil and targets[1] ~= nil and targets[1].token or casterToken
                   if x == nil or tok == nil or not tok.valid then
                       return
                   end
@@ -310,6 +312,16 @@ info:
                       return true
                   end
 
+                  --Entry fires while the creature is still walking in; a teleport then would be
+                  --undone by the rest of the move, so wait for it to stop (at most 3 seconds).
+                  local waitStart = dmhub.Time()
+                  while tok.valid and tok.isMoving and dmhub.Time() < waitStart + 3 do
+                      coroutine.yield(0.1)
+                  end
+                  if not tok.valid then
+                      return
+                  end
+
                   local best, bestDist = nil, nil
                   for _, loc in ipairs(dest:LocsInRadius(4) or {}) do
                       local dist = loc:DistanceInTiles(dest)
@@ -323,13 +335,30 @@ info:
 
                   tok:Teleport(best.withGroundAltitude)
 
-                  local aura = symbols.aura
-                  if type(aura) == "function" then
-                      aura = aura("self")
-                  end
-                  local auraCasterId = aura ~= nil and aura:try_get("casterid") or nil
-                  if auraCasterId ~= nil and auraCasterId == tok.charid and aura.RemoveFromCaster ~= nil then
-                      aura:RemoveFromCaster()
+                  --casterToken is the portal's owner. If the vertex itself went through,
+                  --close the portal: remove its map object and the vertex's record of it.
+                  if casterToken ~= nil and casterToken.valid and casterToken.charid == tok.charid then
+                      local portals = {}
+                      for _, inst in ipairs(casterToken.properties:try_get("auras", {})) do
+                          if inst.name == "Split Space" then
+                              portals[#portals+1] = inst
+                          end
+                      end
+                      for _, inst in ipairs(portals) do
+                          local ref = inst:try_get("object")
+                          local obj = ref ~= nil and game.LookupObject(ref.floorid, ref.objid) or nil
+                          if obj ~= nil and obj.valid then
+                              obj:DestroyWithBehavior{ ttl = 1 }
+                          end
+                      end
+                      casterToken:ModifyProperties{
+                          description = "Split Space closes",
+                          execute = function()
+                              for _, inst in ipairs(portals) do
+                                  casterToken.properties:RemoveAura(inst.guid)
+                              end
+                          end,
+                      }
                   end
               display:
                 bgcolor: "#ffffffff"
@@ -347,8 +376,112 @@ info:
               silent: true
               strain: []
               targetType: self
-              trigger: onenter
-            trigger: onenter
+              trigger: onfirstenterround
+            trigger: onfirstenterround
+          - ability:
+              name: Split Space
+              description: ""
+              __typeName: TriggeredAbility
+              abilityType: none
+              behaviors:
+              - name: PortalTeleport
+                __typeName: ActivatedAbilityScriptBehavior
+                code: |
+                  --Teleport the creature to the nearest unoccupied space at the portal's
+                  --destination. The vertex going through ends the portal.
+                  local x, y, floor = symbols.portaldestx, symbols.portaldesty, symbols.portaldestfloor
+                  --The creature that entered (or started its turn) arrives as the target;
+                  --casterToken is the aura's owner, the vertex.
+                  local tok = targets ~= nil and targets[1] ~= nil and targets[1].token or casterToken
+                  if x == nil or tok == nil or not tok.valid then
+                      return
+                  end
+                  local dest = core.Loc{ x = x, y = y, floorIndex = floor }
+
+                  local function freeFor(loc)
+                      local locs = tok:LocsOccupyingWhenAt(loc)
+                      if locs == nil or #locs == 0 then
+                          return false
+                      end
+                      for _, occ in ipairs(locs) do
+                          if not occ.isOnMap then
+                              return false
+                          end
+                          for _, other in ipairs(dmhub.GetTokensAtLoc(occ) or {}) do
+                              if other.charid ~= tok.charid then
+                                  return false
+                              end
+                          end
+                      end
+                      return true
+                  end
+
+                  --Entry fires while the creature is still walking in; a teleport then would be
+                  --undone by the rest of the move, so wait for it to stop (at most 3 seconds).
+                  local waitStart = dmhub.Time()
+                  while tok.valid and tok.isMoving and dmhub.Time() < waitStart + 3 do
+                      coroutine.yield(0.1)
+                  end
+                  if not tok.valid then
+                      return
+                  end
+
+                  local best, bestDist = nil, nil
+                  for _, loc in ipairs(dest:LocsInRadius(4) or {}) do
+                      local dist = loc:DistanceInTiles(dest)
+                      if (bestDist == nil or dist < bestDist) and freeFor(loc) then
+                          best, bestDist = loc, dist
+                      end
+                  end
+                  if best == nil then
+                      return
+                  end
+
+                  tok:Teleport(best.withGroundAltitude)
+
+                  --casterToken is the portal's owner. If the vertex itself went through,
+                  --close the portal: remove its map object and the vertex's record of it.
+                  if casterToken ~= nil and casterToken.valid and casterToken.charid == tok.charid then
+                      local portals = {}
+                      for _, inst in ipairs(casterToken.properties:try_get("auras", {})) do
+                          if inst.name == "Split Space" then
+                              portals[#portals+1] = inst
+                          end
+                      end
+                      for _, inst in ipairs(portals) do
+                          local ref = inst:try_get("object")
+                          local obj = ref ~= nil and game.LookupObject(ref.floorid, ref.objid) or nil
+                          if obj ~= nil and obj.valid then
+                              obj:DestroyWithBehavior{ ttl = 1 }
+                          end
+                      end
+                      casterToken:ModifyProperties{
+                          description = "Split Space closes",
+                          execute = function()
+                              for _, inst in ipairs(portals) do
+                                  casterToken.properties:RemoveAura(inst.guid)
+                              end
+                          end,
+                      }
+                  end
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 8facbbf2-7287-4f0f-97c1-3a477b0581cd
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              radius: 0
+              range: 5
+              repeatTargets: false
+              silent: true
+              strain: []
+              targetType: self
+              trigger: targetstartturnaura
+            trigger: targetstartturnaura
         duration: eoe
         replacePrevious: true
       categorization: Heroic Ability
@@ -476,6 +609,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 1cda41fd-d6ff-408f-a02f-d0c36aec5fd7
-mtime: 1796818946951
+mtime: 1796841675276
 ord: 0
 parentFolder: 37d52d89-62a2-4615-ad94-8549d23e461a
