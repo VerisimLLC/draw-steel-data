@@ -201,11 +201,156 @@ info:
       strain: []
       targetType: target
     - name: Split Space
-      description: A portal fills the area, leading to a location the vertex has experienced (in person or otherwise) on any plane of existence. Each creature who touches the portal is instantly teleported to the nearest unoccupied square at the chosen location. The portal lasts until the vertex dies, uses this ability again, dismisses the portal (no action required), or is transported by the portal.
+      description: A portal fills the area, connecting to a location the vertex has experienced on any plane of existence, in person or otherwise. Any creature who enters the portal for the first time in a round or starts their turn there is instantly teleported to any unoccupied space in the portal at the chosen location. The portal lasts until the vertex uses this ability again, dismisses the portal (no action required), or is transported by the portal.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: custom
+        applyto: caster
+        customAbility:
+          name: Split Space Destination
+          description: Choose where the portal leads.
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - name: StoreDestination
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              --Remember the chosen square on the vertex; Split Space copies it onto the portal.
+              local target = targets[1]
+              if target == nil or target.loc == nil then
+                  return
+              end
+              local loc = target.loc
+              casterToken:ModifyProperties{
+                  description = "Split Space destination",
+                  execute = function()
+                      casterToken.properties.splitSpaceDestination = { x = loc.x, y = loc.y, floor = loc.floor }
+                  end,
+              }
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: e6bc6865-5fcb-4d87-9e8a-dd2ec2724f40
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: "1000"
+          repeatTargets: false
+          strain: []
+          targetType: anyspace
+        invokeOnCaster: true
+        promptText: Choose the square the portal leads to.
+      - name: PortalDestination
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --Numbers in the cast symbols are copied onto the aura, so the portal's
+          --trigger can read where it leads.
+          local dest = casterToken.properties:try_get("splitSpaceDestination")
+          if dest ~= nil then
+              options.symbols.portaldestx = dest.x
+              options.symbols.portaldesty = dest.y
+              options.symbols.portaldestfloor = dest.floor
+          end
+      - __typeName: ActivatedAbilityAuraBehavior
+        aura:
+          name: Split Space
+          description: A creature who enters the portal for the first time in a round or starts their turn there is teleported to the portal's destination.
+          __typeName: Aura
+          applyto: all
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 27b2d2b2-cbd3-4233-a4cf-e2726abd6d6e
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+          triggers:
+          - ability:
+              name: Split Space
+              description: ""
+              __typeName: TriggeredAbility
+              abilityType: none
+              behaviors:
+              - name: PortalTeleport
+                __typeName: ActivatedAbilityScriptBehavior
+                code: |
+                  --Teleport the creature to the nearest unoccupied space at the portal's
+                  --destination. The vertex going through ends the portal.
+                  local x, y, floor = symbols.portaldestx, symbols.portaldesty, symbols.portaldestfloor
+                  local tok = casterToken
+                  if x == nil or tok == nil or not tok.valid then
+                      return
+                  end
+                  local dest = core.Loc{ x = x, y = y, floorIndex = floor }
+
+                  local function freeFor(loc)
+                      local locs = tok:LocsOccupyingWhenAt(loc)
+                      if locs == nil or #locs == 0 then
+                          return false
+                      end
+                      for _, occ in ipairs(locs) do
+                          if not occ.isOnMap then
+                              return false
+                          end
+                          for _, other in ipairs(dmhub.GetTokensAtLoc(occ) or {}) do
+                              if other.charid ~= tok.charid then
+                                  return false
+                              end
+                          end
+                      end
+                      return true
+                  end
+
+                  local best, bestDist = nil, nil
+                  for _, loc in ipairs(dest:LocsInRadius(4) or {}) do
+                      local dist = loc:DistanceInTiles(dest)
+                      if (bestDist == nil or dist < bestDist) and freeFor(loc) then
+                          best, bestDist = loc, dist
+                      end
+                  end
+                  if best == nil then
+                      return
+                  end
+
+                  tok:Teleport(best.withGroundAltitude)
+
+                  local aura = symbols.aura
+                  if type(aura) == "function" then
+                      aura = aura("self")
+                  end
+                  local auraCasterId = aura ~= nil and aura:try_get("casterid") or nil
+                  if auraCasterId ~= nil and auraCasterId == tok.charid and aura.RemoveFromCaster ~= nil then
+                      aura:RemoveFromCaster()
+                  end
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 3c5283c4-7f13-4f49-bbbb-19a2ad1dbec7
+              iconid: ui-icons/skills/1.png
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              radius: 0
+              range: 5
+              repeatTargets: false
+              silent: true
+              strain: []
+              targetType: self
+              trigger: onenter
+            trigger: onenter
+        duration: eoe
+        replacePrevious: true
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -216,14 +361,16 @@ info:
       flavor: ""
       guid: efefbe21-8710-4e61-94fc-3beb43cd54f7
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 3
+      implementationDetails: The 2 cube portal, the chosen destination square on this map, the teleport of any creature entering or starting their turn there, replacing the old portal on reuse, and the vertex closing it by going through are automated. The destination must be on the current map, and the Director dismisses the portal by removing its aura.
       keywords:
         Area: true
         Psionic: true
         Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      radius: "2"
+      range: 10
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 5
@@ -231,7 +378,7 @@ info:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 252
-      targetType: self
+      targetType: cube
     - name: Invigorated March
       description: Each target shifts up to half their speed.
       __typeName: ActivatedAbility
@@ -329,6 +476,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 1cda41fd-d6ff-408f-a02f-d0c36aec5fd7
-mtime: 1796814416764
+mtime: 1796818946951
 ord: 0
 parentFolder: 37d52d89-62a2-4615-ad94-8549d23e461a
