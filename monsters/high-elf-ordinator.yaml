@@ -116,56 +116,6 @@ info:
     auras: []
     availableTriggers: []
     characterFeatures:
-    - name: Magic Beacon
-      description: While using Chaincast, magic abilities that use the Ordinator's space have a double edge (see Chaincast).
-      __typeName: CharacterFeature
-      domains:
-        CharacterFeature:38736fe7-4c8f-4e91-aea4-5fce53af2346: true
-      guid: 38736fe7-4c8f-4e91-aea4-5fce53af2346
-      implementation: 1
-      modifiers:
-      - name: Magic Beacon
-        description: While using Chaincast, magic abilities that use the Ordinator's space have a double edge (see Chaincast).
-        __typeName: CharacterModifier
-        aura:
-          name: Magic Beacon
-          description: While using Chaincast, magic abilities that use the Ordinator's space have a double edge (see Chaincast).
-          __typeName: Aura
-          applyto: allies
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: ff705ac2-fbf8-4259-ad03-93cb8c1a3130
-          implementation: 4
-          modifiers:
-          - name: Magic Beacon
-            description: "Magic Beacon: any elf can use Chaincast as if they were in the ordinator's space, and that ability has a double edge (apply the double edge manually when doing so)."
-            __typeName: CharacterModifier
-            behavior: power
-            guid: 6310502c-3d47-4c37-a125-88feba787a39
-            keywords:
-              Magic: true
-            modtype: none
-            rollType: ability_power_roll
-            source: Aura
-            sourceguid: ff705ac2-fbf8-4259-ad03-93cb8c1a3130
-          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
-          radius: "50"
-          seq: 13aa1b01-a47e-4def-aabf-4cf40b87a1ea
-          sourceguid: 38736fe7-4c8f-4e91-aea4-5fce53af2346
-        behavior: aura
-        domains:
-          CharacterFeature:38736fe7-4c8f-4e91-aea4-5fce53af2346: true
-        guid: 64089eef-e1a8-4e1f-82f5-805f7d2cb515
-        radius: "2"
-        seq: 98c3a437-c69c-4c84-a758-2e8d8a03fb85
-        source: Trait
-        sourceguid: 38736fe7-4c8f-4e91-aea4-5fce53af2346
-      source: Trait
-      tags:
-        Hidden: true
     - name: Otherworldly Blessing
       description: At the start of each of their turns, the ordinator can choose one or more effects on them that can be ended by a saving throw. The effects instead ends at the end of their turn.
       __typeName: CharacterFeature
@@ -405,8 +355,59 @@ info:
       domains:
         CharacterFeature:81b95ca7-fce8-4798-b9a5-ad1d0860466e: true
       guid: 81b95ca7-fce8-4798-b9a5-ad1d0860466e
-      implementation: 1
-      modifiers: []
+      implementation: 3
+      implementationDetails: Any allied elf with line of effect to the ordinator can measure a magic ability's distance from the ordinator's space (always on, no Malice). The double edge is offered in the elf's power roll dialog as an option the roller ticks when they used the ordinator's space; it is not applied automatically, and is hidden when Strictly Enforce Rolls is on. Nothing checks line of effect from the ordinator's space to the targets.
+      modifiers:
+      - name: The Ordinator is a Magic Beacon
+        description: Allied elves can use magic abilities as if they were in the ordinator's space.
+        __typeName: CharacterModifier
+        behavior: castingorigin
+        domains:
+          CharacterFeature:81b95ca7-fce8-4798-b9a5-ad1d0860466e: true
+        filterCondition: '(Caster.Keywords has "Elf" or Caster.Keywords has "High Elf" or Caster.Keywords has "Wode Elf" or Caster.Keywords has "Shadow Elf") and Friends(Self, Caster) and Line of Sight(Self, Caster) > 0'
+        guid: 3d6f0a2b-8c1e-4b7a-9e25-6a0f4c9d1e83
+        keywordFilter:
+          Magic: true
+        source: Trait
+        sourceguid: 81b95ca7-fce8-4798-b9a5-ad1d0860466e
+      - name: The Ordinator is a Magic Beacon
+        description: When any elf uses a magic ability as if they were in the ordinator's space, that ability has a double edge.
+        __typeName: CharacterModifier
+        aura:
+          name: Magic Beacon
+          description: When any elf uses a magic ability as if they were in the ordinator's space, that ability has a double edge.
+          __typeName: Aura
+          applyto: allies
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: ff705ac2-fbf8-4259-ad03-93cb8c1a3130
+          implementation: 3
+          modifiers:
+          - name: Magic Beacon
+            description: Tick this when the elf used the ability as if they were in the ordinator's space.
+            __typeName: CharacterModifier
+            activationCondition: false
+            behavior: power
+            filterCondition: Keywords has "Elf" or Keywords has "High Elf" or Keywords has "Wode Elf" or Keywords has "Shadow Elf"
+            guid: 6310502c-3d47-4c37-a125-88feba787a39
+            keywords:
+              Magic: true
+            modtype: double_edge
+            rollType: ability_power_roll
+            source: Aura
+            sourceguid: ff705ac2-fbf8-4259-ad03-93cb8c1a3130
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+        behavior: aura
+        domains:
+          CharacterFeature:81b95ca7-fce8-4798-b9a5-ad1d0860466e: true
+        guid: 64089eef-e1a8-4e1f-82f5-805f7d2cb515
+        radius: "50"
+        seq: 98c3a437-c69c-4c84-a758-2e8d8a03fb85
+        source: Trait
+        sourceguid: 81b95ca7-fce8-4798-b9a5-ad1d0860466e
       source: Trait
     cr: 3
     creatureSize: 1M
@@ -945,6 +946,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 451f210d-e551-48d2-8da1-882a819c3d2b
-mtime: 1796427365648
+mtime: 1796815464254
 ord: 0
 parentFolder: 32508dc1-a157-427c-a73e-c5bf45b86a8d
