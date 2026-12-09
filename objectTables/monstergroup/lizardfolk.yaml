@@ -65,6 +65,11 @@ maliceAbilities:
           behaviors:
           - __typeName: ActivatedAbilityPowerRollBehavior
             isTest: true
+            modifiers:
+            - type: bane
+              condition: ""
+              text: Unaware of the net trap
+              details: The creature was unaware of the trap.
             resistanceAttr: agl
             resistanceRoll: true
             roll: 2d10 + Agility
@@ -97,7 +102,7 @@ maliceAbilities:
   guid: 2fbcb4da-efc8-4544-a93f-efea82ed390e
   iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
   implementation: 3
-  implementationDetails: The net is a one-use area that makes the first enemy to enter it roll the Agility test and applies the restrained result. The Director adds the bane for an unaware creature in the roll dialog. Freeing a creature restrained by the net as a maneuver is manual.
+  implementationDetails: The net is a one-use area that makes the first enemy to enter it roll the Agility test and applies the restrained result. Creatures are assumed to be aware of the trap; the bane for an unaware creature is an unticked option in the roll dialog, and is not offered with Strictly Enforce Rolls. Freeing a creature restrained by the net as a maneuver is manual.
   keywords:
     Area: true
     Ranged: true
@@ -167,8 +172,12 @@ maliceAbilities:
   __typeName: MaliceAbility
   abilityType: none
   behaviors:
+  - __typeName: ActivatedAbilityFloodMapBehavior
+    depth: 0.5
+    keepOpenObject: 485cc7eb-a052-44ce-bcf0-b983480a1e88
+    removeEffect: 5c9947cc-74f1-4795-8490-4bd652bfff99
   - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-    duration: endround
+    duration: eoe
     filterTarget: target.Keywords has "Lizardfolk"
     ongoingEffect: 5c9947cc-74f1-4795-8490-4bd652bfff99
     ongoingEffectCustom: 5c9947cc-74f1-4795-8490-4bd652bfff99
@@ -179,8 +188,8 @@ maliceAbilities:
     saturation: 1
   guid: 6c4d1e16-1381-40d5-842d-e88a48c600f1
   iconid: e1fd5b75-e4a2-49c4-905b-e15ea6528d70
-  implementation: 1
-  implementationDetails: Spends Malice and marks lizardfolk with the rules reminder. Physical flooding, submerged eligibility, swimming-only speed, and drainage based on open pits require Lua support; no mechanical buff is applied.
+  implementation: 4
+  implementationDetails: Raises the map's water level half a square above the ground most creatures stand on. A lizardfolk standing in the water counts as submerged.
   modifiers: []
   numTargets: "1"
   persistence: []
@@ -195,7 +204,7 @@ maliceAbilities:
   strain: []
   targetFilter: ""
   targetType: map
-mtime: 1796764626048
+mtime: 1796798013685
 sampleEncounters:
 - name: Marsh Hunters
   composition: Eight shellguard, eight tonguers, one scaletooth
