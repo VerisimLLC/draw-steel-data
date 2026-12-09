@@ -329,13 +329,14 @@ info:
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: standard
+        abilityType: custom
         customAbility:
-          name: Invoked Ability
-          description: ""
+          name: Teleport
+          description: Teleport up to 10 squares to a space that has cover or concealment.
           __typeName: ActivatedAbility
           abilityType: none
-          behaviors: []
+          behaviors:
+          - __typeName: ActivatedAbilityRelocateCreatureBehavior
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -345,15 +346,14 @@ info:
           iconid: ui-icons/skills/1.png
           modifiers: []
           numTargets: "1"
-          range: 1
+          range: "10"
           repeatTargets: false
-          targetType: self
+          targetFilter: target.Concealed or target.Cover From Any Enemy
+          targetTextOverride: 1 space with cover or concealment
+          targetType: emptyspace
         promptText: Each target can teleport up to 10 squares to a space that has cover or concealment.
         promptWhenResolving: true
         promptWhenResolvingText: Choose next target to teleport.
-        standardAbility: 1de07d8e-11c3-4621-9055-bb8e26c9a40f
-        standardAbilityParams:
-          range: "10"
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -365,8 +365,8 @@ info:
       forceCasterTarget: true
       guid: d72b2778-36dc-4459-bd84-31dba9afba6d
       iconid: df0b2b8d-8987-476f-b7d0-c312e0bf32af
-      implementation: 3
-      implementationDetails: "Each target can teleport up to 10 squares. Nothing limits the destination to a space with cover or concealment: a location filter has no cover symbol, so the Director picks a valid space."
+      implementation: 4
+      implementationDetails: Each target can teleport up to 10 squares, only to a space that has concealment or cover from at least one enemy.
       keywords:
         Magic: true
         Ranged: true
@@ -434,6 +434,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: e90dadf5-6bc7-4720-a24c-7f4d76be71c4
-mtime: 1796815515163
+mtime: 1796852805855
 ord: 0
 parentFolder: 611678b8-01dd-4ce2-bf54-e462ca7f4d29
