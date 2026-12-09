@@ -1,0 +1,93 @@
+id: 69bff2d3-8e49-4a87-ad6c-d69da22e43f3
+name: Rising Specter
+description: A creature this specter killed with Decaying Touch rises as a specter at the start of the next round.
+_table: characterOngoingEffects
+__typeName: CharacterOngoingEffect
+association: []
+ctime: 1796815053785
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+domains:
+  CharacterOngoingEffect:69bff2d3-8e49-4a87-ad6c-d69da22e43f3: true
+guid: f965eccc-4db4-4a5d-bcd7-a92d0d21e95f
+iconid: ui-icons/skills/1.png
+implementation: 4
+modifiers:
+- name: Rising Specter
+  description: At the start of the next round, each creature killed by Decaying Touch rises in their space as a specter under the Director's control.
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:69bff2d3-8e49-4a87-ad6c-d69da22e43f3: true
+  guid: 368defd9-7176-46e6-828e-0ea2969b7953
+  source: Ongoing Effect
+  sourceguid: f965eccc-4db4-4a5d-bcd7-a92d0d21e95f
+  triggeredAbility:
+    name: Rising Specter
+    description: ""
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - name: RisingSpecter
+      __typeName: ActivatedAbilityScriptBehavior
+      code: |
+        --Decaying Touch (2 Malice) stored the squares of the creatures it killed on this
+        --effect's instance (specterRisings). Summon one Specter on each square, then end the effect.
+        local EFFECT_ID = "69bff2d3-8e49-4a87-ad6c-d69da22e43f3"
+        local SPECTER_ID = "38da0240-ca9b-4508-9fa4-d10b319e62db"
+
+        local risings = {}
+        for _, instance in ipairs(casterToken.properties:ActiveOngoingEffects()) do
+            if instance.ongoingEffectid == EFFECT_ID then
+                for _, entry in ipairs(instance:try_get("specterRisings", {})) do
+                    risings[#risings+1] = entry
+                end
+            end
+        end
+
+        casterToken:ModifyProperties{
+            description = "Rising Specter",
+            execute = function()
+                casterToken.properties:RemoveOngoingEffect(EFFECT_ID)
+            end,
+        }
+
+        if #risings == 0 then
+            return
+        end
+
+        local summonTargets = {}
+        for _, entry in ipairs(risings) do
+            summonTargets[#summonTargets+1] = { loc = core.Loc{ x = entry.x, y = entry.y, floorIndex = entry.floor } }
+        end
+
+        local summon = ActivatedAbilitySummonBehavior.new{
+            monsterType = SPECTER_ID,
+            casterChoosesCreatures = false,
+            numSummons = "1",
+            groupInitiativeWithCaster = true,
+        }
+        summon:Cast(ability, casterToken, summonTargets, options)
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    domains:
+      CharacterOngoingEffect:69bff2d3-8e49-4a87-ad6c-d69da22e43f3: true
+    guid: 09fd8914-2cf5-4e70-afe9-761d680ca73b
+    iconid: ui-icons/skills/1.png
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+    trigger: beginround
+mtime: 1796818393427
+source: Ongoing Effect

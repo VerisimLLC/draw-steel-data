@@ -313,47 +313,70 @@ info:
         - 3 corruption damage; P<0 weakened (save ends)
         - 4 corruption damage; P<1 weakened (save ends)
         - 5 corruption damage; P<2 weakened (save ends)
-      - __typeName: ActivatedAbilityModifyPowerRollBehavior
-        guid: 4e9d7093-e1a6-4f82-a6ea-afb6bbf60346
-        modifier:
-          name: Decaying Touch Effect
-          description: "The potency increases by 1. Any living creature who dies from this damage rises at the start of the next round as a specter under the Director's control. "
-          __typeName: CharacterModifier
-          activationCondition: false
-          behavior: power
-          customTrigger:
-            name: New Ability
-            description: ""
-            __typeName: TriggeredAbility
-            abilityType: none
-            behaviors: []
-            display:
-              bgcolor: "#ffffffff"
-              brightness: 1
-              hueshift: 0
-              saturation: 1
-            guid: 62aab336-54d8-4fbd-8818-1c83b328a31b
-            iconid: ui-icons/skills/1.png
-            modifiers: []
-            numTargets: "1"
-            persistence: []
-            range: 1
-            repeatTargets: false
-            strain: []
-            targetType: self
-            trigger: d20roll
-          domains: []
-          guid: e4c3acac-11c7-42a3-b223-58dee5c4af89
-          hasCustomTrigger: false
-          keywords: []
-          modtype: none
-          potencymod: "1"
-          replacePattern: ""
-          replaceText: ""
-          resourceCostAmount: "2"
-          resourceCostType: cost
-          rollType: ability_power_roll
-          sourceguid: ed50d239-8351-4aad-9397-07b0173085b2
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        modesSelected:
+        - 2
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 3 corruption damage; P<1 weakened (save ends)
+        - 4 corruption damage; P<2 weakened (save ends)
+        - 5 corruption damage; P<3 weakened (save ends)
+      - __typeName: ActivatedAbilityReplenishBehavior
+        applyto: caster
+        chatMessage: Decaying Touch 2 Malice spent
+        mode: expend
+        modesSelected:
+        - 2
+        quantity: "2"
+        resourceid: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      - name: SpecterRising
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --2 Malice: each living creature killed by this damage rises at the start of the next
+          --round in its space as a specter. Record the squares on the caster's Rising Specter
+          --effect; that effect's round-start trigger summons the specters.
+          local EFFECT_ID = "69bff2d3-8e49-4a87-ad6c-d69da22e43f3"
+
+          local risings = {}
+          for _, target in ipairs(targets) do
+              local tok = target.token
+              if tok ~= nil and tok.valid and tok.properties:IsDead() then
+                  local keywords = tok.properties:Keywords()
+                  if not (keywords["Undead"] or keywords["Construct"] or keywords["Soulless"]) then
+                      local loc = tok.loc
+                      risings[#risings+1] = { x = loc.x, y = loc.y, floor = loc.floor }
+                  end
+              end
+          end
+
+          if #risings == 0 then
+              return
+          end
+
+          casterToken:ModifyProperties{
+              description = "Decaying Touch: a specter will rise",
+              execute = function()
+                  local props = casterToken.properties
+                  local instance = nil
+                  for _, existing in ipairs(props:ActiveOngoingEffects()) do
+                      if existing.ongoingEffectid == EFFECT_ID then
+                          instance = existing
+                      end
+                  end
+                  if instance == nil then
+                      instance = props:ApplyOngoingEffect(EFFECT_ID, "eoe")
+                  end
+                  if instance ~= nil then
+                      local list = instance:try_get("specterRisings", {})
+                      for _, entry in ipairs(risings) do
+                          list[#list+1] = entry
+                      end
+                      instance.specterRisings = list
+                  end
+              end,
+          }
+        modesSelected:
+        - 2
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -363,16 +386,21 @@ info:
       flavor: ""
       guid: 3be9c14f-5240-40db-a01e-6322f28ff4ef
       iconid: 76936e84-d117-4dfd-b0fd-9291eb0a736b
-      implementation: 3
-      implementationDetails: The power roll, damage, weakened conditions, and optional 2 Malice potency increase are automated. Creating a Specter from a living creature killed by the ability at the start of the next round remains manual.
+      implementation: 4
+      implementationDetails: The power roll, damage, weakened conditions, and the 2 Malice potency increase are automated. With 2 Malice, each living creature (not Undead, Construct or Soulless) killed by the damage is recorded on the specter, and a specter is summoned in its space at the start of the next round.
       keywords:
         Magic: true
         Melee: true
         Strike: true
       modeList:
-      - text: Normal
+      - condition: ""
+        rules: Decaying Touch.
+        text: Standard
+      - condition: Malice >= 2
+        rules: The potency increases by 1. Any living creature who dies from this damage rises at the start of the next round in the target's space as a specter under the Director's control.
+        text: 2 Malice
       modifiers: []
-      multipleModes: variations
+      multipleModes: true
       numTargets: 1
       persistence: []
       range: 1
@@ -495,6 +523,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 5dbd37f3-0291-4aec-9d45-0ab4a70603fc
-mtime: 1790317514000
+mtime: 1796818393427
 ord: 9
 parentFolder: 3060d052-424f-414c-969f-12c5a80bd2f7
