@@ -325,7 +325,8 @@ info:
         CharacterFeature:5334ec1b-b85e-4e4c-88d8-7b177f0cde23: true
         CharacterFeature:88b17c7e-ddc9-4bb9-b3c8-bf13ac3a1135: true
       guid: 5334ec1b-b85e-4e4c-88d8-7b177f0cde23
-      implementation: 2
+      implementation: 3
+      implementationDetails: Moving through creatures and the 3 damage are automated. The damage is dealt each time the predator moves through a creature, not only the first time that turn. Destroying mundane objects the predator moves through is not automated; the Director does that by hand.
       modifiers:
       - name: Trample
         description: The predator can move through enemies' and objects' spaces at their usual speed. Any mundane size 2 or smaller object whose space they move through is destroyed. When the predator enters a creature's space for the first time on a turn, that creature takes 3 damage.
@@ -356,41 +357,10 @@ info:
           __typeName: TriggeredAbility
           abilityType: none
           behaviors:
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            applyto: targets
-            customAbility:
-              name: Trample Damage
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityDamageBehavior
-                chatMessage: Predator entered creatures' Space
-                damageType: untyped
-                roll: "3"
-              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-                duration: 0
-                ongoingEffect: 4c4de2aa-9ebb-48e1-8176-2a224e10c478
-                ongoingEffectCustom: 4c4de2aa-9ebb-48e1-8176-2a224e10c478
-              categorization: Hidden
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: e26e583a-9288-48ba-a584-4d6950e0f413
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              objectTarget: false
-              persistence: []
-              range: 1
-              repeatTargets: false
-              strain: []
-              targetFilter: not Ongoing Effects has "Unimpeded"
-              targetType: target
-            filterTarget: ""
-            promptText: Choose target you moved through to apply 3 damage.
+          - __typeName: ActivatedAbilityDamageBehavior
+            chatMessage: Trample
+            damageType: untyped
+            roll: "3"
           despawnBehavior: remove
           display:
             bgcolor: "#ffffffff"
@@ -402,7 +372,7 @@ info:
             CharacterFeature:88b17c7e-ddc9-4bb9-b3c8-bf13ac3a1135: true
           guid: 28717ebe-41d5-4177-8a05-f4e4f2fd82de
           iconid: ui-icons/skills/1.png
-          mandatory: false
+          mandatory: true
           modifiers: []
           numTargets: "1"
           persistence: []
@@ -410,13 +380,9 @@ info:
           repeatTargets: false
           strain: []
           subject: self
-          targetType: self
+          targetType: target
           trigger: movethrough
           triggerPrompt: Apply 3 damage for entering a creature's space for the first time on a turn.
-          usageLimitOptions:
-            charges: "1"
-            resourceRefreshType: none
-            resourceid: 4f3cc3e5-4e15-4a9f-bfc0-963e903e0431
       source: Trait
     cr: 2
     creatureSize: "3"
@@ -743,6 +709,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b22fdeb6-49a4-400d-a2c2-48a18e9dcf88
-mtime: 1796066933000
+mtime: 1796817116370
 ord: 4
 parentFolder: 4b3931af-633a-4d06-a87c-a4139290d258
