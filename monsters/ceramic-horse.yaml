@@ -129,8 +129,8 @@ info:
         CharacterFeature:964aade6-a926-4f7c-a2bf-d3e582677ebb: true
         CharacterFeature:d5b476d1-467b-45d7-8e95-ef079b2bb390: true
       guid: 964aade6-a926-4f7c-a2bf-d3e582677ebb
-      implementation: 2
-      implementationDetails: "The horse vertically slides a chosen ally up to 3 squares, then the target is prompted to use a ranged ability after the slide. Nothing limits the target to the horse's rider, stability is not ignored, the ranged ability cannot be used partway through the movement, and fall damage is not prevented."
+      implementation: 3
+      implementationDetails: "Only the horse's rider can be targeted. The rider is lifted out of the saddle to 3 squares above their seat, over a chosen square within 3, and offered a ranged ability there; then they fall and take no fall damage. Not automated: the rider always rises the full 3 squares, the ranged ability can only be used at the top, and the lift is not a forced move, so effects that react to forced movement don't trigger. A real vertical slide can't be used because the engine treats the rider's own mount as an obstacle. Test-cast 2026-12-09."
       modifiers:
       - name: Buck
         description: The horse vertical slides the target up to 3 squares, ignoring stability. The target can use a ranged ability at any point during this forced movement, and takes no damage if they then fall.
@@ -142,6 +142,22 @@ info:
           abilityType: none
           actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
           behaviors:
+          - name: BuckStart
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- The rider takes no damage if they fall after the slide.
+              local BUCKED = "d0e6e65e-d6d4-420b-a285-817d64a8c91e"
+              for _, target in ipairs(targets) do
+                  local tok = target.token
+                  if tok ~= nil and tok.valid then
+                      tok:ModifyProperties{
+                          description = "Bucked",
+                          execute = function()
+                              tok.properties:ApplyOngoingEffect(BUCKED, nil, { tokenid = casterToken.charid })
+                          end,
+                      }
+                  end
+              end
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             customAbility:
               name: Invoked Ability
@@ -149,14 +165,24 @@ info:
               __typeName: ActivatedAbility
               abilityType: none
               behaviors:
-              - __typeName: ActivatedAbilityRelocateCreatureBehavior
-                movementType: jump
+              - name: BuckLift
+                __typeName: ActivatedAbilityScriptBehavior
+                code: |
+                  -- A forced move of a mounted rider collides with their own mount, so the
+                  -- rider is lifted out of the saddle instead: into the air 3 squares above
+                  -- their seat, over the chosen square. They fall after their ranged ability.
+                  local dest = targets[1] ~= nil and targets[1].loc or nil
+                  if dest == nil or casterToken.mountedOn == nil then
+                      return
+                  end
+                  -- Within 3 squares sideways, rising 3 is still a move of 3 (diagonals count 1).
+                  local loc = dest:WithAltitude(casterToken.loc.altitude + 3)
+                  casterToken:DismountTo(loc, false)
               display:
                 bgcolor: "#ffffffff"
                 brightness: 1
                 hueshift: 0
                 saturation: 1
-              forcedMovement: vertical_slide
               guid: 9117c675-bc03-446c-a47a-40cd16376f3a
               iconid: ui-icons/skills/1.png
               modifiers: []
@@ -168,9 +194,8 @@ info:
               repeatTargets: false
               strain: []
               targetType: emptyspace
-              targeting: straightline
             invokeOnCaster: false
-            promptText: "Select the mount as a target to vertically slide them to an empty square within distance.\n\nYou will then be prompted to use a ranged ability. "
+            promptText: Choose the square to throw the rider above.
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
             customAbility:
@@ -193,6 +218,39 @@ info:
               targetType: self
             promptText: Select a ranged ability to use then select the target.
             standardAbility: 225040eb-d1bd-402b-ba3f-28421d164356
+          - name: BuckEnd
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- The rider falls now, after their ranged ability. Take Bucked off once they
+              -- have landed, so it only covers this fall.
+              local BUCKED = "d0e6e65e-d6d4-420b-a285-817d64a8c91e"
+              for _, target in ipairs(targets) do
+                  local tok = target.token
+                  if tok ~= nil and tok.valid then
+                      tok:TryFall()
+                      local deadline = dmhub.Time() + 10
+                      local lastAlt, stillSince = nil, nil
+                      while dmhub.Time() < deadline do
+                          local alt = tok.loc.altitude
+                          if alt == lastAlt then
+                              stillSince = stillSince or dmhub.Time()
+                              if dmhub.Time() - stillSince >= 1 then
+                                  break
+                              end
+                          else
+                              lastAlt, stillSince = alt, nil
+                          end
+                          coroutine.yield(0.1)
+                      end
+                      tok:ModifyProperties{
+                          description = "Bucked ends",
+                          undoable = false,
+                          execute = function()
+                              tok.properties:RemoveOngoingEffect(BUCKED)
+                          end,
+                      }
+                  end
+              end
           categorization: Heroic Ability
           display:
             bgcolor: "#ffffffff"
@@ -204,13 +262,16 @@ info:
             CharacterFeature:d5b476d1-467b-45d7-8e95-ef079b2bb390: true
           guid: bf336e62-f4d3-4a0b-9118-d9fff3864e1e
           iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-          implementation: 2
-          implementationDetails: "The horse vertically slides a chosen ally up to 3 squares, then the target is prompted to use a ranged ability after the slide. Nothing limits the target to the horse's rider, stability is not ignored, the ranged ability cannot be used partway through the movement, and fall damage is not prevented."
+          implementation: 3
+          implementationDetails: "Only the horse's rider can be targeted. The rider is lifted out of the saddle to 3 squares above their seat, over a chosen square within 3, and offered a ranged ability there; then they fall and take no fall damage. Not automated: the rider always rises the full 3 squares, the ranged ability can only be used at the top, and the lift is not a forced move, so effects that react to forced movement don't trigger. A real vertical slide can't be used because the engine treats the rider's own mount as an obstacle. Test-cast 2026-12-09."
           modifiers: []
           numTargets: "1"
           objectTarget: false
           persistence: []
-          range: "0"
+          range: "1"
+          reasonedFilters:
+          - formula: Target.Mounted and Target.Mount.ID = Caster.ID
+            reason: Only the horse's rider.
           repeatTargets: false
           resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
           resourceNumber: "2"
@@ -487,6 +548,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: a3affe06-003b-4ec6-ae7a-05dd1b43fc11
-mtime: 1796815515163
+mtime: 1796887815206
 ord: 0
 parentFolder: 32508dc1-a157-427c-a73e-c5bf45b86a8d

@@ -324,10 +324,181 @@ info:
       guid: b2804099-6fea-4a48-a560-432c37210dbb
       iconid: ui-icons/skills/1.png
       implementation: 3
-      implementationDetails: "Sets off a targeted mechanism, switch or pressure plate and whatever it is linked to. A targeted trap that goes off when stepped on is sprung against each creature standing on it. The 3 Malice option (placing a new trap) is not automated."
+      implementationDetails: "Sets off a targeted mechanism, switch or pressure plate and whatever it is linked to. A targeted trap that goes off when stepped on is sprung against each creature standing on it. The 3 Malice modes place a new spike trap or snare trap within 10 squares and spring it against each creature in it. Angry beehives and flammable oil can't be placed: there are no objects for them. Test-cast 2026-12-09."
       keywords:
         Ranged: true
+      modeList:
+      - text: Activate
+      - condition: Malice >= 3
+        hasAbility: true
+        rules: The artifex places a new spike trap and instantly triggers it.
+        text: Spike Trap (3 Malice)
+        variation:
+          name: Activate Trap
+          description: The artifex places a new spike trap within 10 squares and instantly triggers it against any creature in it.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+          behaviors:
+          - name: PlaceTrap
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Places a new spike trap in the chosen square, then sets it off against each
+              -- creature standing in it, as if they had just stepped in.
+              local TRAP_OBJECT = "b9b42bc2-0085-4175-b3ce-79bbb86aa62a"
+              local loc = targets[1] ~= nil and targets[1].loc or nil
+              if loc == nil then
+                  return
+              end
+              local floor = game.currentMap:GetFloorFromLoc(loc)
+              if floor == nil then
+                  return
+              end
+              local children = {}
+              local obj = floor:SpawnObjectLocal(TRAP_OBJECT, { spawnChildren = true, outChildren = children })
+              if obj == nil then
+                  return
+              end
+              obj.x = loc.x
+              obj.y = loc.y
+              obj:Upload()
+              for _, child in ipairs(children) do
+                  child:Upload()
+              end
+              ability:CommitToPaying(casterToken, options)
+
+              -- The trap's token appears once the object has synced.
+              local trapTok = nil
+              local deadline = dmhub.Time() + 5
+              while trapTok == nil and dmhub.Time() < deadline do
+                  coroutine.yield(0.1)
+                  local tok = dmhub.GetTokenById("OBJ:" .. floor.floorid .. "-" .. obj.objid)
+                  if tok ~= nil and tok.valid and tok.properties ~= nil then
+                      trapTok = tok
+                  end
+              end
+              if trapTok == nil then
+                  return
+              end
+
+              local trapSquares = {}
+              for _, sq in ipairs(trapTok.locsOccupying or {}) do
+                  trapSquares[sq.str] = true
+              end
+              for _, tok in ipairs(dmhub.allTokens) do
+                  if tok.valid and not tok.isObject then
+                      for _, sq in ipairs(tok.locsOccupying or {}) do
+                          if trapSquares[sq.str] then
+                              trapTok.properties:DispatchEvent("pressureplate", { target = tok.properties })
+                              break
+                          end
+                      end
+                  end
+              end
+          categorization: Ability
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: 01017cba-982e-44f4-bbbe-c3d6c2ebf43d
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Ranged: true
+          modifiers: []
+          numTargets: 1
+          range: 10
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: "3"
+          targetType: anyspace
+      - condition: Malice >= 3
+        hasAbility: true
+        rules: The artifex places a new snare trap and instantly triggers it.
+        text: Snare Trap (3 Malice)
+        variation:
+          name: Activate Trap
+          description: The artifex places a new snare trap within 10 squares and instantly triggers it against any creature in it.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+          behaviors:
+          - name: PlaceTrap
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Places a new snare trap in the chosen square, then sets it off against each
+              -- creature standing in it, as if they had just stepped in.
+              local TRAP_OBJECT = "0f85f34a-ca71-44e9-8036-06ccd76c0632"
+              local loc = targets[1] ~= nil and targets[1].loc or nil
+              if loc == nil then
+                  return
+              end
+              local floor = game.currentMap:GetFloorFromLoc(loc)
+              if floor == nil then
+                  return
+              end
+              local children = {}
+              local obj = floor:SpawnObjectLocal(TRAP_OBJECT, { spawnChildren = true, outChildren = children })
+              if obj == nil then
+                  return
+              end
+              obj.x = loc.x
+              obj.y = loc.y
+              obj:Upload()
+              for _, child in ipairs(children) do
+                  child:Upload()
+              end
+              ability:CommitToPaying(casterToken, options)
+
+              -- The trap's token appears once the object has synced.
+              local trapTok = nil
+              local deadline = dmhub.Time() + 5
+              while trapTok == nil and dmhub.Time() < deadline do
+                  coroutine.yield(0.1)
+                  local tok = dmhub.GetTokenById("OBJ:" .. floor.floorid .. "-" .. obj.objid)
+                  if tok ~= nil and tok.valid and tok.properties ~= nil then
+                      trapTok = tok
+                  end
+              end
+              if trapTok == nil then
+                  return
+              end
+
+              local trapSquares = {}
+              for _, sq in ipairs(trapTok.locsOccupying or {}) do
+                  trapSquares[sq.str] = true
+              end
+              for _, tok in ipairs(dmhub.allTokens) do
+                  if tok.valid and not tok.isObject then
+                      for _, sq in ipairs(tok.locsOccupying or {}) do
+                          if trapSquares[sq.str] then
+                              trapTok.properties:DispatchEvent("pressureplate", { target = tok.properties })
+                              break
+                          end
+                      end
+                  end
+              end
+          categorization: Ability
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: 2017b301-fb76-4f47-a9f0-6eaebd55e402
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Ranged: true
+          modifiers: []
+          numTargets: 1
+          range: 10
+          repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: "3"
+          targetType: anyspace
       modifiers: []
+      multipleModes: variations
       numTargets: 1
       objectTarget: true
       persistence: []
@@ -380,6 +551,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 427e0587-06f7-413e-979d-50e8f16fc08b
-mtime: 1796886611122
+mtime: 1796887815206
 ord: 0
 parentFolder: a8626206-e35d-433a-b952-61ebe7374625
