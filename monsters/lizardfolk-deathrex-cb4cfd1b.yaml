@@ -395,6 +395,76 @@ info:
         standardAbility: 4a993863-896f-47d0-8449-74c1fe2279b0
         standardAbilityParams:
           distance: WalkingSpeed
+      - name: TrundleEnds
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --The free strikes are only for opportunity attacks made during this move.
+          --Wait until the move and any attacks it drew have resolved, then end Trundling.
+          local TRUNDLING = "e708d0ba-c66b-4a46-9d48-a392a1b92017"
+
+          local function Trundling()
+              for _, e in ipairs(casterToken.properties:ActiveOngoingEffects(true)) do
+                  if e.ongoingEffectid == TRUNDLING then
+                      return true
+                  end
+              end
+              return false
+          end
+
+          --An opportunity attack against the deathrex that is still on offer.
+          local function AttackOnOffer()
+              for _, tok in ipairs(dmhub.allTokens) do
+                  local offers = tok.valid and tok.properties ~= nil and tok.properties:GetAvailableTriggers(true) or nil
+                  for _, offer in pairs(offers or {}) do
+                      if not offer:try_get("dismissed", false) and not offer:try_get("triggered", false) then
+                          for _, id in pairs(offer:try_get("targets") or {}) do
+                              if id == casterToken.charid then
+                                  return true
+                              end
+                          end
+                      end
+                  end
+              end
+              return false
+          end
+
+          --Mark this cast as only waiting, so the opportunity attacks and free
+          --strikes queued behind it can run now.
+          local castInfo = ActivatedAbility.CurrentCastInfo()
+          local priorActivity = castInfo ~= nil and castInfo.activity or nil
+          if castInfo ~= nil then
+              castInfo.activity = ActivatedAbility.AWAITING_TRIGGERS_ACTIVITY
+              ActivatedAbility.FlushCastCompleteActionsSoon()
+          end
+
+          local skip = { [ActivatedAbility.AWAITING_TRIGGERS_ACTIVITY] = true }
+          local deadline = dmhub.Time() + 600
+          local idleSince = nil
+          while dmhub.Time() < deadline and casterToken.valid and Trundling() do
+              if ActivatedAbility.CountActiveCasts(skip) == 0 and not AttackOnOffer() then
+                  idleSince = idleSince or dmhub.Time()
+                  if dmhub.Time() - idleSince >= 0.5 then
+                      break
+                  end
+              else
+                  idleSince = nil
+              end
+              coroutine.yield(0.1)
+          end
+
+          if castInfo ~= nil then
+              castInfo.activity = priorActivity
+          end
+
+          if casterToken.valid then
+              casterToken:ModifyProperties{
+                  description = "Trundle ends",
+                  undoable = false,
+                  execute = function()
+                      casterToken.properties:RemoveOngoingEffect(TRUNDLING)
+                  end,
+              }
+          end
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -406,8 +476,8 @@ info:
       guid: e80e5d59-4e33-40bd-8289-5e88d807dd40
       hasCustomIcon: true
       iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-      implementation: 3
-      implementationDetails: The free strike is offered against each creature who makes an opportunity attack against the deathrex until the end of their turn, not only during this move.
+      implementation: 4
+      implementationDetails: "The free strike is offered against each creature who makes an opportunity attack against the deathrex during this move. Test-cast 2026-12-09."
       keywords: []
       modifiers: []
       numTargets: 1
@@ -461,6 +531,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 107c9d7e-cda0-47aa-8e4d-131f20504ce1
-mtime: 1796839250339
+mtime: 1796887982818
 ord: 0
 parentFolder: 40714605-54b3-4a20-b782-f427973a5a25
