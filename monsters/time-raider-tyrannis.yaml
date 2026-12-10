@@ -655,6 +655,12 @@ info:
               return false
           end
 
+          --A burst reaches only squares the tyrannis has line of effect to.
+          local pierce = casterToken.properties:GetPierceWalls() > 0
+          local function hasLoE(loc)
+              return casterToken:GetLineOfSight(loc, pierce) > 0
+          end
+
           local locs = {}
           local seen = {}
           local minAlt, maxAlt = nil, nil
@@ -662,7 +668,7 @@ info:
               for _, loc in ipairs(c:LocsInRadius(RADIUS) or {}) do
                   if not seen[loc.str] then
                       seen[loc.str] = true
-                      if loc.isOnMap and inBurst(loc) and #(dmhub.GetTokensAtLoc(loc) or {}) == 0 then
+                      if loc.isOnMap and inBurst(loc) and #(dmhub.GetTokensAtLoc(loc) or {}) == 0 and hasLoE(loc) then
                           locs[#locs+1] = loc
                           local alt = tonumber(loc.altitude) or 0
                           minAlt = math.min(minAlt or alt, alt)
@@ -906,6 +912,105 @@ info:
                   subject: self
                   targetType: self
                   trigger: endturn
+              - name: Deactivate Gravity Well
+                description: ""
+                __typeName: CharacterModifier
+                activatedAbility:
+                  name: Deactivate Gravity Well
+                  description: Deactivate a gravity well adjacent to you.
+                  __typeName: ActivatedAbility
+                  abilityType: none
+                  actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+                  behaviors:
+                  - name: DeactivateWell
+                    __typeName: ActivatedAbilityScriptBehavior
+                    code: |
+                      --Deactivate a gravity well next to the user: a Gravity Well aura whose centre
+                      --is within 1 square of one of the user's squares. If there is none, nothing is
+                      --spent (the maneuver is only paid for by CommitToPaying).
+                      local function WellCentre(inst)
+                          local minx, maxx, miny, maxy = nil, nil, nil, nil
+                          for _, loc in ipairs(inst.area.locations or {}) do
+                              minx = math.min(minx or loc.x, loc.x)
+                              maxx = math.max(maxx or loc.x, loc.x)
+                              miny = math.min(miny or loc.y, loc.y)
+                              maxy = math.max(maxy or loc.y, loc.y)
+                          end
+                          if minx == nil then
+                              return nil, nil
+                          end
+                          return (minx + maxx) / 2, (miny + maxy) / 2
+                      end
+
+                      local userLocs = casterToken.locsOccupying or { casterToken.loc }
+                      local function Adjacent(cx, cy)
+                          for _, loc in ipairs(userLocs) do
+                              if math.abs(loc.x - cx) <= 1.5 and math.abs(loc.y - cy) <= 1.5 then
+                                  return true
+                              end
+                          end
+                          return false
+                      end
+
+                      local ownerTok, wellGuid = nil, nil
+                      for _, tok in ipairs(dmhub.allTokens) do
+                          if tok.valid and tok.properties ~= nil then
+                              for _, inst in ipairs(tok.properties:try_get("auras", {})) do
+                                  local def = inst:try_get("aura")
+                                  if def ~= nil and def:try_get("name") == "Gravity Well" and inst:try_get("area") ~= nil then
+                                      local cx, cy = WellCentre(inst)
+                                      if cx ~= nil and Adjacent(cx, cy) then
+                                          ownerTok, wellGuid = tok, inst.guid
+                                          break
+                                      end
+                                  end
+                              end
+                          end
+                          if ownerTok ~= nil then
+                              break
+                          end
+                      end
+
+                      if ownerTok == nil then
+                          casterToken:ModifyProperties{
+                              description = "Float text",
+                              undoable = false,
+                              execute = function()
+                                  casterToken.properties:FloatLabel("No gravity well is adjacent.", "#ffaaaaff")
+                              end,
+                          }
+                          return
+                      end
+
+                      ability:CommitToPaying(casterToken, options)
+                      ownerTok:ModifyProperties{
+                          description = "Deactivate gravity well",
+                          execute = function()
+                              ownerTok.properties:RemoveAura(wellGuid)
+                          end,
+                      }
+                  categorization: Ability
+                  display:
+                    bgcolor: "#ffffffff"
+                    brightness: 1
+                    hueshift: 0
+                    saturation: 1
+                  flavor: ""
+                  guid: 5b7d88a1-6b45-47c2-a2f9-73b19ab2d524
+                  iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+                  implementation: 4
+                  keywords: {}
+                  modifiers: []
+                  numTargets: "1"
+                  persistence: []
+                  range: 0
+                  repeatTargets: false
+                  strain: []
+                  targetType: self
+                behavior: activated
+                guid: 66a1ad2f-85b7-4e07-b4a2-ce730eb3db5a
+                source: Aura
+                sourceguid: c7920a99-a400-4e46-80d9-3ca0c70755b3
               objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
               source: Gravity Well
             duration: eoe
@@ -940,8 +1045,8 @@ info:
       guid: 6b674979-b029-41c9-89ef-1151a1526faa
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
-      implementationDetails: A sensor mine goes in each unoccupied square within 5 squares and deals 3 damage to the first enemy who enters it, then is gone. The gravity well is placed by the Director as a 5 cube within 2 squares, with difficult terrain and the end-of-turn pull 4. Mines are placed without a line of effect check, and the gravity well can't be deactivated by a maneuver.
+      implementation: 4
+      implementationDetails: A sensor mine goes in each unoccupied square within 5 squares that the tyrannis has line of effect to, and deals 3 damage to the first enemy who enters it, then is gone. The gravity well is placed by the Director as a 5 cube within 2 squares, with difficult terrain and the end-of-turn pull 4. An enemy within 1 square of the well's center gets Deactivate Gravity Well (maneuver), which removes it. Allies of the tyrannis don't get the maneuver. Test-cast 2026-12-09.
       keywords:
         Area: true
       modifiers: []
@@ -997,6 +1102,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b656bcd1-6b5a-4b74-8bcc-dadadb964887
-mtime: 1796841675276
+mtime: 1796888485817
 ord: 0
 parentFolder: 37d52d89-62a2-4615-ad94-8549d23e461a

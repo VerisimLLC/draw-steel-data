@@ -89,6 +89,105 @@ maliceAbilities:
           subject: self
           targetType: self
           trigger: endturn
+      - name: Deactivate Gravity Well
+        description: ""
+        __typeName: CharacterModifier
+        activatedAbility:
+          name: Deactivate Gravity Well
+          description: Deactivate a gravity well adjacent to you.
+          __typeName: ActivatedAbility
+          abilityType: none
+          actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
+          behaviors:
+          - name: DeactivateWell
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              --Deactivate a gravity well next to the user: a Gravity Well aura whose centre
+              --is within 1 square of one of the user's squares. If there is none, nothing is
+              --spent (the maneuver is only paid for by CommitToPaying).
+              local function WellCentre(inst)
+                  local minx, maxx, miny, maxy = nil, nil, nil, nil
+                  for _, loc in ipairs(inst.area.locations or {}) do
+                      minx = math.min(minx or loc.x, loc.x)
+                      maxx = math.max(maxx or loc.x, loc.x)
+                      miny = math.min(miny or loc.y, loc.y)
+                      maxy = math.max(maxy or loc.y, loc.y)
+                  end
+                  if minx == nil then
+                      return nil, nil
+                  end
+                  return (minx + maxx) / 2, (miny + maxy) / 2
+              end
+
+              local userLocs = casterToken.locsOccupying or { casterToken.loc }
+              local function Adjacent(cx, cy)
+                  for _, loc in ipairs(userLocs) do
+                      if math.abs(loc.x - cx) <= 1.5 and math.abs(loc.y - cy) <= 1.5 then
+                          return true
+                      end
+                  end
+                  return false
+              end
+
+              local ownerTok, wellGuid = nil, nil
+              for _, tok in ipairs(dmhub.allTokens) do
+                  if tok.valid and tok.properties ~= nil then
+                      for _, inst in ipairs(tok.properties:try_get("auras", {})) do
+                          local def = inst:try_get("aura")
+                          if def ~= nil and def:try_get("name") == "Gravity Well" and inst:try_get("area") ~= nil then
+                              local cx, cy = WellCentre(inst)
+                              if cx ~= nil and Adjacent(cx, cy) then
+                                  ownerTok, wellGuid = tok, inst.guid
+                                  break
+                              end
+                          end
+                      end
+                  end
+                  if ownerTok ~= nil then
+                      break
+                  end
+              end
+
+              if ownerTok == nil then
+                  casterToken:ModifyProperties{
+                      description = "Float text",
+                      undoable = false,
+                      execute = function()
+                          casterToken.properties:FloatLabel("No gravity well is adjacent.", "#ffaaaaff")
+                      end,
+                  }
+                  return
+              end
+
+              ability:CommitToPaying(casterToken, options)
+              ownerTok:ModifyProperties{
+                  description = "Deactivate gravity well",
+                  execute = function()
+                      ownerTok.properties:RemoveAura(wellGuid)
+                  end,
+              }
+          categorization: Ability
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          flavor: ""
+          guid: d9266d68-623d-4281-bf8f-5a5e6502ed05
+          iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
+          implementation: 4
+          keywords: {}
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 0
+          repeatTargets: false
+          strain: []
+          targetType: self
+        behavior: activated
+        guid: 3f6fe49d-82cf-445c-8729-5f31b954d418
+        source: Aura
+        sourceguid: 0a3f07e5-333a-4144-8cc5-807fd8e57629
       objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
       source: Gravity Well
     duration: eoe
@@ -99,8 +198,8 @@ maliceAbilities:
     saturation: 1
   guid: bef32d94-cc1e-4392-831f-1a7b413e7d6d
   iconid: 85d0e26c-d0a3-4c9a-b117-2e9bfc1a221b
-  implementation: 3
-  implementationDetails: The difficult terrain and the end-of-turn pull are automated. A creature adjacent to the well can't yet use a maneuver to deactivate it; the Director removes it from the map's aura list instead.
+  implementation: 4
+  implementationDetails: The difficult terrain and the end-of-turn pull are automated. An enemy within 1 square of the well's center gets Deactivate Gravity Well (maneuver), which removes it. Allies of the time raiders don't get the maneuver. Tested through Armageddon's gravity well 2026-12-09.
   keywords:
     Area: true
     Psionic: true
@@ -199,5 +298,5 @@ maliceAbilities:
   strain: []
   targetFilter: Target.Keywords has not "Time Raider"
   targetType: map
-mtime: 1796764702259
+mtime: 1796888485817
 traits: []
