@@ -3896,7 +3896,7 @@ levels:
         domains:
           class:506d41b6-816b-45c5-8f28-765f29d6f8ae: true
         guid: 5769d574-86d2-419b-9df2-da5fe8412b35
-        implementation: 3
+        implementation: 4
         importOverride: true
         imported: 7afa03e5-f28b-4719-9eea-ba2b07d31f7c
         modifiers:
@@ -3910,29 +3910,25 @@ levels:
             abilityType: none
             actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
             behaviors:
-            - __typeName: ActivatedAbilityInvokeAbilityBehavior
-              abilityType: standard
-              autoTarget: false
-              customAbility:
-                name: Invoked Ability
-                description: ""
-                __typeName: ActivatedAbility
-                abilityType: none
-                behaviors: []
-                display:
-                  bgcolor: "#ffffffff"
-                  brightness: 1
-                  hueshift: 0
-                  saturation: 1
-                guid: 16b52f81-c045-48b3-811a-c6a268fc030e
-                iconid: ui-icons/skills/1.png
-                modifiers: []
-                numTargets: "1"
-                range: 1
-                repeatTargets: false
-                targetType: self
-              runOnController: true
-              standardAbility: f4a4f737-cc4d-4bc1-8aa8-a4ee344e2d42
+            - name: NowPrompts
+              __typeName: ActivatedAbilityScriptBehavior
+              code: |-
+                --A prompt card per ally rather than a direct invoke: whoever runs several
+                --allies takes the free strikes in any order, and each card names who strikes.
+                --Dismissing a card declines that ally's free strike.
+                for _,target in ipairs(targets or {}) do
+                    if target.token ~= nil and target.token.valid then
+                        AbilityInvocation.PromptStandardAbility{
+                            token = target.token,
+                            invoker = casterToken,
+                            standardAbility = "f4a4f737-cc4d-4bc1-8aa8-a4ee344e2d42",
+                            --Not "self": that would aim the chosen free strike at the striker too.
+                            targeting = "prompt",
+                            prompt = "Now!",
+                            rules = "You can make a free strike.",
+                        }
+                    end
+                end
             categorization: Heroic Ability
             display:
               bgcolor: "#ffffffff"
@@ -3945,7 +3941,7 @@ levels:
             flavor: Your allies wait for your command-then unleash death!
             guid: dad07901-69b7-4018-a2b1-b1815a6f10c1
             iconid: 5e9e11f6-e1a1-4ba2-a697-2472794d7b89
-            implementation: 3
+            implementation: 4
             keywords:
               Ranged: true
             modifiers: []
@@ -4159,7 +4155,7 @@ levels:
         type: pdf
       tags:
         Ability: true
-mtime: 1796826268260
+mtime: 1796907396627
 numKits: 2
 portraitid: f5203e60-b410-4345-aa75-7b356e173544
 quantity: "2"
