@@ -282,7 +282,8 @@ info:
       domains:
         CharacterFeature:fc0a9fd6-0538-402d-a1e3-0ec90852ab8b: true
       guid: fc0a9fd6-0538-402d-a1e3-0ec90852ab8b
-      implementation: 3
+      implementation: 4
+      implementationDetails: "At the end of each of the slink's turns, residue is laid in their square. A non-angulotl creature that enters it, starts their turn in it, or finishes a move that started in it (forced moves included) is stuck. Leaving does not stop the move partway. Objects in the residue are not tracked. Test-cast 2026-12-09."
       modifiers:
       - name: Adhesive
         description: The slink excretes a sticky residue into their square at the end of each of their turns. Any non-angulotl who enters or leaves the square is stuck, and must use a maneuver to break free or be restrained until the end of their turn. Objects are likewise affected, and a creature must use a maneuver to remove an object from the square.
@@ -358,6 +359,89 @@ info:
           strain: []
           targetType: all
           trigger: endturn
+      - name: Adhesive (Leaving)
+        description: A non-angulotl who leaves the slink's residue is stuck.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:fc0a9fd6-0538-402d-a1e3-0ec90852ab8b: true
+        guid: e9c851a3-881c-4cc7-818f-75b75325905e
+        source: Character Feature
+        sourceguid: fc0a9fd6-0538-402d-a1e3-0ec90852ab8b
+        triggeredAbility:
+          name: Adhesive
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - name: Adhesive (Leaving)
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |-
+              --Adhesive, the "leaves" half. The residue aura only fires when a creature
+              --enters, so this catches another creature finishing a move that started in
+              --this slink's residue and ended outside it. Entering already stops a move,
+              --so a creature can only leave from a square it started in. Forced moves count.
+              local pathMoved = symbols.path
+              local path = pathMoved ~= nil and pathMoved.path or nil
+              if path == nil or path.origin == nil or path.destination == nil then
+                  return
+              end
+              local target = targets[1]
+              local tok = target ~= nil and target.token or nil
+              if tok == nil or not tok.valid or tok.isObject or tok.charid == casterToken.charid then
+                  return
+              end
+
+              --Angulotl are not affected (the aura's "other type" filter).
+              local keywords = nil
+              pcall(function() keywords = tok.properties:Keywords() end)
+              if type(keywords) == "table" and keywords["Angulotl"] then
+                  return
+              end
+
+              --True if any of the squares the mover occupies at loc hold residue
+              --laid by this slink (not another slink's).
+              local function InResidue(loc)
+                  for _, sq in ipairs(tok:LocsOccupyingWhenAt(loc) or {}) do
+                      for _, entry in ipairs(game.GetAurasAtLoc(sq.xyfloorOnly) or {}) do
+                          local instance = entry.auraInstance
+                          local auraDef = instance ~= nil and instance:try_get("aura") or nil
+                          local auraTok = entry.token
+                          if auraDef ~= nil and auraDef:try_get("name") == "Adhesive Sludge"
+                              and auraTok ~= nil and auraTok.charid == casterToken.charid then
+                              return true
+                          end
+                      end
+                  end
+                  return false
+              end
+
+              if InResidue(path.origin) and not InResidue(path.destination) then
+                  tok:ModifyProperties{
+                      description = "Stuck in Adhesive",
+                      execute = function()
+                          tok.properties:ApplyOngoingEffect("f01c752e-d091-4aa4-9428-02ea6e85bbac", 0, {tokenid = casterToken.charid})
+                      end,
+                  }
+              end
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 1fe02d44-3b8a-4262-ac27-a7d5241a849b
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          silent: true
+          strain: []
+          subject: other
+          targetType: subject
+          trigger: finishmove
       source: Character Feature
     cr: 1
     creatureSize: 1S
@@ -546,6 +630,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 9649584b-8db7-468e-9ad0-000b82eb78a9
-mtime: 1796066933000
+mtime: 1796887207108
 ord: 0
 parentFolder: b4d6a13f-3431-4ade-b564-2cc17bcde303

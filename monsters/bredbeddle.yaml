@@ -89,8 +89,8 @@ info:
       domains:
         CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
       guid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
-      implementation: 3
-      implementationDetails: "Scramble and Attach Head work only while headless. Attach Head (main action) puts on a severed head in the bredbeddle's space; another creature's head sets the bredbeddle's size and stability to the owner's and, at 1L or smaller, applies Small Head (-1 melee distance, -1 burst size). Enemies within 1 get Rip Off Head (maneuver, hard Might test; fail = bredbeddle free strike, success = the head drops). Not automated: the owner's appearance and weight, the 24-hour fall-off, and ending the transformation when the bredbeddle is killed."
+      implementation: 4
+      implementationDetails: "Scramble and Attach Head work only while headless. Attach Head (main action) puts on a severed head in the bredbeddle's space; another creature's head gives the bredbeddle the owner's appearance (Disguised), size, weight and stability and, at 1L or smaller, applies Small Head (-1 melee distance, -1 burst size). Enemies within 1 get Rip Off Head (maneuver, hard Might test; fail = bredbeddle free strike, success = the head drops). When the bredbeddle is killed, a borrowed head drops and the transformation ends. Not automated: the 24-hour fall-off. Test-cast 2026-12-09."
       modifiers:
       - name: Heady or Not
         description: Scramble and Attach Head can only be used while headless.
@@ -238,6 +238,53 @@ info:
         radius: "1"
         source: Trait
         sourceguid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
+      - name: Heady or Not (Killed)
+        description: A borrowed head falls off when the bredbeddle is killed.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:a91b9b36-7ef7-44f8-80b5-b9184919fce2: true
+        guid: c921958f-eb05-49fe-80f5-ae717b0f4f81
+        source: Trait
+        sourceguid: a91b9b36-7ef7-44f8-80b5-b9184919fce2
+        triggeredAbility:
+          name: Heady or Not (Killed)
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - name: DropBorrowedHead
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Killed while wearing someone else's head: the transformation ends and the
+              -- head drops next to the bredbeddle. Its own head stays on.
+              local worn = casterToken.properties:try_get("wornHead")
+              if type(worn) ~= "table" or worn.owner == nil then
+                  return
+              end
+              local lib = dmhub.GetTable("standardAbilities")["10110922-2281-499e-a622-27656860cc59"]
+              if lib == nil then
+                  return
+              end
+              lib.behaviors[1]:Cast(lib, casterToken, {}, { symbols = { headop = "drophead" }, headResult = {} })
+          castImmediately: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 0e93d588-0823-45eb-aaad-af9974eb41d2
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          silent: true
+          strain: []
+          targetType: self
+          trigger: zerohitpoints
       source: Trait
     - name: Solo Monster
       description: |-
@@ -704,6 +751,11 @@ info:
           __typeName: ActivatedAbility
           abilityType: none
           behaviors:
+          - name: ScrambleStart
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Scramble: remember where the shift starts, for the pushes at the end.
+              options.scrambleStart = casterToken.loc
           - __typeName: ActivatedAbilityRelocateCreatureBehavior
             movementType: shift
             targetMoveVicinity: true
@@ -722,6 +774,15 @@ info:
               end
               options.targetArea = nil
               options.targetAreaList = nil
+
+              -- Every square of the trail, final space included, for ScramblePush.
+              local allSquares = {}
+              for _, area in ipairs(areas) do
+                  for _, loc in ipairs(area.locations or {}) do
+                      allSquares[#allSquares+1] = loc
+                  end
+              end
+              options.scrambleSquares = allSquares
 
               local final = {}
               for _, loc in ipairs(casterToken:LocsOccupyingWhenAt(casterToken.loc) or {}) do
@@ -803,8 +864,86 @@ info:
               -- The push below acts on the creatures passed, not on the trail squares.
               options.targetArea = nil
               options.targetAreaList = nil
-          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-            rule: push 1
+          - name: ScramblePush
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              -- Scramble: push each creature the bredbeddle came adjacent to, away from where
+              -- the bredbeddle stood when it came adjacent (not from where it started).
+              -- The shift does not hand over its path, so rebuild it: every spot the bredbeddle
+              -- could have stood on the trail, in order of a walk out from the start. The first
+              -- spot next to a creature is where the bredbeddle came adjacent to it.
+              local start = options.scrambleStart
+              local trail = options.scrambleSquares or {}
+              options.scrambleStart = nil
+              options.scrambleSquares = nil
+
+              local onTrail = {}
+              for _, loc in ipairs(trail) do
+                  onTrail[loc.xyfloorOnly.str] = true
+              end
+
+              local function IsSpot(loc)
+                  for _, sq in ipairs(casterToken:LocsOccupyingWhenAt(loc) or {}) do
+                      if not onTrail[sq.xyfloorOnly.str] then
+                          return false
+                      end
+                  end
+                  return true
+              end
+
+              local order = {}
+              if start ~= nil then
+                  local seen = { [start.xyfloorOnly.str] = true }
+                  local queue = { start }
+                  local i = 1
+                  while i <= #queue do
+                      local cur = queue[i]
+                      order[#order+1] = cur
+                      for dx = -1, 1 do
+                          for dy = -1, 1 do
+                              if dx ~= 0 or dy ~= 0 then
+                                  local n = cur:dir(dx, dy)
+                                  local key = n.xyfloorOnly.str
+                                  if not seen[key] and IsSpot(n) then
+                                      seen[key] = true
+                                      queue[#queue+1] = n
+                                  end
+                              end
+                          end
+                      end
+                      i = i + 1
+                  end
+              end
+
+              local function AdjacentAt(spot, tok)
+                  for _, sq in ipairs(casterToken:LocsOccupyingWhenAt(spot) or {}) do
+                      for _, tsq in ipairs(tok.locsOccupying or {}) do
+                          if sq:DistanceInTiles(tsq) <= 1 then
+                              return true
+                          end
+                      end
+                  end
+                  return false
+              end
+
+              local push = ActivatedAbilityDrawSteelCommandBehavior.new{ rule = "push 1" }
+              for _, target in ipairs(targets) do
+                  local tok = target.token
+                  if tok ~= nil and tok.valid then
+                      local spot = nil
+                      for _, candidate in ipairs(order) do
+                          if AdjacentAt(candidate, tok) then
+                              spot = candidate
+                              break
+                          end
+                      end
+                      options.symbols.forcedMovementOrigin = spot
+                      options.symbols.forcedMovementOriginTokenId = spot ~= nil and casterToken.charid or nil
+                      push:Cast(ability, casterToken, { target }, options)
+                  end
+              end
+              options.symbols.forcedMovementOrigin = nil
+              options.symbols.forcedMovementOriginTokenId = nil
           categorization: Hidden
           disableSquadCoordination: true
           display:
@@ -837,7 +976,7 @@ info:
       guid: 23f626d3-b6cf-462c-8f72-a733e0834f31
       iconid: ui-icons/skills/1.png
       implementation: 3
-      implementationDetails: "Only while headless. The bredbeddle shifts up to their speed; the squares they leave (not their final space) become difficult terrain until the end of the encounter. Each creature they came adjacent to can be pushed 1 square, but the pushes happen after the shift, and the push direction is measured from where the bredbeddle started, so a push can move a creature toward the bredbeddle's final space."
+      implementationDetails: "Only while headless. The bredbeddle shifts up to their speed; the squares they leave (not their final space) become difficult terrain until the end of the encounter. Each creature they came adjacent to can be pushed 1 square, away from where the bredbeddle was when they first came adjacent. The pushes happen after the shift rather than during it. Test-cast 2026-12-09."
       keywords: []
       modifiers: []
       numTargets: 1
@@ -1313,6 +1452,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d5788c3a-3f9c-4a6d-ad6c-0b4c3816545f
-mtime: 1796886611122
+mtime: 1796887207108
 ord: 0
 parentFolder: 3d6bd08f-6a79-4258-adf3-7cebe5cc1a06

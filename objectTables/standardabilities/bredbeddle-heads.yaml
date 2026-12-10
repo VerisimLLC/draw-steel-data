@@ -21,6 +21,7 @@ behaviors:
       local BEHEADED = "b8d9c0a8-1691-42d9-ba74-533c9e045d00"
       local HEADLESS = "f0bd7de4-7581-4853-88d9-a6f8046af3ea"
       local SMALL_HEAD = "5c63c03a-d23b-411b-8b4c-63d7fb160987"
+      local DISGUISED = "d527a8a1-e9c8-4dc9-93e6-74d50ccbe12f"
       local SKULL_OBJECT = "91e958d9-9c43-4c61-afe5-8a1b45ab87c4"
 
       -- Draw Steel sizes in order, so "1L or smaller" can be checked.
@@ -170,6 +171,13 @@ behaviors:
                   if worn.stability ~= nil then
                       p.stability = worn.stability
                   end
+                  -- nil puts the default weight back.
+                  p.weight = worn.weight
+                  if worn.disguised then
+                      -- The borrowed appearance only shows while Disguised is on.
+                      p:RemoveOngoingEffect(DISGUISED)
+                      p.disguiseTraits = nil
+                  end
                   p:RemoveOngoingEffect(SMALL_HEAD)
                   p.wornHead = nil
               end
@@ -274,15 +282,26 @@ behaviors:
           h.obj:Destroy()
           local own = h.ownerTok.charid == bred.charid
           local ownerProps = h.ownerTok.properties
+          if not own then
+              -- Copies the owner's token art; it shows while the Disguised effect is on.
+              bred:DisguiseAs(h.ownerTok)
+          end
           Modify(bred, "Attach Head", function(p)
               p:RemoveOngoingEffect(HEADLESS)
               if not own then
-                  -- Takes on the size and stability of the head's owner.
+                  -- Takes on the appearance, size, weight and stability of the head's owner.
                   p.wornHead = {
                       owner = h.ownerTok.charid,
                       size = p:try_get("creatureSize"),
                       stability = p:try_get("stability"),
+                      weight = p:try_get("weight"),
+                      disguised = true,
                   }
+                  p.weight = ownerProps:GetWeight()
+                  local traits = ownerProps:CaptureBodyTraits()
+                  traits.source = ownerProps:try_get("monster_type") or "creature"
+                  p.disguiseTraits = traits
+                  p:ApplyOngoingEffect(DISGUISED, nil, { tokenid = bred.charid })
                   local size = ownerProps:GetBaseCreatureSize()
                   if size ~= nil then
                       p:SetSizeOverride(size)
@@ -331,7 +350,7 @@ guid: 7a1f3c55-6a2e-4f0e-9b1d-3e4c2a9f8b11
 iconid: ui-icons/skills/1.png
 implementation: 4
 modifiers: []
-mtime: 1796839680461
+mtime: 1796887207108
 numTargets: "1"
 persistence: []
 range: 1
