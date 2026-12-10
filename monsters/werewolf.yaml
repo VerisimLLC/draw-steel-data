@@ -1153,6 +1153,135 @@ info:
         duration: eoe_or_dying
         ongoingEffect: 9a559d30-82d6-441b-99d5-a17cf24c54a3
         ongoingEffectCustom: 9a559d30-82d6-441b-99d5-a17cf24c54a3
+      - name: FullWolfSpace
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --Full Wolf: the werewolf is now size 3. Move it to the nearest spot where its new
+          --body fits (on the map and walkable, ignoring other creatures), then move each
+          --creature inside the new body to the nearest free square outside it. Those moves
+          --are placements, not forced movement, so stability does not apply.
+          local function Key(loc)
+              return string.format("%d,%d", loc.x, loc.y)
+          end
+
+          --the size change reaches the token a moment after the effect is applied.
+          local SIZE3_SQUARES = 9
+          local deadline = dmhub.Time() + 3
+          while dmhub.Time() < deadline and #(casterToken:LocsOccupyingWhenAt(casterToken.loc) or {}) < SIZE3_SQUARES do
+              coroutine.yield(0.1)
+          end
+          --the token re-centres itself on the bigger body a little later; a move made
+          --before that is undone.
+          coroutine.yield(0.5)
+
+          --squares a creature can walk to, ignoring other creatures; nil if unknown.
+          local function Walkable(tok)
+              local result = nil
+              pcall(function()
+                  local tiles = tok:CalculateMovementPerimeter(90, { moveFlags = { "IgnoreOtherCreatures" } })
+                  if tiles ~= nil and #tiles > 0 then
+                      result = {}
+                      for _, l in ipairs(tiles) do
+                          result[Key(l)] = true
+                      end
+                  end
+              end)
+              return result
+          end
+
+          --creatures other than the werewolf inside its body at loc, or nil if it is off the map.
+          local function Occupants(loc)
+              local list, seen = {}, {}
+              for _, sq in ipairs(casterToken:LocsOccupyingWhenAt(loc) or {}) do
+                  if not sq.isOnMap then
+                      return nil
+                  end
+                  for _, tok in ipairs(dmhub.GetTokensAtLoc(sq) or {}) do
+                      if tok.valid and (not tok.isObject) and tok.charid ~= casterToken.charid and not seen[tok.charid] then
+                          seen[tok.charid] = true
+                          list[#list+1] = tok
+                      end
+                  end
+              end
+              return list
+          end
+
+          local start = casterToken.loc
+          local walkable = Walkable(casterToken)
+          local best, bestDist, bestOcc = nil, nil, nil
+          --LocsInRadius leaves out the centre, so staying put is added first.
+          local candidates = { start }
+          for _, loc in ipairs(start:LocsInRadius(3) or {}) do
+              candidates[#candidates+1] = loc
+          end
+          for _, loc in ipairs(candidates) do
+              if walkable == nil or walkable[Key(loc)] then
+                  local occ = Occupants(loc)
+                  if occ ~= nil then
+                      local dist = loc:DistanceInTiles(start)
+                      if best == nil or dist < bestDist or (dist == bestDist and #occ < #bestOcc) then
+                          best, bestDist, bestOcc = loc, dist, occ
+                      end
+                  end
+              end
+          end
+
+          if best == nil then
+              return
+          end
+
+          if Key(best) ~= Key(start) then
+              casterToken.properties._tmp_suppressTeleportEvent = true
+              casterToken:Teleport(best.withGroundAltitude)
+              casterToken.properties._tmp_suppressTeleportEvent = nil
+          end
+
+          --push the creatures in the way out of the werewolf's new space.
+          local blocked = {}
+          for _, sq in ipairs(casterToken:LocsOccupyingWhenAt(best) or {}) do
+              blocked[Key(sq)] = true
+          end
+
+          local function FreeFor(tok, loc)
+              local locs = tok:LocsOccupyingWhenAt(loc)
+              if locs == nil or #locs == 0 then
+                  return false
+              end
+              for _, sq in ipairs(locs) do
+                  if (not sq.isOnMap) or blocked[Key(sq)] then
+                      return false
+                  end
+                  for _, other in ipairs(dmhub.GetTokensAtLoc(sq) or {}) do
+                      if other.charid ~= tok.charid and not other.isObject then
+                          return false
+                      end
+                  end
+              end
+              return true
+          end
+
+          for _, tok in ipairs(bestOcc or {}) do
+              if tok.valid then
+                  local tokWalkable = Walkable(tok)
+                  local dest, destDist = nil, nil
+                  for _, loc in ipairs(tok.loc:LocsInRadius(8) or {}) do
+                      local dist = loc:DistanceInTiles(tok.loc)
+                      if (destDist == nil or dist < destDist)
+                          and (tokWalkable == nil or tokWalkable[Key(loc)])
+                          and FreeFor(tok, loc) then
+                          dest, destDist = loc, dist
+                      end
+                  end
+                  if dest ~= nil then
+                      tok.properties._tmp_suppressTeleportEvent = true
+                      tok:Teleport(dest.withGroundAltitude)
+                      tok.properties._tmp_suppressTeleportEvent = nil
+                      for _, sq in ipairs(tok:LocsOccupyingWhenAt(dest) or {}) do
+                          blocked[Key(sq)] = true
+                      end
+                  end
+              end
+          end
       castImmediately: true
       categorization: Villain Action
       display:
@@ -1169,8 +1298,8 @@ info:
       flavor: ""
       guid: 132d3c01-8e3c-4301-85f4-03e31bdaf76d
       iconid: d2035312-afaa-4011-a88e-d812fc56cac3
-      implementation: 3
-      implementationDetails: Size, speed, stability, strike damage, strike rage, free-strike damage, and Accursed Bite potency are automated. Moving to a valid larger space and pushing adjacent creatures require manual adjudication.
+      implementation: 4
+      implementationDetails: Size, speed, stability, strike damage, strike rage, free-strike damage, and Accursed Bite potency are automated. If the new size-3 space doesn't fit, the werewolf moves to the nearest one that does, and each creature inside it is moved to the nearest free square. Those moves are placements, not forced movement, so stability doesn't apply. Test-cast 2026-12-09 (map edge and adjacent creatures; not tested against walls).
       keywords: []
       modifiers: []
       numTargets: 1
@@ -1393,6 +1522,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 81fdf9d0-9a4c-43e4-8fed-77f82af8e584
-mtime: 1796886611122
+mtime: 1796888682875
 ord: 0
 parentFolder: 37ca2eb0-89f5-41a9-bbb9-351dc695d98a
