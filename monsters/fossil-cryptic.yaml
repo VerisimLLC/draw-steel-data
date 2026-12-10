@@ -189,7 +189,8 @@ info:
       domains:
         CharacterFeature:8b02e33a-922f-4739-a157-12c42714e377: true
       guid: 8b02e33a-922f-4739-a157-12c42714e377
-      implementation: 3
+      implementation: 4
+      implementationDetails: Difficult terrain is ignored. Concealment gives no bane against targets touching the ground; a concealed target off the ground (flying, climbing, jumping) still gives the bane.
       modifiers:
       - name: Seismic Step
         description: The cryptic ignores difficult terrain. Additionally, they have line of effect to concealed creatures touching the ground.
@@ -216,9 +217,9 @@ info:
       - name: Seismic Step- Concealed and not on ground
         description: This target is concealed and not touching the ground, so Seismic Step doesn't ignore their concealment.
         __typeName: CharacterModifier
-        activationCondition: Target.Concealed and Target.Undetectable <= 0 and Target.Movement Type = "Fly" and Target.Altitude > 0
+        activationCondition: Target.Concealed and Target.Undetectable <= 0 and Target.Floor Altitude > 0
         behavior: power
-        displayCondition: Target.Concealed and Target.Undetectable <= 0 and Target.Movement Type = "Fly" and Target.Altitude > 0
+        displayCondition: Target.Concealed and Target.Undetectable <= 0 and Target.Floor Altitude > 0
         domains:
           CharacterFeature:8b02e33a-922f-4739-a157-12c42714e377: true
         guid: 444e7958-55f5-4261-aa15-a9c42a5f7962
@@ -950,7 +951,7 @@ info:
       persistence: []
       range: 10
       reasonedFilters:
-      - formula: not (Target.Movement Type = "Fly" and Target.Altitude > 0)
+      - formula: Target.Floor Altitude <= 0
         reason: A target must be on the ground.
       repeatTargets: false
       sourceReference:
@@ -1172,7 +1173,7 @@ info:
       persistence: []
       range: 5
       reasonedFilters:
-      - formula: not (Target.Movement Type = "Fly" and Target.Altitude > 0)
+      - formula: Target.Floor Altitude <= 0
         reason: A target must be on the ground.
       repeatTargets: false
       sourceReference:
@@ -1210,6 +1211,17 @@ info:
           __typeName: ActivatedAbility
           abilityType: none
           behaviors:
+          - name: NoEscapeStart
+            __typeName: ActivatedAbilityScriptBehavior
+            code: |
+              --Remember where each target starts, so PinnedToCeiling can find the slide path that began there.
+              options.noEscapeStart = {}
+              for _, target in ipairs(targets) do
+                  local tok = target.token
+                  if tok ~= nil and tok.valid then
+                      options.noEscapeStart[tok.charid] = { x = tok.loc.x, y = tok.loc.y, floor = tok.loc.floor }
+                  end
+              end
           - __typeName: ActivatedAbilityPowerRollBehavior
             roll: 2d10 + Highest Characteristic
             tiers:
@@ -1220,17 +1232,35 @@ info:
             __typeName: ActivatedAbilityScriptBehavior
             code: |
               --Tier 3: a target the slide brought into contact with the ceiling is restrained (save ends).
+              --The slide's Move includes the fall back down, so by now the target is on the floor again.
+              --Instead read the path each slide recorded on this cast and use the highest square on it.
               --Contact = the top of the creature reaches the floor's ceiling height.
               local RESTRAINED_EFFECT = "edf8e3e7-a511-48af-a78a-9e38fb7fe385"
+              local starts = options.noEscapeStart or {}
+              local paths = {}
+              if symbols.cast ~= nil then
+                  paths = symbols.cast:try_get("forcedMovementPaths", {})
+              end
               for _, target in ipairs(targets) do
                   local tok = target.token
-                  if tok ~= nil and tok.valid then
+                  local start = tok ~= nil and starts[tok.charid] or nil
+                  if tok ~= nil and tok.valid and start ~= nil then
+                      local peak = nil
+                      for _, path in ipairs(paths) do
+                          local o = path.origin
+                          if o ~= nil and o.x == start.x and o.y == start.y and o.floor == start.floor then
+                              peak = math.max(peak or o.altitude, o.altitude)
+                              for _, step in ipairs(path.steps or {}) do
+                                  peak = math.max(peak, step.altitude)
+                              end
+                          end
+                      end
                       local floor = game.currentMap:GetFloorFromLoc(tok.loc)
                       local ceiling = nil
                       if floor ~= nil and floor.hasCeiling then
                           ceiling = floor.ceilingHeightInTiles
                       end
-                      if ceiling ~= nil and ceiling > 0 and tok.altitude + tok.characterHeight >= ceiling then
+                      if peak ~= nil and ceiling ~= nil and ceiling > 0 and peak + tok.characterHeight >= ceiling then
                           tok:ModifyProperties{
                               description = "No Escape: restrained against the ceiling",
                               execute = function()
@@ -1257,7 +1287,7 @@ info:
           objectTarget: true
           range: 10
           reasonedFilters:
-          - formula: not (Target.Movement Type = "Fly" and Target.Altitude > 0)
+          - formula: Target.Floor Altitude <= 0
             reason: A target must be on the ground.
           repeatTargets: false
           targetType: target
@@ -1272,8 +1302,8 @@ info:
       flavor: ""
       guid: 0639eea1-a1f8-4f5a-adfd-32826e97ca2a
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
-      implementationDetails: Both power rolls are automated, and the second roll asks for its own targets. On tier 3 of the second roll a target touching the ceiling is restrained, but a vertical slide can drop the target back to the floor before that check.
+      implementation: 4
+      implementationDetails: Both power rolls are automated, and the second roll asks for its own targets. On tier 3 of the second roll a target whose slide reached the ceiling is restrained (save ends), even though it then falls back to the floor.
       keywords:
         Ranged: true
       modifiers: []
@@ -1397,6 +1427,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: eab31709-702f-4feb-a4f9-b0fe0cdff50b
-mtime: 1796841675276
+mtime: 1796886611122
 ord: 0
 parentFolder: 8e3de31c-8a1a-42a0-990a-75038c32ffa7

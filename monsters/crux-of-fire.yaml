@@ -111,7 +111,7 @@ info:
         CharacterFeature:6e3a8f21-9c4d-4b7e-a2f5-8d1c6b4e9a37: true
       guid: 6e3a8f21-9c4d-4b7e-a2f5-8d1c6b4e9a37
       implementation: 3
-      implementationDetails: "SILVER: When an enemy's power roll would damage the crux, Flame Jet is offered on that roll for 1 Malice. Using it makes the crux ignore the roll's non-damage effects (it still takes the damage), then the crux can fly up to their speed and falls if they don't end on solid ground. Damage from anything other than a power roll still uses the older prompt, which only grants the flight. The immunity only holds when the attacker's roll is made on the same computer as the crux's controller. The flight has not been tested."
+      implementationDetails: "When an enemy's power roll would damage the crux, Flame Jet is offered on that roll for 1 Malice. Using it makes the crux ignore the roll's non-damage effects (it still takes the damage), then the crux can fly up to their speed and falls if they don't end on solid ground. Damage from anything other than a power roll still uses the older prompt, which only grants the flight. Effects an ability applies through its own invoked ability (such as Shadow Drag's pull) are not ignored. The flight is offered to whoever made the roll, so a player is asked to move the crux. Test-cast 2026-12-09, including a roll from a player's computer."
       modifiers:
       - name: Flame Jet
         description: ""
@@ -217,6 +217,9 @@ info:
           description: The crux ignores any effects associated with the damage and can fly up to their speed. If the crux doesn't end this movement on solid ground, they fall.
           __typeName: CharacterModifier
           activationCondition: false
+          armEffect: 7062eea4-6a19-497a-ab23-1c8ca8729c01
+          armEffectApplyTo: self
+          armEffectIndefinite: true
           behavior: power
           customTrigger:
             name: Flame Jet
@@ -224,6 +227,12 @@ info:
             __typeName: TriggeredAbility
             abilityType: none
             behaviors:
+            - __typeName: ActivatedAbilityPurgeEffectsBehavior
+              applyto: caster
+              conditions: []
+              mode: effect
+              ongoingEffect: 7062eea4-6a19-497a-ab23-1c8ca8729c01
+              purgeType: all
             - __typeName: ActivatedAbilityChangeMovementTypeBehavior
               applyto: caster
               movementType: fly
@@ -272,7 +281,6 @@ info:
             trigger: d20roll
           guid: 4c1e96fa-6c3b-4491-8c6d-c8fa83785b90
           hasCustomTrigger: true
-          hasTriggerBefore: true
           keywords: []
           modtype: none
           resourceCostAmount: "1"
@@ -280,51 +288,6 @@ info:
           rollType: enemy_ability_power_roll
           rules: ""
           source: Trigger
-          triggerBefore:
-            name: Flame Jet
-            description: ""
-            __typeName: TriggeredAbility
-            abilityType: none
-            behaviors:
-            - name: Ability Duration Effect
-              __typeName: ActivatedAbilityApplyAbilityDurationEffect
-              momentaryEffect:
-                id: 710502fc-9ded-438f-9882-191962310f1c
-                name: Flame Jet
-                description: The crux ignores any effects associated with the damage.
-                __typeName: CharacterOngoingEffect
-                display:
-                  bgcolor: "#ffffffff"
-                  brightness: 1
-                  hueshift: 0
-                  saturation: 1
-                guid: 710502fc-9ded-438f-9882-191962310f1c
-                iconid: ui-icons/skills/1.png
-                modifiers:
-                - name: Flame Jet
-                  description: The crux ignores any effects associated with the damage.
-                  __typeName: CharacterModifier
-                  attribute: e3a362d8-7a61-4aee-89fe-e1ba927a9184
-                  behavior: attribute
-                  guid: 3bbe8ef4-3e6c-4b4e-8590-3bde70b5a3a3
-                  source: Ongoing Effect
-                  sourceguid: 710502fc-9ded-438f-9882-191962310f1c
-                  value: 1
-                source: Ongoing Effect
-            display:
-              bgcolor: "#ffffffff"
-              brightness: 1
-              hueshift: 0
-              saturation: 1
-            guid: b20772d5-4686-4310-95ee-6eb2add69b27
-            iconid: ui-icons/skills/1.png
-            modifiers: []
-            numTargets: "1"
-            range: 1
-            repeatTargets: false
-            strain: []
-            targetType: self
-            trigger: d20roll
         range: 10
         rules: The crux ignores any effects associated with the damage and can fly up to their speed. If the crux doesn't end this movement on solid ground, they fall.
         source: Character Feature
@@ -599,6 +562,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 07db8721-4f6c-4d35-8939-9b209dfa4842
-mtime: 1796848890970
+mtime: 1796886611122
 ord: 0
 parentFolder: 56d7eb0d-966a-478f-9cdf-a336d5fa9bb1

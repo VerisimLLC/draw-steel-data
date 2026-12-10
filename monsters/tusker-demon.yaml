@@ -265,8 +265,8 @@ info:
         CharacterFeature:06879000-252a-4718-bb69-c8ee35fe8c41: true
         CharacterFeature:308cf188-67ed-475e-906a-74e7a1659082: true
       guid: 06879000-252a-4718-bb69-c8ee35fe8c41
-      implementation: 3
-      implementationDetails: When an enemy within 7 damages the tusker, the Director is offered the trigger. The tusker charges in a straight line toward that enemy (counting as charging, so Gore gains its charge bonus), then uses Gore against them without spending an action. Gore does not yet get the +4 charge damage, and skipping the charge also skips Gore.
+      implementation: 4
+      implementationDetails: When an enemy within 7 damages the tusker, the Director is offered the trigger. The tusker takes the Charge action toward that enemy and picks Gore as its charging attack, which deals the extra 4 damage. Test-cast 2026-12-09.
       modifiers:
       - name: Vengeful Tusker
         description: |-
@@ -310,37 +310,6 @@ info:
           abilityType: none
           actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
           behaviors:
-          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-            applyto: caster
-            duration: 0
-            ongoingEffect: 2417bde8-c436-4e32-bd3c-1345205e731c
-            ongoingEffectCustom: 2417bde8-c436-4e32-bd3c-1345205e731c
-          - name: Ability Duration Effect
-            __typeName: ActivatedAbilityApplyAbilityDurationEffect
-            applyto: caster
-            momentaryEffect:
-              id: 3a5df0a9-c545-46c8-98c9-0b840e1bf57a
-              name: Charging
-              description: This creature is charging
-              __typeName: CharacterOngoingEffect
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 3a5df0a9-c545-46c8-98c9-0b840e1bf57a
-              iconid: ui-icons/skills/1.png
-              modifiers:
-              - name: Charging
-                description: This creature is charging
-                __typeName: CharacterModifier
-                attribute: 0be0b448-fb91-4cf9-a418-9b630342b62d
-                behavior: attribute
-                guid: a3a7f597-cc21-48a1-b8ae-e767416ee658
-                source: Ongoing Effect
-                sourceguid: 3a5df0a9-c545-46c8-98c9-0b840e1bf57a
-                value: 1
-              source: Ongoing Effect
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: standard
             applyto: caster
@@ -368,37 +337,6 @@ info:
             standardAbilityParams:
               targetid: "<<Cast.Primary Target.id>>"
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: custom
-            applyto: caster
-            customAbility:
-              name: Vengeful Charge
-              description: The tusker demon charges toward the triggering enemy.
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityRelocateCreatureBehavior
-                guid: f797e946-699f-4e25-a4b2-0dbddc228568
-                movementType: move
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: b9fe10e5-203a-4b94-b793-9b032fa57e67
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              persistence: []
-              range: Charging Speed
-              repeatTargets: false
-              selfTarget: true
-              strain: []
-              implementation: 4
-              targetType: emptyspace
-              targeting: straightpath
-            invokeOnCaster: true
-            promptText: The tusker demon charges in a straight line toward the triggering enemy.
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
             abilityType: named
             applyto: caster
             customAbility:
@@ -420,15 +358,7 @@ info:
               repeatTargets: false
               targetType: self
             invokeOnCaster: true
-            namedAbility: Gore
-            promptText: The tusker demon uses Gore against the triggering enemy.
-            suppressInvokedActionCost: true
-            targeting: inherit
-          - __typeName: ActivatedAbilityPurgeEffectsBehavior
-            applyto: caster
-            conditions: []
-            mode: effect
-            ongoingEffect: 2417bde8-c436-4e32-bd3c-1345205e731c
+            namedAbility: Charge
           conditionFormula: Has Attacker and not Friends(Self, Attacker) and Attacker.Distance(Self) <= 7
           display:
             bgcolor: "#ffffffff"
@@ -529,10 +459,10 @@ info:
           name: Gore Used While Charging
           description: Gore was used while Charging, additional 4 damage applies.
           __typeName: CharacterModifier
-          activationCondition: Charging=1
+          activationCondition: Charging > 0
           behavior: power
           damageModifier: "4"
-          displayCondition: Charging=1
+          displayCondition: Charging > 0
           domains: []
           guid: e9743a6c-771a-4bbb-8cb6-2cb5b8dff47d
           keywords: []
@@ -623,6 +553,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 1a5d78c1-ed64-4197-bc59-ccffe0243738
-mtime: 1796841675276
+mtime: 1796886611122
 ord: 0
 parentFolder: 820ecf96-578b-4508-8e79-c0fee75ec35e

@@ -259,6 +259,7 @@ info:
               options.symbols.portaldestfloor = dest.floor
           end
       - __typeName: ActivatedAbilityAuraBehavior
+        aliveafterdeath: true
         aura:
           name: Split Space
           description: A creature who enters the portal for the first time in a round or starts their turn there is teleported to the portal's destination.
@@ -494,8 +495,8 @@ info:
       flavor: ""
       guid: efefbe21-8710-4e61-94fc-3beb43cd54f7
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: The 2 cube portal, the chosen destination square on this map, the teleport of any creature entering or starting their turn there, replacing the old portal on reuse, and the vertex closing it by going through are automated. The destination must be on the current map, and the Director dismisses the portal by removing its aura.
+      implementation: 4
+      implementationDetails: The 2 cube portal, the chosen destination square, the teleport of any creature entering or starting their turn there, replacing the old portal on reuse, and the vertex closing it by going through are automated. The portal stays if the vertex dies, and the vertex can close it with Dismiss Split Space. The destination must be on the current map. Test-cast 2026-12-09.
       keywords:
         Area: true
         Psionic: true
@@ -512,6 +513,50 @@ info:
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 252
       targetType: cube
+    - name: Dismiss Split Space
+      description: The vertex dismisses the Split Space portal.
+      __typeName: ActivatedAbility
+      abilityType: none
+      actionResourceId: none
+      behaviors:
+      - name: DismissPortal
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --Remove every Split Space portal the vertex has open. RemoveAura also
+          --takes away the map object that draws it.
+          local portals = {}
+          for _, inst in ipairs(casterToken.properties:try_get("auras", {})) do
+              if inst.name == "Split Space" then
+                  portals[#portals+1] = inst
+              end
+          end
+          if #portals == 0 then
+              return
+          end
+          casterToken:ModifyProperties{
+              description = "Split Space closes",
+              execute = function()
+                  for _, inst in ipairs(portals) do
+                      casterToken.properties:RemoveAura(inst.guid)
+                  end
+              end,
+          }
+      categorization: Ability
+      display:
+        bgcolor: "#ffffffff"
+        brightness: 1
+        hueshift: 0
+        saturation: 1
+      flavor: ""
+      guid: 870a5a90-dfbb-4f73-9863-3e52aa3178b4
+      iconid: ui-icons/skills/1.png
+      implementation: 4
+      keywords: {}
+      modifiers: []
+      numTargets: 1
+      range: 0
+      repeatTargets: false
+      targetType: self
     - name: Invigorated March
       description: Each target shifts up to half their speed.
       __typeName: ActivatedAbility
@@ -609,6 +654,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 1cda41fd-d6ff-408f-a02f-d0c36aec5fd7
-mtime: 1796841675276
+mtime: 1796886611122
 ord: 0
 parentFolder: 37d52d89-62a2-4615-ad94-8549d23e461a

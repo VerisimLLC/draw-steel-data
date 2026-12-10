@@ -76,8 +76,8 @@ info:
       domains:
         CharacterFeature:667f4e5b-66d3-4bd8-a5a4-0c825922bccf: true
       guid: 667f4e5b-66d3-4bd8-a5a4-0c825922bccf
-      implementation: 3
-      implementationDetails: "No guard: nothing in the Codex transforms another creature (every transformation is self-applied), so there is nothing to block yet. A real guard needs core Lua, such as an effect-immunity modifier or an event when an ongoing effect is applied."
+      implementation: 4
+      implementationDetails: "Nothing in the Codex can transform the bredbeddle: every transformation in the data applies only to its user. There is no guard, so a Director should not apply a transformation by hand."
       modifiers: []
       source: Trait
     - name: Heady or Not
@@ -1115,19 +1115,30 @@ info:
                   },
               }
               test._tmp_temporaryClone = true
-              local tier = nil
-              local testSymbols = {}
-              test.OnFinishCast = function(_, finishOptions)
-                  local c = finishOptions ~= nil and finishOptions.symbols ~= nil and finishOptions.symbols.cast or nil
-                  if c ~= nil then
-                      tier = c:try_get("tokenToTier", {})[target.charid]
-                  end
-              end
-              ActivatedAbilityInvokeAbilityBehavior.ExecuteInvoke(bred, test, bred, "inherit", testSymbols, {
+              -- Roll through the request directly (as a resistance roll does) so the result
+              -- comes back with the natural dice. "No additional modifiers": the tier is
+              -- worked out from the dice plus Might only, ignoring edges, banes and bonuses.
+              local dcaction = test:RequireSavingThrowsCo(test.behaviors[1], bred, { target.charid }, {
+                  id = "resistance_power_roll",
+                  rollType = "resistance_power_roll",
+                  text = "Resistance",
+                  explanation = "Might test vs Challenge (no additional modifiers)",
                   targets = { { token = target, loc = target.loc } },
+                  info = { attrid = "mgt", tiers = DeepCopy(test.behaviors[1].tiers) },
+                  dc_options = { behaviorModifiers = {}, cardAbility = test },
               })
-              if tier == nil and testSymbols.cast ~= nil then
-                  tier = testSymbols.cast:try_get("tokenToTier", {})[target.charid]
+              local tier = nil
+              local dcinfo = dcaction ~= nil and dcaction.info.tokens[target.charid] or nil
+              if dcinfo ~= nil then
+                  local natural = dcinfo.naturalRoll
+                  if natural ~= nil then
+                      tier = RollUtils.DiceResultToTier{
+                          total = natural + target.properties:AttributeMod("mgt"),
+                          naturalRoll = natural,
+                      }
+                  elseif dcinfo.result ~= nil then
+                      tier = RollUtils.DiceResultToTier{ total = dcinfo.result }
+                  end
               end
               print("CHALLENGE:: attempt", attempt, "tier", tier)
 
@@ -1163,8 +1174,8 @@ info:
       flavor: ""
       guid: 8bb441be-022a-4850-985f-cb0161c17018
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: "The target's controller chooses Accept or Refuse. Refuse turns the target green until the end of the encounter. Accept: the bredbeddle shifts next to the target if needed, then the target makes the Might test (tier 1 beheaded, tier 2 test again, tier 3 the target chooses 40 damage or removing the bredbeddle's head). Not enforced: 'no additional modifiers' (edges and banes can still be applied in the roll)."
+      implementation: 4
+      implementationDetails: "The target's controller chooses Accept or Refuse. Refuse turns the target green until the end of the encounter. Accept: the bredbeddle shifts next to the target if needed, then the target makes the Might test (tier 1 beheaded, tier 2 test again, tier 3 the target chooses 40 damage or removing the bredbeddle's head). The tier comes from the dice plus Might only: edges, banes and bonuses shown on the roll card are ignored."
       keywords:
         Ranged: true
       modifiers: []
@@ -1302,6 +1313,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d5788c3a-3f9c-4a6d-ad6c-0b4c3816545f
-mtime: 1796839680461
+mtime: 1796886611122
 ord: 0
 parentFolder: 3d6bd08f-6a79-4258-adf3-7cebe5cc1a06

@@ -191,6 +191,61 @@ info:
         - 3 damage; pull 1
         - 4 damage; pull 2
         - 5 damage; pull 3
+      - name: ChainHookEnds
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --The double edge is only for a trap this pull sets off. Wait until every
+          --cast in play has finished (a trap sprung by the pull rolls in its own
+          --cast), then take Chain Hooked off the targets.
+          local CHAIN_HOOKED = "5124338f-4bab-4401-b3df-6d5ec0678423"
+          local toks = {}
+          for _, t in ipairs(targets) do
+              if t.token ~= nil then
+                  toks[#toks+1] = t.token
+              end
+          end
+
+          --Mark this cast as only waiting, so casts queued behind it (a trap set to
+          --fire after other abilities finish) can start now.
+          local castInfo = ActivatedAbility.CurrentCastInfo()
+          local priorActivity = castInfo ~= nil and castInfo.activity or nil
+          if castInfo ~= nil then
+              castInfo.activity = ActivatedAbility.AWAITING_TRIGGERS_ACTIVITY
+              ActivatedAbility.FlushCastCompleteActionsSoon()
+          end
+
+          --A sprung trap freezes the table while the Director rolls and narrates,
+          --so allow it as long as the end-of-turn cast wait does.
+          local skip = { [ActivatedAbility.AWAITING_TRIGGERS_ACTIVITY] = true }
+          local deadline = dmhub.Time() + 600
+          local idleSince = nil
+          while dmhub.Time() < deadline do
+              if ActivatedAbility.CountActiveCasts(skip) == 0 then
+                  idleSince = idleSince or dmhub.Time()
+                  if dmhub.Time() - idleSince >= 0.5 then
+                      break
+                  end
+              else
+                  idleSince = nil
+              end
+              coroutine.yield(0.1)
+          end
+
+          if castInfo ~= nil then
+              castInfo.activity = priorActivity
+          end
+
+          for _, tok in ipairs(toks) do
+              if tok.valid then
+                  tok:ModifyProperties{
+                      description = "Chain Hook ends",
+                      undoable = false,
+                      execute = function()
+                          tok.properties:RemoveOngoingEffect(CHAIN_HOOKED)
+                      end,
+                  }
+              end
+          end
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -201,8 +256,8 @@ info:
       flavor: ""
       guid: 652da8b9-7ac3-4368-b445-5b256fe9019c
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: The double edge applies to any trap roll against the target until the end of the turn.
+      implementation: 4
+      implementationDetails: "A trap the pull sets off rolls with a double edge against the target. The edge ends once that trap has resolved. Test-cast 2026-12-09."
       keywords:
         Ranged: true
         Strike: true
@@ -226,6 +281,38 @@ info:
         springTarget: true
       - __typeName: ActivatedAbilitySetOffLinksBehavior
         springTarget: false
+      - name: SpringSteppedTraps
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --A trap that goes off when a creature steps on it (spike, bear, snare)
+          --has nothing to set off unless someone is standing on it. Set it off
+          --against each creature in its squares, as if they had just stepped in.
+          for _, target in ipairs(targets) do
+              local objTok = target.token
+              if objTok ~= nil and objTok.valid and objTok.isObject then
+                  local props = objTok.properties
+                  if props ~= nil and props:HasTriggerFor("pressureplate") then
+                      local trapSquares = {}
+                      for _, loc in ipairs(objTok.locsOccupying or {}) do
+                          trapSquares[loc.str] = true
+                      end
+                      local victims = {}
+                      for _, tok in ipairs(dmhub.allTokens) do
+                          if tok.valid and not tok.isObject and tok.charid ~= objTok.charid then
+                              for _, loc in ipairs(tok.locsOccupying or {}) do
+                                  if trapSquares[loc.str] then
+                                      victims[#victims+1] = tok
+                                      break
+                                  end
+                              end
+                          end
+                      end
+                      for _, victim in ipairs(victims) do
+                          props:DispatchEvent("pressureplate", {target = victim.properties})
+                      end
+                  end
+              end
+          end
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -237,7 +324,7 @@ info:
       guid: b2804099-6fea-4a48-a560-432c37210dbb
       iconid: ui-icons/skills/1.png
       implementation: 3
-      implementationDetails: "Sets off a targeted mechanism, switch or pressure plate and whatever it is linked to. Traps and terrain that go off when a creature enters them are not triggered, and the 3 Malice option (placing a new trap) is not automated."
+      implementationDetails: "Sets off a targeted mechanism, switch or pressure plate and whatever it is linked to. A targeted trap that goes off when stepped on is sprung against each creature standing on it. The 3 Malice option (placing a new trap) is not automated."
       keywords:
         Ranged: true
       modifiers: []
@@ -293,6 +380,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 427e0587-06f7-413e-979d-50e8f16fc08b
-mtime: 1796840218217
+mtime: 1796886611122
 ord: 0
 parentFolder: a8626206-e35d-433a-b952-61ebe7374625

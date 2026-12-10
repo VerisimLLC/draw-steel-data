@@ -106,6 +106,54 @@ info:
       source: Custom
       tags:
         Hidden: true
+    - name: Concealed At Start
+      description: Records that the commando started their turn with concealment, for Bear Hug.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:7062eea4-6a19-497a-ab23-1c8ca87293bb: true
+      guid: 7062eea4-6a19-497a-ab23-1c8ca87293bb
+      implementation: 0
+      modifiers:
+      - name: Concealed At Start
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:7062eea4-6a19-497a-ab23-1c8ca87293bb: true
+        guid: 2ca4b64d-bf38-466e-88af-33ba77b2e952
+        source: Trait
+        sourceguid: 7062eea4-6a19-497a-ab23-1c8ca87293bb
+        triggeredAbility:
+          name: Concealed At Start
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: 0
+            ongoingEffect: c0142975-7899-429c-b0d3-e6654fd7e74e
+            ongoingEffectCustom: c0142975-7899-429c-b0d3-e6654fd7e74e
+            ongoingEffectSource: specific
+          conditionFormula: Concealed
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 3ff21917-b7ae-4508-805f-a67a443553da
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          silent: true
+          strain: []
+          targetType: self
+          trigger: beginturn
+      source: Trait
+      tags:
+        Hidden: true
     - name: Catcher
       description: ""
       __typeName: CharacterFeature
@@ -287,7 +335,8 @@ info:
           name: Started Turn Concealed
           description: If the commando started their turn with concealment from the target, they gain 1 surge that can be used immediately.
           __typeName: CharacterModifier
-          activationCondition: false
+          activationCondition: OngoingEffects has "Started their turn Concealed" and not (OngoingEffects has "Started their turn Hidden") and not Target.Ignore Concealment and (Target.Ignore Concealment Within Range <= 0 or Distance(Target) > Target.Ignore Concealment Within Range)
+          displayCondition: OngoingEffects has "Started their turn Concealed" and not (OngoingEffects has "Started their turn Hidden")
           behavior: power
           domains: []
           guid: c10c2f0d-3b8d-45e6-b11b-c839a0093ee6
@@ -305,8 +354,8 @@ info:
         saturation: 1
       guid: d50fb0a5-a7b7-4334-8240-943bbe2b5317
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: "The edge for a creature hidden at the start of the commando's turn applies automatically. Concealment at the start of the turn is not tracked, so that case is a manual modifier (Started Turn Concealed)."
+      implementation: 4
+      implementationDetails: "The edge applies automatically when the commando started their turn hidden, or started it concealed from the target (a hidden marker records concealment at the start of the turn). Test-cast 2026-12-09."
       keywords:
         Melee: true
         Strike: true
@@ -437,6 +486,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 727c41b9-f24e-47e6-a6b6-dffc1eb6c210
-mtime: 1796842627284
+mtime: 1796886611122
 ord: 2
 parentFolder: b4b20e3a-cc6e-4252-b229-9f284c4fe52d
