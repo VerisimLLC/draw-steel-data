@@ -626,6 +626,75 @@ info:
         leavesCorpse: true
         waitForAbilitiesToFinish: false
         waitForTriggers: false
+      - name: RondoEnds
+        __typeName: ActivatedAbilityScriptBehavior
+        applyto: caster
+        code: |
+          --Allies may use Ready Rodent for free only alongside these free strikes. Wait
+          --until the strikes and any Ready Rodent they drew have resolved, then take
+          --Free Ready Rodent away again (it would otherwise last to the end of the round).
+          local FREE_READY_RODENT = "0e11f937-8466-46f0-b98f-678ac7e9faa1"
+
+          local function ReadyRodentOnOffer()
+              for _, tok in ipairs(dmhub.allTokens) do
+                  local offers = tok.valid and tok.properties ~= nil and tok.properties:GetAvailableTriggers(true) or nil
+                  for _, offer in pairs(offers or {}) do
+                      if string.find(tostring(offer:try_get("text")), "Ready Rodent", 1, true)
+                          and not offer:try_get("dismissed", false) and not offer:try_get("triggered", false) then
+                          return true
+                      end
+                  end
+              end
+              return false
+          end
+
+          --Mark this cast as only waiting, so the free strikes and Ready Rodents
+          --queued behind it can run now.
+          local castInfo = ActivatedAbility.CurrentCastInfo()
+          local priorActivity = castInfo ~= nil and castInfo.activity or nil
+          if castInfo ~= nil then
+              castInfo.activity = ActivatedAbility.AWAITING_TRIGGERS_ACTIVITY
+              ActivatedAbility.FlushCastCompleteActionsSoon()
+          end
+
+          local skip = { [ActivatedAbility.AWAITING_TRIGGERS_ACTIVITY] = true }
+          local deadline = dmhub.Time() + 600
+          local idleSince = nil
+          while dmhub.Time() < deadline do
+              if ActivatedAbility.CountActiveCasts(skip) == 0 and not ReadyRodentOnOffer() then
+                  idleSince = idleSince or dmhub.Time()
+                  if dmhub.Time() - idleSince >= 0.5 then
+                      break
+                  end
+              else
+                  idleSince = nil
+              end
+              coroutine.yield(0.1)
+          end
+
+          if castInfo ~= nil then
+              castInfo.activity = priorActivity
+          end
+
+          for _, tok in ipairs(dmhub.allTokens) do
+              if tok.valid and tok.properties ~= nil then
+                  local has = false
+                  for _, e in ipairs(tok.properties:ActiveOngoingEffects(true)) do
+                      if e.ongoingEffectid == FREE_READY_RODENT then
+                          has = true
+                      end
+                  end
+                  if has then
+                      tok:ModifyProperties{
+                          description = "Rondo of Rat ends",
+                          undoable = false,
+                          execute = function()
+                              tok.properties:RemoveOngoingEffect(FREE_READY_RODENT)
+                          end,
+                      }
+                  end
+              end
+          end
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -637,8 +706,8 @@ info:
       guid: f28df68f-86ee-4bca-9d1a-e25af8e003cb
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 3
-      implementationDetails: Each target stands, makes a free strike, and is removed again, leaving a corpse. Allies get Free Ready Rodent until the end of the round; using it does not spend their triggered action. An ally who has already used their triggered action this round is not offered Ready Rodent.
+      implementation: 4
+      implementationDetails: Each target stands, makes a free strike, and is removed again, leaving a corpse. Radenwight allies within 10 get Free Ready Rodent, so they can use Ready Rodent once as a free triggered action, even if they have already used their triggered action this round. The effect is removed once the free strikes and any Ready Rodent prompts they raise are resolved.
       keywords:
         Area: true
       modifiers: []
@@ -695,6 +764,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 8ff1308e-e35a-41d6-9c64-b0b1ec5a7275
-mtime: 1796848890970
+mtime: 1796891435588
 ord: 0
 parentFolder: 17706a52-3552-4044-86fe-e77c1e5f00dd
