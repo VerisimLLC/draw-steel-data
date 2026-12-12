@@ -233,6 +233,26 @@ modifiers:
         objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
         triggers: []
       duration: eoe
+    - __typeName: ActivatedAbilityScriptBehavior
+      name: Hide Stream Outline
+      applyto: caster
+      code: |
+        -- Each move lays its own piece of stream, and each piece would get its own white
+        -- outline. Turn that off so the water reads as one area; the blue stripes stay.
+        for _, inst in ipairs(casterToken.properties:try_get("auras", {})) do
+            local ref = inst:try_get("object")
+            if ref ~= nil and inst.aura.name == "Convocation of Waves (Stream)" then
+                local floor = game.GetFloor(ref.floorid)
+                local obj = floor and floor:GetObject(ref.objid)
+                local comp = obj and obj:GetComponent("Aura")
+                for _, field in ipairs(comp and comp.fields or {}) do
+                    if field.id == "displayOutline" and field:GetValue() then
+                        comp:SetProperty("displayOutline", false)
+                        obj:Upload()
+                    end
+                end
+            end
+        end
     castImmediately: true
     display:
       bgcolor: "#ffffffff"
