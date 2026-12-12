@@ -1,20 +1,25 @@
 id: c4e5eb1b-0330-4922-afff-1f1a9f562457
 name: Convocation of Waves
-description: Until the end of the encounter, the ground within 1 square of this creature is a pool of water that is difficult terrain, and it leaves a stream behind as this creature moves. Any enemy who ends their turn in the water and has M<2 is slowed (save ends).
+description: Until the end of the encounter, the ground within 1 square of this creature is a pool of water that is difficult terrain. This water extends out behind this creature as they move, creating a stream that lasts until the end of the encounter. Any enemy who ends their turn in the stream and has m<2 is slowed (save ends).
 _table: characterOngoingEffects
 __typeName: CharacterOngoingEffect
 association: []
 buffType: buff
 custom: true
 display:
-  bgcolor: "#ffffffff"
+  bgcolor:
+    __usertype: LuaColor
+    a: 1
+    h: 0.57256805896759
+    s: 1.00065803527832
+    v: 0.954837799072266
   brightness: 1
   hueshift: 0
   saturation: 1
 domains:
   CharacterOngoingEffect:c4e5eb1b-0330-4922-afff-1f1a9f562457: true
 guid: c4e5eb1b-0330-4922-afff-1f1a9f562457
-iconid: ui-icons/skills/1.png
+iconid: 76607f5e-8aea-417e-bbdd-a72ea8738de8
 implementation: 4
 modifiers:
 - name: Convocation of Waves
@@ -25,7 +30,14 @@ modifiers:
     description: A pool of water that is difficult terrain. Any enemy who ends their turn here and has M<2 is slowed (save ends).
     __typeName: Aura
     applyto: all
+    auraGroundRelative: true
+    auraHeight: 0
     difficult_terrain: true
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
     environmentalKeywordId: 8d3d775f-7082-4f4c-9545-9961a8670048
     guid: ea7ce345-f8fe-4363-a989-16c15f78ff83
     modifiers:
@@ -86,8 +98,8 @@ modifiers:
     __typeName: TriggeredAbility
     abilityType: none
     behaviors:
-    - __typeName: ActivatedAbilityScriptBehavior
-      name: Convocation of Waves Stream
+    - name: Convocation of Waves Stream
+      __typeName: ActivatedAbilityScriptBehavior
       applyto: caster
       code: |
         -- The pool (this creature plus every adjacent square) leaves a stream behind it.
@@ -188,6 +200,8 @@ modifiers:
         description: A stream of water that is difficult terrain. Any enemy who ends their turn here and has M<2 is slowed (save ends).
         __typeName: Aura
         applyto: all
+        auraGroundRelative: true
+        auraHeight: 0
         difficult_terrain: true
         display:
           bgcolor: "#ffffffff"
@@ -233,8 +247,8 @@ modifiers:
         objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
         triggers: []
       duration: eoe
-    - __typeName: ActivatedAbilityScriptBehavior
-      name: Hide Stream Outline
+    - name: Hide Stream Outline
+      __typeName: ActivatedAbilityScriptBehavior
       applyto: caster
       code: |
         -- Each move lays its own piece of stream, and each piece would get its own white
@@ -278,5 +292,6 @@ modifiers:
     targetType: self
     trigger: finishmove
     whenActive: always
+mtime: 1797090713015
 source: Ongoing Effect
 statusEffect: false
