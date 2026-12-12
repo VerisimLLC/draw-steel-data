@@ -1,6 +1,6 @@
 id: c4e5eb1b-0330-4922-afff-1f1a9f562457
-name: Convocation of Waves (Pool)
-description: Until the end of the encounter, the ground within 1 square of this creature is a pool of water that is difficult terrain. Any enemy who ends their turn in it and has M<2 is slowed (save ends).
+name: Convocation of Waves
+description: Until the end of the encounter, the ground within 1 square of this creature is a pool of water that is difficult terrain, and it leaves a stream behind as this creature moves. Any enemy who ends their turn in the water and has M<2 is slowed (save ends).
 _table: characterOngoingEffects
 __typeName: CharacterOngoingEffect
 association: []
@@ -15,10 +15,9 @@ domains:
   CharacterOngoingEffect:c4e5eb1b-0330-4922-afff-1f1a9f562457: true
 guid: c4e5eb1b-0330-4922-afff-1f1a9f562457
 iconid: ui-icons/skills/1.png
-implementation: 2
-implementationDetails: "BRONZE: The pool moves with the creature, is water (Water keyword) and difficult terrain, and slows enemies with M<2 who end their turn in it (save ends). The stream the pool leaves behind as the creature moves is not created."
+implementation: 4
 modifiers:
-- name: Convocation of Waves (Pool)
+- name: Convocation of Waves
   description: A pool of water within 1 square of this creature.
   __typeName: CharacterModifier
   aura:
@@ -56,6 +55,10 @@ modifiers:
         range: 1
         repeatTargets: false
         silent: true
+        sourceReference:
+          __typeName: SourceReference
+          docid: cc66844a-04d0-49a0-8687-65ef83b15363
+          page: 115
         strain: []
         targetType: self
         trigger: endturn
@@ -68,5 +71,192 @@ modifiers:
   radius: "1"
   source: Ongoing Effect
   sourceguid: c4e5eb1b-0330-4922-afff-1f1a9f562457
+- name: Convocation of Waves
+  description: The pool leaves a stream of water behind this creature as they move.
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:c4e5eb1b-0330-4922-afff-1f1a9f562457: true
+  guid: 99ef1e66-25ad-46a0-b620-e29c9d6e2aac
+  source: Ongoing Effect
+  sourceguid: c4e5eb1b-0330-4922-afff-1f1a9f562457
+  triggeredAbility:
+    name: Convocation of Waves (Stream)
+    description: The pool leaves a stream of water behind this creature as they move.
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - __typeName: ActivatedAbilityScriptBehavior
+      name: Convocation of Waves Stream
+      applyto: caster
+      code: |
+        -- The pool (this creature plus every adjacent square) leaves a stream behind it.
+        -- YAML can't sweep a creature-centred area along a path, so this works out the
+        -- squares and hands them to the Create Aura behavior that follows.
+        local tok = casterToken
+        local steps = nil
+        pcall(function() steps = symbols.path.path.steps end)
+        if tok == nil or not tok.valid or steps == nil or #steps < 2 then
+            options.abort = true
+            return
+        end
+        local function key(loc) return string.format("%d:%d:%d", loc.x, loc.y, loc.floor or 0) end
+        -- Squares to skip: the pool where it now sits, and stream that is already down.
+        local skip = {}
+        for _, occ in ipairs(tok.locsOccupying or {}) do
+            for dx = -1, 1 do
+                for dy = -1, 1 do
+                    skip[key(occ:dir(dx, dy))] = true
+                end
+            end
+        end
+        for _, inst in ipairs(tok.properties:try_get("auras", {})) do
+            local auraName = nil
+            pcall(function() auraName = inst.aura.name end)
+            if auraName == "Convocation of Waves (Stream)" then
+                local area = inst:GetArea()
+                if area ~= nil then
+                    for _, loc in ipairs(area.locations or {}) do
+                        skip[key(loc)] = true
+                    end
+                end
+            end
+        end
+        -- Every square the pool covered at each step of the path.
+        local squares = {}
+        for _, step in ipairs(steps) do
+            for _, occ in ipairs(tok:LocsOccupyingWhenAt(step) or {}) do
+                for dx = -1, 1 do
+                    for dy = -1, 1 do
+                        local loc = occ:dir(dx, dy)
+                        local k = key(loc)
+                        if not skip[k] and loc.isOnMap then
+                            skip[k] = true
+                            squares[#squares + 1] = loc
+                        end
+                    end
+                end
+            end
+        end
+        if #squares == 0 then
+            options.abort = true
+            return
+        end
+        -- An aura area must be squares that touch side-by-side, so split into such groups.
+        local assigned = {}
+        local areas = {}
+        for i = 1, #squares do
+            if not assigned[i] then
+                assigned[i] = true
+                local group = { squares[i] }
+                local cursor = 1
+                while cursor <= #group do
+                    local cur = group[cursor]
+                    for j = 1, #squares do
+                        if not assigned[j] then
+                            local other = squares[j]
+                            if math.abs(cur.x - other.x) + math.abs(cur.y - other.y) == 1 then
+                                assigned[j] = true
+                                group[#group + 1] = other
+                            end
+                        end
+                    end
+                    cursor = cursor + 1
+                end
+                areas[#areas + 1] = dmhub.CalculateShape{
+                    shape = "locations",
+                    targetPoint = tok:PosAtLoc(group[1]),
+                    token = tok,
+                    range = #steps + 4,
+                    radius = 0,
+                    checklos = false,
+                    locOverride = group[1],
+                    locations = group,
+                }
+            end
+        end
+        if #areas == 1 then
+            options.targetArea = areas[1]
+        else
+            options.targetAreaList = areas
+        end
+    - __typeName: ActivatedAbilityAuraBehavior
+      aliveafterdeath: true
+      applyto: caster
+      aura:
+        name: Convocation of Waves (Stream)
+        description: A stream of water that is difficult terrain. Any enemy who ends their turn here and has M<2 is slowed (save ends).
+        __typeName: Aura
+        applyto: all
+        difficult_terrain: true
+        display:
+          bgcolor: "#ffffffff"
+          brightness: 1
+          hueshift: 0
+          saturation: 1
+        environmentalKeywordId: 8d3d775f-7082-4f4c-9545-9961a8670048
+        guid: aa438a92-39f6-4c6e-80de-c891a96959b1
+        modifiers:
+        - name: Convocation of Waves (Stream)
+          description: Ending your turn in the stream with M<2 slows you (save ends).
+          __typeName: CharacterModifier
+          behavior: trigger
+          guid: 16c084a8-677a-4627-8530-44406fc5f322
+          source: Aura
+          sourceguid: aa438a92-39f6-4c6e-80de-c891a96959b1
+          triggeredAbility:
+            name: Convocation of Waves (Stream)
+            description: ""
+            __typeName: TriggeredAbility
+            abilityType: none
+            behaviors:
+            - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+              applyto: targets
+              rule: M<2 slowed (save ends)
+            castImmediately: true
+            conditionFormula: not Friends(self, AurasCaster("Convocation of Waves (Stream)"))
+            guid: 6a6a1e0c-5aba-4ac8-a31e-4aa36fce16a4
+            iconid: ui-icons/skills/1.png
+            mandatory: true
+            modifiers: []
+            numTargets: "1"
+            range: 1
+            repeatTargets: false
+            silent: true
+            sourceReference:
+              __typeName: SourceReference
+              docid: cc66844a-04d0-49a0-8687-65ef83b15363
+              page: 115
+            strain: []
+            targetType: self
+            trigger: endturn
+        objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+        triggers: []
+      duration: eoe
+    castImmediately: true
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    guid: c34a413b-b437-49c4-81d8-f54e231e053f
+    iconid: ui-icons/skills/1.png
+    implementation: 4
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    silent: true
+    sourceReference:
+      __typeName: SourceReference
+      docid: cc66844a-04d0-49a0-8687-65ef83b15363
+      page: 115
+    strain: []
+    subject: self
+    targetType: self
+    trigger: finishmove
+    whenActive: always
 source: Ongoing Effect
 statusEffect: false

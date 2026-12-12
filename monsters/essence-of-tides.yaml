@@ -78,7 +78,7 @@ info:
         CharacterFeature:6e4f46af-16bf-4edd-9719-624ba80ec70b: true
       guid: 6e4f46af-16bf-4edd-9719-624ba80ec70b
       implementation: 4
-      implementationDetails: "GOLD: At the start of the essence's turn, if any square it occupies contains water (water terrain, water zones, or a Water-keyword aura such as Convocation of Waves' pool), it gains Water Glide until the end of the turn: it can fly, and while its movement type is Fly it doesn't provoke opportunity attacks."
+      implementationDetails: "GOLD: At the start of the essence's turn, if any square it occupies contains water (water terrain, water zones, or a Water-keyword aura such as Convocation of Waves' pool), it gains Water Glide until the end of the turn: it can fly, and while its movement type is Fly it doesn't provoke opportunity attacks. When the turn ends it loses that flight and falls if it is in the air. The history log notes both."
       modifiers:
       - name: Water Glide
         description: At the start of the essence's turn in water, they can fly until the end of their turn.
@@ -100,6 +100,16 @@ info:
             duration: 0
             ongoingEffect: e9d7c3f8-d23c-4e40-81c4-f20a9fb63658
             ongoingEffectCustom: false
+          - __typeName: ActivatedAbilityScriptBehavior
+            name: Water Glide Log
+            applyto: caster
+            code: |
+              -- Posted just after this trigger ends: a note posted during it is tucked inside
+              -- the trigger's card instead of getting its own line in History.
+              local tok = casterToken
+              dmhub.Schedule(0.05, function()
+                  ActionLogNoteChatMessage.Post(tok, "Started Turn in Water: Can Fly", "")
+              end)
           castImmediately: true
           conditionFormula: OnWaterSpace
           display:
@@ -116,6 +126,10 @@ info:
           range: 1
           repeatTargets: false
           silent: true
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 115
           strain: []
           targetType: self
           trigger: beginturn
@@ -207,12 +221,19 @@ info:
           repeatTargets: false
           resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
           resourceNumber: 1
+          sourceReference:
+            __typeName: SourceReference
+            docid: cc66844a-04d0-49a0-8687-65ef83b15363
+            page: 115
           strain: []
           subject: enemy
           subjectRange: "1"
           targetType: self
           trigger: losehitpoints
-          triggerPrompt: An ally damaged an adjacent enemy. Spend 1 Malice to use Sea-Salted Wounds and make a free strike against them?
+          triggerPrompt: |-
+            An ally dealt rolled damage to an adjacent enemy target.
+
+            The essence may make a Free Strike against the same target.
           whenActive: combat
       source: Character Feature
       tags:
@@ -302,18 +323,23 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: save_ends
+        filterTarget: not Target.PassesPotency("P", 2)
+        ongoingEffect: d37a69c9-a695-4b9f-8d5e-57cd43ee0395
+        ongoingEffectCustom: false
+      - __typeName: ActivatedAbilityFloatTextBehavior
+        applyto: targets
+        color: "#ff6a5cff"
+        filterTarget: not Target.PassesPotency("P", 2)
+        text: Stability Reduced to 0
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
         - 7 damage; slide 1
         - 11 damage; slide 2
         - 14 damage; slide 3
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        applyto: targets
-        duration: save_ends
-        filterTarget: not Cast.PassesPotency(Target, "P", 2)
-        ongoingEffect: d37a69c9-a695-4b9f-8d5e-57cd43ee0395
-        ongoingEffectCustom: false
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -333,6 +359,11 @@ info:
       objectTarget: true
       range: 1
       repeatTargets: false
+      sourceReference:
+        __typeName: SourceReference
+        docid: cc66844a-04d0-49a0-8687-65ef83b15363
+        page: 115
+      strain: []
       targetType: target
     - name: Convocation of Waves
       description: |-
@@ -365,8 +396,7 @@ info:
       flavor: ""
       guid: 6c488caf-427e-4991-96d4-ea24249d6d37
       iconid: ui-icons/skills/1.png
-      implementation: 2
-      implementationDetails: "BRONZE: Cold immunity 5 until the start of the essence's next turn and the 3 Malice cost are automated. The 3 Malice pool moves with the target, is water and difficult terrain, and slows enemies with M<2 who end their turn in it (save ends), but the stream it should leave behind as the target moves is not created."
+      implementation: 4
       keywords:
         Magic: true
         Ranged: true
@@ -380,13 +410,15 @@ info:
       multipleModes: true
       numTargets: 1
       range: 5
-      reasonedFilters:
-      - formula: Keywords has "Elemental"
-        reason: This ability can only target the essence or an elemental.
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 3 when Mode = 2 else 0
       selfTarget: true
+      sourceReference:
+        __typeName: SourceReference
+        docid: cc66844a-04d0-49a0-8687-65ef83b15363
+        page: 115
+      targetFilter: Keywords has "Elemental"
       targetType: target
     innateAttacks: []
     innateLanguages:
@@ -431,6 +463,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: bc60560e-42d3-45a0-ba5b-fc52f8116999
-mtime: 1793673010000
+mtime: 1797089326655
 ord: 0
 parentFolder: 56d7eb0d-966a-478f-9cdf-a336d5fa9bb1
