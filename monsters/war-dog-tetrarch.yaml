@@ -191,7 +191,7 @@ info:
     inflictedConditions: []
     innateActivatedAbilities:
     - name: Houndblade
-      description: A creature taunted by this ability has a bane on strikes.
+      description: "A creature taunted this way takes a bane on strikes. **3 Malice**: Each target loses 1d3 Recoveries."
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -202,6 +202,15 @@ info:
         - 11 damage
         - 16 damage; taunted (EoT)
         - 19 damage; taunted (EoT)
+      - __typeName: ActivatedAbilityReplenishBehavior
+        applyto: targets
+        filterTarget: not Target.Object
+        guid: 804064ed-5f91-45a1-b6b5-8c23613cab15
+        mode: expend
+        modesSelected:
+        - 2
+        quantity: 1d3
+        resourceid: 5bd90f9b-46be-4cf2-8ca6-a96430d62949
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -213,6 +222,7 @@ info:
       guid: 34875884-0e1f-4327-8f65-531c40aac3f8
       iconid: ui-icons/skills/1.png
       implementation: 3
+      implementationDetails: The 3 Malice mode removes 1d3 Recoveries from each creature target. The bane on strikes for a creature taunted this way is not automated.
       keywords:
         Charge: true
         Melee: true
@@ -220,13 +230,23 @@ info:
         Strike: true
         Weapon: true
       meleeRange: 1
+      modeList:
+      - condition: ""
+        text: Normal
+      - condition: ""
+        rules: Each target loses 1d3 Recoveries.
+        text: 3 Malice
       modifiers: []
+      multipleModes: true
       numTargets: 2
+      objectTarget: true
       range: 3
       repeatTargets: false
+      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+      resourceNumber: 3 when Mode = 2 else 0
       targetType: target
     - name: Sneering Disregard
-      description: The tetrarch imposes a double bane on the power roll. If the target gets a tier-1 result, the tetrarch ignores any additional effects of the ability, and the target is frightened of the tetrarch (save ends).
+      description: The power roll has a double bane. If the target obtains a tier 1 outcome, the tetrarch ignores any of the power roll's effects other than damage and the target is frightened of the tetrarch (save ends).
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
@@ -250,7 +270,7 @@ info:
       repeatTargets: false
       targetType: target
     - name: Enter the Fray
-      description: The tetrarch leaps 7 squares before using this action.
+      description: The tetrarch can jump up to 7 squares before using this ability.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -327,7 +347,7 @@ info:
       flavor: ""
       guid: 089763af-276b-4ad5-a808-e835a4fbe96b
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Area: true
       modifiers: []
@@ -344,7 +364,7 @@ info:
         resourceid: bc8f57eb-708a-4212-bc59-d0f59b3324bf
       villainAction: Villain Action 1
     - name: Lay Waste
-      description: The cubes are set ablaze. Until the end of the encounter, the affected area is considered difficult terrain, and a creature takes 2 fire damage for each affected square they enter.
+      description: The area is set ablaze until the end of the encounter. While ablaze, the area is difficult terrain, and any creature takes 2 fire damage for each square in the area they enter for the first time in a round.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -355,6 +375,27 @@ info:
         - 7 fire damage; A<2 slowed (EoT)
         - 13 fire damage; A<3 slowed (save ends)
         - 16 fire damage; A<4 slowed (save ends)
+      - __typeName: ActivatedAbilityAuraBehavior
+        aliveafterdeath: true
+        aura:
+          name: Lay Waste
+          description: The area is set ablaze until the end of the encounter. While ablaze, the area is difficult terrain, and any creature takes 2 fire damage for each square in the area they enter for the first time in a round.
+          __typeName: Aura
+          applyto: all
+          damage: 2
+          difficult_terrain: true
+          display:
+            bgcolor: "#ff6a2aff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: dc4e5c7b-ed21-4a59-89ab-621ef238a9f1
+          modifiers: []
+          movedamage: fire
+          movementDamageFilter: all
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+          triggers: []
+        duration: eoe
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -365,7 +406,8 @@ info:
       flavor: ""
       guid: f21cbb6e-dbcf-4053-b930-738c636df8e8
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 2
+      implementationDetails: Targets one 2 cube, not five. The cube burns until the end of the encounter, as difficult terrain dealing 2 fire damage per square moved in it, not once per square per round.
       keywords:
         Area: true
         Ranged: true
@@ -384,12 +426,45 @@ info:
         resourceid: 8db52c45-36ea-4600-a93d-6c846e919ae2
       villainAction: Villain Action 2
     - name: Get Them, You Dolts!
-      description: |
-        Note: Costs 1 Malice per target. Each target shifts up to their speed and can make a free strike. If the free strike targets an enemy taunted by the tetrarch, it deals an extra 4 damage.
+      description: Each target shifts up to their speed and can make a free strike. If the free strike targets an enemy taunted by the tetrarch, it deals an extra 4 damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: custom
+        applyto: targets
+        customAbility:
+          name: Get Them, You Dolts! - Shift and Strike
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: standard
+            promptText: Shift up to your speed.
+            standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+            standardAbilityParams:
+              distance: movement speed
+          - __typeName: ActivatedAbilityInvokeAbilityBehavior
+            abilityType: standard
+            promptText: Make a free strike.
+            standardAbility: f4a4f737-cc4d-4bc1-8aa8-a4ee344e2d42
+          castImmediately: true
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 6bfc13a8-9c89-4bdb-becf-84e3e4fe72a3
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        guid: 55419404-2574-4b69-b03a-0a5da7ff292d
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -399,7 +474,8 @@ info:
       flavor: ""
       guid: 65b66076-0b27-4fef-9e7d-db67bb01c4d8
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 3
+      implementationDetails: Each target can shift up to their speed and make a free strike. It costs 1 Malice in total, not 1 per target. The extra 4 damage against a taunted enemy is not automated.
       keywords:
         Ranged: true
       modifiers: []
@@ -433,7 +509,7 @@ info:
       flavor: ""
       guid: d8b85aea-4d31-46d6-9b7d-058c93f0ecd9
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
       keywords: []
       modifiers: []
       numTargets: 1
@@ -488,6 +564,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: c7288dde-fd1b-4ab3-bffe-870c38bda0fb
-mtime: 1796066933000
+mtime: 1797111174969
 ord: 12
 parentFolder: dae14576-8f19-4322-a12b-9051d730ed99

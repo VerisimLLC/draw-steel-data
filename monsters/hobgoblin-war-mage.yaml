@@ -176,7 +176,6 @@ info:
           range: 1
           repeatTargets: false
           strain: []
-          targetFilter: Enemy
           targetType: all
           trigger: creaturedeath
       source: Trait
@@ -184,12 +183,13 @@ info:
       description: |-
         Trigger: A creature within distance uses a magic ability.
 
-        Effect: Any damage dealt or Stamina regained from the creature’s ability is halved. The war mage regains Stamina equal to the remaining damage dealt or Stamina regained.
+        Effect: Any damage dealt or Stamina regained from the creature's ability is halved. The war mage regains Stamina equal to the remaining damage dealt or Stamina regained.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:a31ba869-1e1d-4739-bd22-017355937e14: true
       guid: a31ba869-1e1d-4739-bd22-017355937e14
-      implementation: 2
+      implementation: 3
+      implementationDetails: "Offered as a triggered action when a creature within 10 makes a power roll with a magic ability; it halves that roll's damage. Halving Stamina regained and the war mage regaining Stamina are not automated."
       modifiers:
       - name: Magic Siphon
         description: ""
@@ -212,62 +212,34 @@ info:
         source: Character Feature
         sourceguid: a31ba869-1e1d-4739-bd22-017355937e14
       - name: Magic Siphon
-        description: |-
-          Trigger: A creature within distance uses a magic ability.
-
-          Effect: Any damage dealt or Stamina regained from the creature’s ability is halved. The war mage regains Stamina equal to the remaining damage dealt or Stamina regained.
+        description: "**Trigger:** A creature within distance uses a magic ability.\n\n**Effect:** Any damage dealt or Stamina regained from the creature's ability is halved. The war mage regains Stamina equal to the remaining damage dealt or Stamina regained."
         __typeName: CharacterModifier
-        behavior: trigger
+        abilityFilter: ability.keywords has "Magic" and caster.id != triggerer.id
+        behavior: powertabletrigger
         domains:
           CharacterFeature:a31ba869-1e1d-4739-bd22-017355937e14: true
-        guid: fdd173ce-ca42-490f-8876-aec2f83155c4
+        guid: e329816c-6d89-4c81-a961-4b989b7cad45
+        powerRollModifier:
+          name: Magic Siphon
+          __typeName: CharacterModifier
+          activationCondition: false
+          applyToAllTargets: true
+          behavior: power
+          damageMultiplier: half
+          guid: d6c79cdd-e8bc-4371-9e01-fb64fc18812b
+          keywords:
+            Magic: true
+          modtype: none
+          rollType: ability_power_roll
+          rules: ""
+          source: Trigger
+        range: 10
+        rules: Any damage dealt by the creature's ability is halved.
         source: Character Feature
         sourceguid: a31ba869-1e1d-4739-bd22-017355937e14
-        triggeredAbility:
-          name: Magic Siphon
-          description: ""
-          __typeName: TriggeredAbility
-          abilityType: none
-          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-          behaviors:
-          - __typeName: ActivatedAbilityModifyPowerRollBehavior
-            guid: 0ad5b68c-b510-4440-8006-b404f674b256
-            modifier:
-              name: Magic Siphon
-              description: |-
-                Any damage dealt or Stamina regained from the creature’s ability is halved.
-
-                The war mage regains Stamina equal to the remaining damage dealt or Stamina regained.
-
-                [Codex note: this ability halves the damage only, and does not grant Stamina to the war mage.]
-              __typeName: CharacterModifier
-              activationCondition: false
-              behavior: power
-              damageMultiplier: half
-              domains: []
-              guid: 19dfb335-50a9-4af3-933e-ee8d81498691
-              keywords: []
-              modtype: none
-              rollType: enemy_ability_power_roll
-              sourceguid: 0ad5b68c-b510-4440-8006-b404f674b256
-          conditionFormula: Ability.Keywords has "Magic"
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: e42cd8d5-9073-43a3-8bd9-0d24b252476a
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          strain: []
-          subject: other
-          subjectRange: "10"
-          targetType: self
-          trigger: useability
-          whenActive: always
+        targetType: anycreature
+        trigger: powerroll
+        type: trigger
       source: Character Feature
       tags:
         Trigger: true
@@ -469,10 +441,7 @@ info:
       targetTextOverride: Each enemy in the area
       targetType: target
     - name: Enchantments of War
-      description: |-
-        Each target gains 10 temporary Stamina and has a double edge on their next power roll.
-
-        Not Implemented: *The war mage can spend any amount of their Stamina to increase the temporary Stamina each target gains by an equivalent amount.*
+      description: Each target gains 10 temporary Stamina and has a double edge on their next power roll. The war mage can spend any amount of their current Stamina to increase the temporary Stamina each target gains by an equivalent amount.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -664,6 +633,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: aeeb1c17-aa10-48a0-8d72-e2c4a25caf90
-mtime: 1796066933000
+mtime: 1797110061664
 ord: 0
 parentFolder: ae0ffd42-2d5c-4de1-a94b-282a9cf676f0

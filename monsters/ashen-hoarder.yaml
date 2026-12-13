@@ -99,6 +99,7 @@ info:
             purgeType: one
             targetDuration: save
           castImmediately: true
+          conditionFormula: Save Ends Effects
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -135,7 +136,8 @@ info:
       domains:
         CharacterFeature:38d05e7a-bb50-4538-9b51-a969e9416eed: true
       guid: 38d05e7a-bb50-4538-9b51-a969e9416eed
-      implementation: 1
+      implementation: 4
+      implementationDetails: "Fully automated: an adjacent enemy who grabs the hoarder or uses a melee ability against them takes 3 damage."
       modifiers:
       - name: Bladed Body
         description: An adjacent enemy who grabs the ashen hoarder or uses a melee ability against them takes 3 damage.
@@ -197,7 +199,7 @@ info:
             guid: 338c925d-1bc6-4468-a90e-62da431c1897
             roll: "3"
             titleText: Bladed Body
-          conditionFormula: condition = "Grabbed" and (HasAttacker)
+          conditionFormula: condition = "Grabbed" and (HasAttacker) and not Friends(Self, Attacker) and Self.Distance(Attacker) <= 1
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -285,6 +287,85 @@ info:
         sourceguid: 83fdca88-e68c-499d-b794-5a9302bbddcf
         guid: 8dc09d98-b9fc-4157-8a07-36ba83a58d3f
       guid: 83fdca88-e68c-499d-b794-5a9302bbddcf
+    - name: Armor of Corpses
+      description: The ashen hoarder halves the damage. If the ashen hoarder has one or more creatures impaled, the Malice cost of this feature is reduced by 1 and one impaled creature takes the other half of the damage.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:d0725895-9ac3-47a9-ac8a-d47e2e74f237: true
+      guid: d0725895-9ac3-47a9-ac8a-d47e2e74f237
+      implementation: 2
+      implementationDetails: "When a power roll damages the hoarder, the Director can spend 2 Malice to halve the damage. Not automated: the cheaper cost and shared damage with an impaled creature, and damage that isn't from a power roll."
+      modifiers:
+      - name: Armor of Corpses
+        description: ""
+        __typeName: CharacterModifier
+        ability:
+          __typeName: TriggeredAbilityDisplay
+          cost: 2 Malice
+          effect: The ashen hoarder halves the damage. If the ashen hoarder has one or more creatures impaled, the Malice cost of this feature is reduced by 1 and one impaled creature takes the other half of the damage.
+          guid: 7b1813dc-5901-45cb-a15f-2a69259adeb1
+          keywords: []
+          trigger: The ashen hoarder takes damage.
+        behavior: triggerdisplay
+        domains:
+          CharacterFeature:d0725895-9ac3-47a9-ac8a-d47e2e74f237: true
+        guid: 76bb375e-571e-4658-9aa2-56984acf1f94
+        source: Character Feature
+        sourceguid: d0725895-9ac3-47a9-ac8a-d47e2e74f237
+      - name: Armor of Corpses
+        description: ""
+        __typeName: CharacterModifier
+        additionalCostModifiers: []
+        behavior: powertabletrigger
+        domains:
+          CharacterFeature:d0725895-9ac3-47a9-ac8a-d47e2e74f237: true
+        guid: 6ca26bfd-a867-48f1-9844-63de5bbe929d
+        powerRollModifier:
+          name: Armor of Corpses
+          description: The ashen hoarder halves the damage.
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          damageMultiplier: half
+          guid: 1530cc49-e69b-44a9-bf5f-47352dff1c2c
+          keywords: []
+          modtype: none
+          resourceCostAmount: "2"
+          resourceCostType: cost
+          rollType: ability_power_roll
+          rules: ""
+          source: Trigger
+        range: 1
+        rules: The ashen hoarder takes damage.
+        source: Character Feature
+        sourceguid: d0725895-9ac3-47a9-ac8a-d47e2e74f237
+        targetType: self
+        trigger: takedamage
+        type: trigger
+      source: Character Feature
+      tags:
+        Trigger: true
+    - name: Claw and Blade Grab Limit
+      description: The ashen hoarder can have up to two size 1 creatures grabbed at a time.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:829d56fc-61e2-4e5f-94f8-fb8bdd4431dd: true
+      guid: 829d56fc-61e2-4e5f-94f8-fb8bdd4431dd
+      modifiers:
+      - name: Claw and Blade Grab Limit
+        description: The ashen hoarder can have up to two size 1 creatures grabbed at a time.
+        __typeName: CharacterModifier
+        attribute: 7a91dad1-97f4-4411-b326-425d58bb2bb2
+        behavior: attribute
+        domains:
+          CharacterFeature:829d56fc-61e2-4e5f-94f8-fb8bdd4431dd: true
+        guid: 1685c21f-4264-4501-99fb-4a03750b02cf
+        source: Trait
+        sourceguid: 829d56fc-61e2-4e5f-94f8-fb8bdd4431dd
+        value: "2"
+      source: Trait
+      tags:
+        Hidden: true
     cr: 4
     creatureSize: "3"
     damage_taken: 0
@@ -1555,7 +1636,7 @@ info:
         tiers:
         - 10 damage; if one target has M<2 they are bleeding (save ends); if the other target A<2 they are grabbed
         - 15 damage; if one target has M<3 they are bleeding (save ends); if the other target A<3 they are grabbed
-        - 18 damage; if one target has M<4 they are bleeding (save ends); if the other target A<2 they are grabbed
+        - 18 damage; M<4 bleeding (save ends); A<2 grabbed
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -1566,6 +1647,7 @@ info:
       guid: f9c70160-8b1a-4fc5-aa41-b0e2a1508bb9
       iconid: ui-icons/skills/1.png
       implementation: 2
+      implementationDetails: "Damage, and tier 3 bleeding and grabbed, are automated. Not automated: splitting bleeding and grabbed between the two targets on tiers 1 and 2, and the limit of two grabbed creatures."
       keywords:
         Melee: true
         Strike: true
@@ -1581,8 +1663,8 @@ info:
       targetType: target
     - name: Corpse Bomb
       description: |-
-        3 Malice: The ashen hoarder targets a second 4 cube within distance.
-        **2 Malice**: Any enemy weakened this way is instead slowed and weakened (save ends).
+        **2 Malice:** Any enemy weakened this way is instead slowed and weakened (save ends).
+        **3 Malice:** The ashen hoarder targets a second 4 cube within distance.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -1593,6 +1675,27 @@ info:
         - 4 damage; A<2 weakened (save ends)
         - 8 damage; A<3 weakened (save ends)
         - 11 damage; A<4 weakened (save ends)
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        filterTarget: not Cast.PassesPotency(Target, "A", 2)
+        modesSelected:
+        - 2
+        rule: slowed (save ends)
+        tiersSelected:
+        - 1
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        filterTarget: not Cast.PassesPotency(Target, "A", 3)
+        modesSelected:
+        - 2
+        rule: slowed (save ends)
+        tiersSelected:
+        - 2
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        filterTarget: not Cast.PassesPotency(Target, "A", 4)
+        modesSelected:
+        - 2
+        rule: slowed (save ends)
+        tiersSelected:
+        - 3
       categorization: Ability
       display:
         bgcolor: "#ffffffff"
@@ -1602,7 +1705,8 @@ info:
       flavor: ""
       guid: e93965c5-0f6d-4ca2-b8a3-b79b5037485b
       iconid: ui-icons/skills/1.png
-      implementation: 4
+      implementation: 3
+      implementationDetails: "Damage, weakened, and the 2 Malice slowed are automated. The 3 Malice second cube is not."
       keywords:
         Area: true
         Magic: true
@@ -1616,7 +1720,8 @@ info:
       modifiers: []
       multipleModes: true
       numTargets: 1
-      range: 4
+      radius: 4
+      range: 20
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2 when Mode = 2 else 0
@@ -1625,11 +1730,12 @@ info:
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 46
       targetFilter: Enemy
-      targetType: target
+      targetType: cube
     - name: Impale
       description: An impaled creature is restrained and bleeding, and moves with the ashen hoarder. The ashen hoarder can have three creatures impaled with this ability at a time.
       __typeName: ActivatedAbility
       abilityType: none
+      actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
@@ -1637,6 +1743,30 @@ info:
         - 6 corruption damage; M<2 the target is impaled (save ends)
         - 11 corruption damage; M<3 the target is impaled (save ends)
         - 14 corruption damage; M<4 the target is impaled (save ends)
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: save_ends
+        filterTarget: not Cast.PassesPotency(Target, "M", 2)
+        ongoingEffect: 76a1a8c0-b457-429c-95df-bb938447e408
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 1
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: save_ends
+        filterTarget: not Cast.PassesPotency(Target, "M", 3)
+        ongoingEffect: 76a1a8c0-b457-429c-95df-bb938447e408
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 2
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: targets
+        duration: save_ends
+        filterTarget: not Cast.PassesPotency(Target, "M", 4)
+        ongoingEffect: 76a1a8c0-b457-429c-95df-bb938447e408
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 3
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -1647,6 +1777,7 @@ info:
       guid: c2468f9a-bbe0-4111-86b3-aef72a809ab6
       iconid: ui-icons/skills/1.png
       implementation: 2
+      implementationDetails: "Damage and impaled (restrained and bleeding, save ends) are automated. Not automated: impaled creatures moving with the hoarder, and the limit of three impaled creatures."
       keywords:
         Area: true
         Weapon: true
@@ -2324,46 +2455,18 @@ info:
         page: 46
       targetType: emptyspace
       targeting: straightpathignorecreatures
-    - name: Armor of Corpses
-      description: |
-        The ashen hoarder halves the damage. If the ashen hoarder has one or more creatures impaled, the Malice cost of this feature is reduced by 1 and one impaled creature takes the other half of the damage.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      flavor: ""
-      guid: 76be8ed6-af83-47e9-8d1c-70a1462d6d30
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords: []
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 2
-      sourceReference:
-        __typeName: SourceReference
-        docid: cc66844a-04d0-49a0-8687-65ef83b15363
-        page: 46
-      targetType: target
     - name: Skeletal Eruption
       description: Each target is force moved straight up, then falls. A target who would normally land prone after falling is instead restrained (save ends).
       __typeName: ActivatedAbility
       abilityType: none
+      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
       behaviors:
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
-        - 6 damage; restrained (save ends); vertical push 2
-        - 11 damage; restrained (save ends); vertical push 2
-        - 14 damage; restrained (save ends); vertical push 3
+        - 6 damage; vertical push 2; restrained (save ends)
+        - 11 damage; vertical push 2; restrained (save ends)
+        - 14 damage; vertical push 3; restrained (save ends)
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -2373,19 +2476,23 @@ info:
       flavor: ""
       guid: e8202660-6fb1-4921-bfcd-77a5ea219a9c
       iconid: ui-icons/skills/1.png
-      implementation: 4
+      implementation: 3
+      implementationDetails: "Damage, the vertical push and restrained (save ends) are automated. Every target is restrained, even one who would not land prone."
       keywords:
         Area: true
         Weapon: true
+      lineDistance: 1
       modifiers: []
       numTargets: 1
+      objectTarget: true
+      radius: 3
       range: 8
       repeatTargets: false
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 46
-      targetType: target
+      targetType: line
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -2397,7 +2504,16 @@ info:
         The ashen hoarder sprays out six size 1M zombie mines that appear in unoccupied squares within distance. Any enemy who moves adjacent to a zombie mine for the first time in a round or starts their turn there causes the mine to explode, dealing 4 corruption damage to each creature adjacent to the mine. Any other zombie mines adjacent to the exploding mine also explode. At the start of each of the ashen hoarder's turns, each unexploded zombie mine can be moved up to 2 squares.
       __typeName: ActivatedAbility
       abilityType: none
-      behaviors: []
+      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
+      behaviors:
+      - __typeName: ActivatedAbilitySummonBehavior
+        casterChoosesCreatures: false
+        casterControls: true
+        choosePlacement: true
+        groupInitiativeWithCaster: true
+        monsterType: dddce728-3421-42f1-a8a6-a7c916dfea77
+        numSummons: "6"
+        summonRange: "20"
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -2408,19 +2524,19 @@ info:
       guid: 720fcfd5-1237-4165-8294-218be80243ba
       iconid: ui-icons/skills/1.png
       implementation: 1
+      implementationDetails: "Untested. Summons six zombie mines, placed by the Director within 20 squares (the book limits them to a 10 cube within 20), acting on the hoarder's turn. The mines' explosion when an enemy comes near is not automated (see the Zombie Mine's Proximity Detonation)."
       keywords:
         Area: true
         Ranged: true
       modifiers: []
       numTargets: 1
-      radius: 10
       range: 20
       repeatTargets: false
       sourceReference:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 46
-      targetType: cube
+      targetType: self
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -2432,7 +2548,86 @@ info:
         The ashen hoarder moves up to their speed and uses Claw and Blade with a double edge against one target. On a tier 3 outcome, the ashen hoarder can use Impale without spending Malice.
       __typeName: ActivatedAbility
       abilityType: none
-      behaviors: []
+      actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
+      behaviors:
+      - name: Ability Duration Effect
+        __typeName: ActivatedAbilityApplyAbilityDurationEffect
+        applyto: caster
+        momentaryEffect:
+          id: 797ac839-3ffc-49b7-babb-e2411d0f8eae
+          name: Ossuary Assault Double Edge
+          description: Claw and Blade has a double edge during Ossuary Assault.
+          __typeName: CharacterOngoingEffect
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 797ac839-3ffc-49b7-babb-e2411d0f8eae
+          iconid: ui-icons/skills/1.png
+          modifiers:
+          - name: Ossuary Assault Double Edge
+            description: Claw and Blade has a double edge during Ossuary Assault.
+            __typeName: CharacterModifier
+            activationAfterRoll: false
+            activationCondition: Ability.name is "Claw and Blade"
+            behavior: power
+            guid: 5eb586bc-d0b6-48ff-b152-2228e68a9d84
+            keywords: []
+            modtype: double_edge
+            rollType: ability_power_roll
+            source: Ongoing Effect
+            sourceguid: 797ac839-3ffc-49b7-babb-e2411d0f8eae
+          source: Ongoing Effect
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 250c65ba-4716-4368-9fcf-cf17b56503cc
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        namedAbility: Move Speed
+        promptText: The ashen hoarder moves up to their speed.
+        standardAbility: de95d093-f3d4-4d74-99fe-ab49aae8b167
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: named
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 3c522c5c-8233-4d1c-a901-3660454efead
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        filterTarget: ""
+        invokeOnCaster: true
+        namedAbility: Claw and Blade
+        promptText: The ashen hoarder uses Claw and Blade with a double edge against one target.
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -2442,7 +2637,8 @@ info:
       flavor: ""
       guid: 11b0105d-c70a-4837-b087-e0653da540eb
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 3
+      implementationDetails: "The hoarder moves, then is offered Claw and Blade with a double edge. Not automated: limiting it to one target, and the free Impale on a tier 3 outcome."
       keywords:
         Melee: true
         Strike: true
@@ -2455,7 +2651,7 @@ info:
         __typeName: SourceReference
         docid: cc66844a-04d0-49a0-8687-65ef83b15363
         page: 46
-      targetType: target
+      targetType: self
       usageLimitOptions:
         charges: "1"
         multicharge: false
@@ -2507,6 +2703,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: b751f6af-e332-44f6-b661-b52d198a3bd1
-mtime: 1796066933000
+mtime: 1797106564148
 ord: 0
 parentFolder: 8a34c030-e638-4768-9d5a-0f053333e73f

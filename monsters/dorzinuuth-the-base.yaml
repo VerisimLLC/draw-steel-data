@@ -114,23 +114,115 @@ info:
           whenActive: combat
       source: Trait
     - name: Sheltering Wings
-      description: Strikes made against Dorzinuuth have a bane while he isn't flying.
+      description: While Dorzinuuth isn't flying, strikes made against him take a bane.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:0ff3776c-dc66-4131-a9f7-0559e28089c8: true
       guid: 0ff3776c-dc66-4131-a9f7-0559e28089c8
-      implementation: 1
-      modifiers: []
+      implementation: 4
+      implementationDetails: "Strikes against Dorzinuuth get a pre-checked bane unless he is flying."
+      modifiers:
+      - name: Sheltering Wings
+        description: While Dorzinuuth isn't flying, strikes made against him take a bane.
+        __typeName: CharacterModifier
+        activationAfterRoll: false
+        activationCondition: Target.Movement Type != "Fly"
+        behavior: power
+        domains:
+          CharacterFeature:0ff3776c-dc66-4131-a9f7-0559e28089c8: true
+        guid: 4e49d785-9c7e-4053-919e-5badcd1f8a01
+        keywords:
+          Strike: true
+        modtype: bane
+        rollType: enemy_ability_power_roll
+        source: Trait
+        sourceguid: 0ff3776c-dc66-4131-a9f7-0559e28089c8
       source: Trait
     - name: Remember Your Oath
-      description: After Dorzinuuth hears a character recite the Dragon Phalanx oath, he has a bane on all strikes made against that character.
+      description: If Dorzinuuth hears a creature recite the Dragon Phalanx oath, he takes a bane on strikes made against that character until the end of the encounter.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:15abdb21-44bb-4775-9820-730b73bac5fc: true
       guid: 15abdb21-44bb-4775-9820-730b73bac5fc
-      implementation: 1
-      modifiers: []
+      implementation: 3
+      implementationDetails: "When any creature uses the Remember Your Oath ability, at any distance, Dorzinuuth has a bane on strikes against them until the end of the encounter."
+      modifiers:
+      - name: Remember Your Oath
+        description: If Dorzinuuth hears a creature recite the Dragon Phalanx oath, he takes a bane on strikes made against that character until the end of the encounter.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:15abdb21-44bb-4775-9820-730b73bac5fc: true
+        guid: dfe5a8f0-9bbd-446e-a395-da3a38a44028
+        source: Trait
+        sourceguid: 15abdb21-44bb-4775-9820-730b73bac5fc
+        triggeredAbility:
+          name: Remember Your Oath
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: eoe
+            guid: c36d985a-a270-4004-a99b-f06128909a1f
+            ongoingEffect: 9bdba580-71ef-4098-8145-4c61c0245658
+            ongoingEffectCustom: false
+          conditionFormula: Used Ability.Name = "Remember Your Oath"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: ac05fa1a-5954-487c-abef-6f17e95146e3
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          subject: any
+          targetType: subject
+          trigger: useability
       source: Trait
+    - name: Watch Your Six!
+      description: "**Trigger:** An ally within distance takes damage while Dorzinuuth isn't flying.\n\n**Effect:** Dorzinuuth shields the triggering ally with his wings, halving the damage."
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:9ab2da07-bca6-4cf2-8e38-6bc3e0334c4e: true
+      guid: 9ab2da07-bca6-4cf2-8e38-6bc3e0334c4e
+      implementation: 3
+      implementationDetails: "Offered as a triggered action when an adjacent ally takes damage from a power roll while Dorzinuuth isn't flying; it halves that damage. Other damage is not covered."
+      modifiers:
+      - name: Watch Your Six!
+        description: "**Trigger:** An ally within distance takes damage while Dorzinuuth isn't flying.\n\n**Effect:** Dorzinuuth shields the triggering ally with his wings, halving the damage."
+        __typeName: CharacterModifier
+        behavior: powertabletrigger
+        domains:
+          CharacterFeature:9ab2da07-bca6-4cf2-8e38-6bc3e0334c4e: true
+        guid: 7df6b0d1-76d3-4b06-85c8-42346fd684d4
+        powerRollModifier:
+          name: Watch Your Six!
+          __typeName: CharacterModifier
+          activationCondition: false
+          behavior: power
+          damageMultiplier: half
+          guid: cc7fd967-003a-4370-9315-77ee0a37c409
+          keywords: []
+          modtype: none
+          rollType: ability_power_roll
+          rules: ""
+          source: Trigger
+        range: 1
+        rules: Dorzinuuth shields the triggering ally with his wings, halving the damage.
+        source: Trait
+        sourceguid: 9ab2da07-bca6-4cf2-8e38-6bc3e0334c4e
+        targetFilter: triggerer.Movement Type != "Fly"
+        targetType: ally
+        trigger: takedamage
+        type: trigger
+      source: Trait
+      tags:
+        Trigger: true
     cr: 6
     creatureSize: "2"
     damage_taken: 0
@@ -305,7 +397,7 @@ info:
       flavor: ""
       guid: 345897ca-2fe5-47f3-9223-c5dff4211840
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords:
         Melee: true
         Strike: true
@@ -323,11 +415,20 @@ info:
       resourceNumber: 2 when mode = 2 else 0
       targetType: target
     - name: I'll Cut A Path
-      description: Dorzinuuth shifts to an unoccupied square adjacent to the end of the line and then rolls power.
+      description: Before the power roll is made, Dorzinuuth shifts to an unoccupied space adjacent to the end of the line.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
       behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        guid: ea97b260-8df6-4b85-a613-2ed0ed374ee8
+        invokeOnCaster: true
+        promptText: Shift to an unoccupied space adjacent to the end of the line.
+        standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+        standardAbilityParams:
+          distance: "7"
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
@@ -344,7 +445,8 @@ info:
       flavor: ""
       guid: ed97b091-ef54-4f15-b5ec-636d912c4b06
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 2
+      implementationDetails: "Dorzinuuth is prompted to shift up to 7 squares before the roll. Ending next to the end of the line is not enforced."
       keywords:
         Area: true
         Weapon: true
@@ -356,31 +458,6 @@ info:
       repeatTargets: false
       targetAllegiance: enemy
       targetType: line
-    - name: Watch Your Six!
-      description: Dorzinuuth shields his ally with his wings, halving the damage.
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 958d202d-6b5b-4077-ba9a-fa775a47d7b0
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords:
-        Melee: true
-      modifiers: []
-      numTargets: 1
-      range: 1
-      repeatTargets: false
-      targetAllegiance: ally
-      targetType: target
     - name: Roaring Gambit
       description: |-
         Dorzinuuth lets loose a powerful roar. Each target makes a Reason test.
@@ -388,7 +465,46 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        isTest: false
+        resistanceAttr: rea
+        resistanceRoll: true
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - Frightened (save ends)
+        - Frightened (EoT)
+        - No effect.
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
+        customAbility:
+          name: Roaring Gambit Allies
+          description: Each ally in the area gains an edge on their next strike.
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: eoe
+            guid: 1e4fe7f0-c390-410e-99b8-35916a61b829
+            ongoingEffect: fab3c9a5-f7c1-488c-98a7-79dc269a5e3b
+            ongoingEffectCustom: false
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 271e8aec-d481-4ed8-a1c2-defd514eafae
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          modifiers: []
+          numTargets: "1"
+          objectTarget: false
+          range: 5
+          repeatTargets: false
+          targetAllegiance: ally
+          targetType: all
+        guid: 562a3b20-92d7-4f25-be0e-8851bd4500f0
+        invokeOnCaster: true
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -399,7 +515,8 @@ info:
       flavor: ""
       guid: f866acf3-ca25-4907-bcd7-30d46311a122
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
+      implementationDetails: "Each enemy in the burst makes a Reason test for frightened, then each ally in the burst gains an edge on their next strike."
       keywords:
         Area: true
       modifiers: []
@@ -419,7 +536,19 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        guid: e87219c8-e281-4d57-80f9-b8b10d158e4a
+        promptWhenResolving: true
+        promptWhenResolvingText: Select targets to shift up to their speed in your preferred order.
+        standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+        standardAbilityParams:
+          distance: Movement Speed
+      - __typeName: ActivatedAbilityHealBehavior
+        applyto: targets
+        guid: 8555c0b6-93b6-44f2-a64f-9ae96a80c290
+        roll: "10"
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -430,7 +559,8 @@ info:
       flavor: ""
       guid: bbaf41a2-7d98-434b-b517-a95435110f05
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 3
+      implementationDetails: "Each target is prompted to shift up to their speed (a flying creature flies), then regains 10 Stamina."
       keywords:
         Area: true
       modifiers: []
@@ -452,7 +582,12 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: eoe
+        guid: 90e22694-052c-41ee-92f4-845c2797813d
+        ongoingEffect: 0269733c-b358-45cf-8740-8a4196f30e56
+        ongoingEffectCustom: false
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
@@ -463,7 +598,8 @@ info:
       flavor: ""
       guid: 2db0a0d3-3be9-429c-ba03-f26001b53123
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 2
+      implementationDetails: "Each target gets an effect until the end of the encounter (the book gives no duration) that deals 6 lightning damage to the attacker when the target takes damage from a melee ability."
       keywords:
         Area: true
         Magic: true
@@ -522,6 +658,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 8198675f-7eee-451f-99e0-a68c7ccb8de1
-mtime: 1796066933000
+mtime: 1797110062392
 ord: 0
 parentFolder: 9c6966f1-7896-4854-a485-664d5d643aee

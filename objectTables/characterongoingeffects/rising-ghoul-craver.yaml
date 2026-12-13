@@ -1,0 +1,94 @@
+id: ca6badb5-576d-482c-bb05-1e09400f4f85
+name: Rising Ghoul Craver
+description: A creature this wraith killed with Chilling Gravetouch rises as a ghoul craver at the start of the next round.
+_table: characterOngoingEffects
+__typeName: CharacterOngoingEffect
+association: []
+ctime: 1797071134217
+display:
+  bgcolor: "#ffffffff"
+  brightness: 1
+  hueshift: 0
+  saturation: 1
+domains:
+  CharacterOngoingEffect:ca6badb5-576d-482c-bb05-1e09400f4f85: true
+guid: fed5690b-ad19-4771-84d3-c03d2b9cd90d
+iconid: ui-icons/skills/1.png
+implementation: 3
+implementationDetails: At the start of the next round, a ghoul craver is summoned in each recorded square. If the wraith is gone when the round starts, nothing rises.
+modifiers:
+- name: Rising Ghoul Craver
+  description: At the start of the next round, each creature killed by Chilling Gravetouch rises in their space as a ghoul craver under the Director's control.
+  __typeName: CharacterModifier
+  behavior: trigger
+  domains:
+    CharacterOngoingEffect:ca6badb5-576d-482c-bb05-1e09400f4f85: true
+  guid: 92e60f2f-c978-4271-aad0-e07d33c9d39e
+  source: Ongoing Effect
+  sourceguid: fed5690b-ad19-4771-84d3-c03d2b9cd90d
+  triggeredAbility:
+    name: Rising Ghoul Craver
+    description: ""
+    __typeName: TriggeredAbility
+    abilityType: none
+    behaviors:
+    - name: RisingGhoulCraver
+      __typeName: ActivatedAbilityScriptBehavior
+      code: |
+        --Chilling Gravetouch stored the squares of the creatures it killed on this
+        --effect's instance (ghoulCraverRisings). Summon one Ghoul Craver on each square, then end the effect.
+        local EFFECT_ID = "ca6badb5-576d-482c-bb05-1e09400f4f85"
+        local GHOUL_CRAVER_ID = "321d1ae5-dc14-4737-887f-dd74a0343395"
+
+        local risings = {}
+        for _, instance in ipairs(casterToken.properties:ActiveOngoingEffects()) do
+            if instance.ongoingEffectid == EFFECT_ID then
+                for _, entry in ipairs(instance:try_get("ghoulCraverRisings", {})) do
+                    risings[#risings+1] = entry
+                end
+            end
+        end
+
+        casterToken:ModifyProperties{
+            description = "Rising Ghoul Craver",
+            execute = function()
+                casterToken.properties:RemoveOngoingEffect(EFFECT_ID)
+            end,
+        }
+
+        if #risings == 0 then
+            return
+        end
+
+        local summonTargets = {}
+        for _, entry in ipairs(risings) do
+            summonTargets[#summonTargets+1] = { loc = core.Loc{ x = entry.x, y = entry.y, floorIndex = entry.floor } }
+        end
+
+        local summon = ActivatedAbilitySummonBehavior.new{
+            monsterType = GHOUL_CRAVER_ID,
+            casterChoosesCreatures = false,
+            numSummons = "1",
+            groupInitiativeWithCaster = true,
+        }
+        summon:Cast(ability, casterToken, summonTargets, options)
+    display:
+      bgcolor: "#ffffffff"
+      brightness: 1
+      hueshift: 0
+      saturation: 1
+    domains:
+      CharacterOngoingEffect:ca6badb5-576d-482c-bb05-1e09400f4f85: true
+    guid: 477c7a12-b686-4698-9b8c-7dc1d964a144
+    iconid: ui-icons/skills/1.png
+    mandatory: true
+    modifiers: []
+    numTargets: "1"
+    persistence: []
+    range: 1
+    repeatTargets: false
+    strain: []
+    targetType: self
+    trigger: beginround
+mtime: 1797108740177
+source: Ongoing Effect

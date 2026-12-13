@@ -148,6 +148,7 @@ info:
             purgeType: one
             targetDuration: save
           castImmediately: true
+          conditionFormula: Save Ends Effects
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -230,7 +231,7 @@ info:
           actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
           behaviors:
           - __typeName: ActivatedAbilityDamageBehavior
-            chatMessage: Feedback Loop
+            chatMessage: Liquify
             damageType: psychic
             roll: "8"
           - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
@@ -239,7 +240,7 @@ info:
             ongoingEffectCustom: false
             ongoingEffectSource: specific
             stacks: "3"
-          conditionFormula: (Has attacker) and attacker.Distance(self) <= 8
+          conditionFormula: (Has attacker) and attacker.Distance(self) <= 5
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -254,11 +255,11 @@ info:
           modifiers: []
           numTargets: "1"
           persistence: []
-          range: "8"
+          range: "5"
           repeatTargets: false
           strain: []
           subject: self
-          subjectRange: "8"
+          subjectRange: "5"
           targetType: attacker
           trigger: losehitpoints
           triggerPrompt: The target takes 8 psychic damage and has psychic weakness 3 until the end of the olothec's next turn.
@@ -359,7 +360,7 @@ info:
     initiativeGrouping: 47e3cfdc-c5b6-425b-9ba1-842baa8049e2
     innateActivatedAbilities:
     - name: Devolving Tentacles
-      description: A slimed target takes 4 psychic damage whenever they roll power until the condition ends.
+      description: A slimed target takes 4 psychic damage whenever they make a power roll.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -371,30 +372,30 @@ info:
         - 17 damage; M<3 weakened or the target is slimed (save ends)
         - 20 damage; M<4 weakened and the target is slimed (save ends)
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        filterTarget: Target.Might < 2
+        filterTarget: not Cast.PassesPotency(Target, "M", 2)
         modesSelected:
         - 1
-        rule: Weakened by Devolving Tentacles
+        rule: weakened (save ends)
         tiersSelected:
         - 1
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        filterTarget: Target.Might < 3
+        filterTarget: not Cast.PassesPotency(Target, "M", 3)
         guid: 5309ba25-7f18-4dea-852b-5e302738a7db
         modesSelected:
         - 1
-        rule: Weakened by Devolving Tentacles
+        rule: weakened (save ends)
         tiersSelected:
         - 2
       - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        filterTarget: Target.Might < 4
+        filterTarget: not Cast.PassesPotency(Target, "M", 4)
         guid: e0c31509-110c-4d77-9116-3bc3302f1458
-        rule: Weakened by Devolving Tentacles
+        rule: weakened (save ends)
         tiersSelected:
         - 3
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         applyto: targets
         duration: save_ends
-        filterTarget: Target.Might < 2
+        filterTarget: not Cast.PassesPotency(Target, "M", 2)
         guid: a5fa6fea-2314-4664-b2fc-5dab458ae68c
         modesSelected:
         - 2
@@ -405,7 +406,7 @@ info:
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         applyto: targets
         duration: save_ends
-        filterTarget: Target.Might < 3
+        filterTarget: not Cast.PassesPotency(Target, "M", 3)
         guid: b0cd6f49-55d5-42a0-9d4b-c2feff9a229f
         modesSelected:
         - 2
@@ -416,7 +417,7 @@ info:
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         applyto: targets
         duration: save_ends
-        filterTarget: Target.Might < 4
+        filterTarget: not Cast.PassesPotency(Target, "M", 4)
         guid: 6fee1e0e-16c6-4758-83eb-777dcdf6a95a
         ongoingEffect: e1d7509e-03d2-4a0e-bf8a-2c614dca4459
         ongoingEffectCustom: false
@@ -432,7 +433,8 @@ info:
       flavor: ""
       guid: 1a2edf7f-e719-4f06-9545-d9956a8129a7
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 4
+      implementationDetails: "Fully automated: on tiers 1 and 2 the Director picks weakened or slimed (save ends); tier 3 applies both."
       keywords:
         Melee: true
         Strike: true
@@ -729,7 +731,7 @@ info:
       strain: []
       targetType: self
     - name: Horrifying Form
-      description: This ability targets each enemy the olothec has line of effect to. A frightened enemy can't save against any other effect until they are no longer frightened.
+      description: While frightened this way, a target can't make saving throws to end any other effects.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -737,9 +739,9 @@ info:
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
-        - 10 psychic damage; P<2 frightened by horrifying form (save ends)
-        - 14 psychic damage; P<3 frightened by horrifying form (save ends)
-        - 17 psychic damage; P<4 frightened by horrifying form (save ends)
+        - 10 psychic damage; P<2 frightened (save ends)
+        - 14 psychic damage; P<3 frightened (save ends)
+        - 17 psychic damage; P<4 frightened (save ends)
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -751,7 +753,8 @@ info:
       guid: ed130343-4aa2-4f4b-bea1-6c62d81bfde3
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 1
+      implementation: 2
+      implementationDetails: "Damage and frightened (save ends) are automated. Not automated: a creature frightened this way can't make saving throws against other effects."
       keywords:
         Psionic: true
         Ranged: true
@@ -770,7 +773,7 @@ info:
         resourceid: 0e3e4b89-cf22-44ce-98b2-8554788b10b0
       villainAction: Villain Action 1
     - name: 'Psychic Pulse '
-      description: Each target takes 12 psychic damage, slides 5, and if they have M<3 is weakened and slimed (save ends) (see devolving tentacles). The olothec has damage immunity 4 until the start of their next turn.
+      description: The olothec slides each target up to 5 squares. Each target takes 12 psychic damage, and if they have M < 3 they are weakened and slimed (save ends). A slimed target takes 4 psychic damage whenever they make a power roll. Additionally, until the start of their next turn, the olothec has damage immunity 4.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -801,38 +804,22 @@ info:
         standardAbilityParams:
           range: "5"
         targeting: inherit
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        applyto: caster
-        customAbility:
-          name: Invoked Ability
-          description: ""
-          __typeName: ActivatedAbility
-          abilityType: none
-          behaviors: []
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          guid: d72df4dc-7be7-4d39-8634-e6e4796a779c
-          iconid: ui-icons/skills/1.png
-          modifiers: []
-          numTargets: "1"
-          range: 1
-          repeatTargets: false
-          targetType: self
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        applyto: targets
+        rule: 12 psychic damage; M<3 weakened (save ends)
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         applyto: targets
-        duration: end_of_next_turn
-        filterTarget: Target.Might < 3
-        ongoingEffect: b9b52786-292c-4dad-9ac0-247bbfa77662
-        ongoingEffectCustom: false
-        ongoingEffectSource: specific
-        stacks: "4"
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        applyto: targets
-        filterTarget: Target.Might < 3
+        duration: save_ends
+        filterTarget: not Target.PassesPotency("M", 3)
         ongoingEffect: e1d7509e-03d2-4a0e-bf8a-2c614dca4459
+        ongoingEffectCustom: false
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: 1
+        durationUntilEndOfTurn: false
+        ongoingEffect: 48cb6d1e-23c0-4165-924f-fd1337b36670
+        ongoingEffectCustom: false
+        stacks: "4"
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -845,6 +832,7 @@ info:
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
       implementation: 4
+      implementationDetails: "Fully automated: slide, 12 psychic damage, M<3 weakened and slimed (save ends), and damage immunity 4 for the olothec until the start of their next turn."
       keywords:
         Area: true
         Psionic: true
@@ -976,6 +964,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 370b099f-5620-47ee-a0b3-f74aba0fa52e
-mtime: 1796066933000
+mtime: 1797106564534
 ord: 0
 parentFolder: ae108179-4f5c-44a8-a07d-66ab8e8e630d

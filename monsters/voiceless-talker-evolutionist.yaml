@@ -74,6 +74,7 @@ info:
         CharacterFeature:7c1b0ff6-251c-4d3c-a5a4-02ae4d2ba94f: true
       guid: 7c1b0ff6-251c-4d3c-a5a4-02ae4d2ba94f
       implementation: 4
+      implementationDetails: Fully automated. At the end of their turn the evolutionist can take 10 damage to end one save-ends condition or effect.
       modifiers:
       - name: End Effect
         description: ""
@@ -91,6 +92,7 @@ info:
           - __typeName: ActivatedAbilityPurgeEffectsBehavior
             conditions: []
             damageToSelf: "10"
+            mode: conditions_and_effects
             purgeType: one
             targetDuration: save
           castImmediately: true
@@ -251,7 +253,7 @@ info:
       repeatTargets: false
       targetType: target
     - name: Carpe Quadratum
-      description: The evolutionist teleports, swapping places with one creature within 5.
+      description: The evolutionist teleports to swap places with the target.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -259,7 +261,7 @@ info:
       - __typeName: ActivatedAbilityRelocateCreatureBehavior
         movementType: teleport
         swapCreatures: true
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -269,7 +271,8 @@ info:
       flavor: ""
       guid: 9f846efe-73d0-41c6-badd-03eca439678b
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 4
+      implementationDetails: Fully automated. The evolutionist and the target teleport to swap places.
       keywords:
         Psionic: true
         Ranged: true
@@ -307,7 +310,15 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        resistanceAttr: inu
+        resistanceRoll: true
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - The target uses a signature ability against the nearest enemy within distance.
+        - The target makes a free strike against the nearest enemy within distance.
+        - frightened (save ends)
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -318,7 +329,8 @@ info:
       flavor: ""
       guid: 0bcc106c-6d21-42da-94e2-e821d30372b6
       iconid: ui-icons/skills/1.png
-      implementation: 1
+      implementation: 2
+      implementationDetails: Each target rolls the Intuition test, and tier 3 makes them frightened (save ends). The tier 1 signature ability and tier 2 free strike against the nearest enemy are made by hand.
       keywords:
         Area: true
         Psionic: true
@@ -334,12 +346,24 @@ info:
         resourceRefreshType: encounter
         resourceid: f249aaba-38f8-4d72-96e8-379ee46cc2fe
       villainAction: Villain Action 1
-    - name: 'Release the Thralls '
-      description: The evolutionist teleports 8 minions of level 4 or lower into unoccupied squares within distance. All eight minions can be from any monster type but must share the same name.
+    - name: Release the Thralls
+      description: The evolutionist teleports eight minions of level 4 or lower into unoccupied spaces within distance. All eight minions can be of any monster type but must share the same name.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilitySummonBehavior
+        allCreaturesTheSame: true
+        bestiaryFilter: beast.minion and beast.cr <= 4
+        choosePlacement: false
+        groupInitiativeWithCaster: false
+        guid: cd09c097-aacf-4bcd-b53d-94c6bd22209a
+        newInitiativeGroup: true
+        numSummons: "8"
+        summonRange: "5"
+        tweakAnchor: casterstart
+        tweakPlacement: true
+        tweakRadius: "5"
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -351,11 +375,16 @@ info:
       guid: d7ef1666-7fbc-4538-820b-591710c06011
       iconid: ui-icons/skills/1.png
       implementation: 1
-      keywords: []
+      implementationDetails: The Director picks one minion of level 4 or lower from the bestiary and eight of them appear within 5 squares, in a new squad with their own initiative turn; the Director can rearrange them before they are revealed. Untested.
+      keywords:
+        Psionic: true
+        Ranged: true
       modifiers: []
       numTargets: 1
-      range: 1
+      range: 5
+      rangeTextOverride: Ranged 5
       repeatTargets: false
+      targetTextOverride: Special
       targetType: self
       usageLimitOptions:
         charges: "1"
@@ -375,6 +404,12 @@ info:
         - 7 lightning damage
         - 12 lightning damage
         - 15 lightning damage
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        applyto: caster
+        duration: eoe
+        guid: 578d2f0b-7a04-497c-9311-31d06e87ab70
+        ongoingEffect: 0ba4f8bb-e838-4fc7-a275-94ad41c1b6ad
+        ongoingEffectCustom: false
       categorization: Villain Action
       display:
         bgcolor: "#ffffffff"
@@ -385,7 +420,8 @@ info:
       flavor: ""
       guid: e782e2f7-20d9-4ea4-8509-3f4749fd20da
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 3
+      implementationDetails: The burst damage is automated. Then the evolutionist has a 5 aura until the end of the encounter that is difficult terrain for enemies and deals 8 lightning damage to an enemy the first time they enter it in a round or start their turn in it.
       keywords:
         Area: true
         Psionic: true
@@ -442,6 +478,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d6e2e537-f0d5-4be0-9579-f0efc3162980
-mtime: 1796066933000
+mtime: 1797107743243
 ord: 0
 parentFolder: bd101336-f4e1-43da-9fd2-57eb5700365b

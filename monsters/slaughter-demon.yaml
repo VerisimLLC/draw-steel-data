@@ -129,7 +129,8 @@ info:
         CharacterFeature:12a77e89-c191-42b9-985d-83ba8a263cfb: true
         CharacterFeature:b0165741-d48f-4b7f-827e-a03018848993: true
       guid: 12a77e89-c191-42b9-985d-83ba8a263cfb
-      implementation: 4
+      implementation: 3
+      implementationDetails: The grab also happens when the demon damages a creature with M<2 in any other way, not only with the Dig free strike.
       modifiers:
       - name: Drag Below
         __typeName: CharacterModifier
@@ -360,6 +361,13 @@ info:
         - 9 damage
         - 14 damage; A<2 bleeding (save ends)
         - 17 damage; A<3 bleeding and restrained (save ends)
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: eoe
+        filterTarget: not Cast.PassesPotency(Target, "A", 3)
+        ongoingEffect: 212592f3-5151-4f39-a419-9995b2a00feb
+        ongoingEffectCustom: false
+        tiersSelected:
+        - 3
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -370,8 +378,8 @@ info:
       flavor: ""
       guid: 75a98a0b-7d21-44af-8d76-e5f23e287b1f
       iconid: ui-icons/skills/1.png
-      implementation: 2
-      implementationDetails: Effect on Restrained creatures is not implemented.
+      implementation: 3
+      implementationDetails: A creature restrained at tier 3 moves with the demon while restrained, but only when within 1 square of it. The six-creature limit is not enforced.
       keywords:
         Melee: true
         Strike: true
@@ -387,7 +395,7 @@ info:
       strain: []
       targetType: target
     - name: Tail Stinger
-      description: A target weakened by this ability has damage weakness 3 until the condition ends.
+      description: A target weakened this way also has damage weakness 3.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -398,21 +406,25 @@ info:
         - 10 poison damage; M<1 weakened (save ends)
         - 16 poison damage; M<2 weakened (save ends)
         - 20 poison damage; M<3 weakened (save ends)
-      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        filterTarget: target.might M<1
-        rule: and Damage Weakness 3
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: eoe
+        filterTarget: not Cast.PassesPotency(Target, "M", 1)
+        ongoingEffect: e8f848c4-fea1-4995-b5a7-da7f406ddabc
+        ongoingEffectCustom: false
         tiersSelected:
         - 1
-      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        filterTarget: target.might M<2
-        guid: 207a32f2-d591-4aaf-9c83-e374e976096a
-        rule: and Damage Weakness 3
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: eoe
+        filterTarget: not Cast.PassesPotency(Target, "M", 2)
+        ongoingEffect: e8f848c4-fea1-4995-b5a7-da7f406ddabc
+        ongoingEffectCustom: false
         tiersSelected:
         - 2
-      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-        filterTarget: target.might M<3
-        guid: 74b7bc64-65c0-4ee6-b913-ae9a7af90af8
-        rule: and Damage Weakness 3
+      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+        duration: eoe
+        filterTarget: not Cast.PassesPotency(Target, "M", 3)
+        ongoingEffect: e8f848c4-fea1-4995-b5a7-da7f406ddabc
+        ongoingEffectCustom: false
         tiersSelected:
         - 3
       categorization: Heroic Ability
@@ -426,6 +438,7 @@ info:
       guid: a08691d0-b5af-46b1-be04-7d44ee30e596
       iconid: ui-icons/skills/1.png
       implementation: 4
+      implementationDetails: A target that fails the Might potency has damage weakness 3 while weakened.
       keywords:
         Melee: true
         Strike: true
@@ -489,6 +502,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: d4368ede-462d-47c7-82fc-e187876546c9
-mtime: 1796369440989
+mtime: 1797108740177
 ord: 1
 parentFolder: ae0ffd42-2d5c-4de1-a94b-282a9cf676f0

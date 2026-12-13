@@ -97,21 +97,16 @@ info:
     availableTriggers: []
     characterFeatures:
     - name: Essence of Smoke
-      description: |-
-        **Bronze Implementation** The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object’s space.
-
-        **Gold Implementation:** At the end of their turn, the smokebinder can attempt to hide if they haven’t taken any damage since their last turn.
+      description: "The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object's space. At the end of their turn, the smokebinder can attempt to hide if they haven't taken any damage since their last turn."
       __typeName: CharacterFeature
       domains:
         CharacterFeature:b8de9cf1-8eb5-438b-8647-cf05230db499: true
       guid: b8de9cf1-8eb5-438b-8647-cf05230db499
       implementation: 2
+      implementationDetails: "Moving through creatures and sharing their space are automated. Moving as size 1T and occupying an object's space are not. The end-of-turn hide attempt is offered only if the smokebinder took no damage since their last turn."
       modifiers:
       - name: Essence of Smoke
-        description: |-
-          **Bronze Implementation** The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object’s space.
-
-          **Gold Implementation:** At the end of their turn, the smokebinder can attempt to hide if they haven’t taken any damage since their last turn.
+        description: "The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object's space. At the end of their turn, the smokebinder can attempt to hide if they haven't taken any damage since their last turn."
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -145,10 +140,7 @@ info:
           targetType: self
           trigger: endturn
       - name: Essence of Smoke
-        description: |-
-          **Bronze Implementation** The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object’s space.
-
-          **Gold Implementation:** At the end of their turn, the smokebinder can attempt to hide if they haven’t taken any damage since their last turn.
+        description: "The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object's space. At the end of their turn, the smokebinder can attempt to hide if they haven't taken any damage since their last turn."
         __typeName: CharacterModifier
         behavior: trigger
         domains:
@@ -183,16 +175,24 @@ info:
           targetType: self
           trigger: losehitpoints
       - name: Essence of Smoke
-        description: |-
-          **Bronze Implementation** The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object’s space.
-
-          **Gold Implementation:** At the end of their turn, the smokebinder can attempt to hide if they haven’t taken any damage since their last turn.
+        description: "The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object's space. At the end of their turn, the smokebinder can attempt to hide if they haven't taken any damage since their last turn."
         __typeName: CharacterModifier
         attribute: 112b8524-f15d-4d3b-84d7-a8aaa5997bb8
         behavior: attribute
         domains:
           CharacterFeature:b8de9cf1-8eb5-438b-8647-cf05230db499: true
         guid: b6aa3633-b172-4d6a-8a6e-5070df6b09c6
+        source: Trait
+        sourceguid: b8de9cf1-8eb5-438b-8647-cf05230db499
+        value: 1
+      - name: Essence of Smoke
+        description: "The smokebinder can move through spaces as if they were size 1T and can occupy another creature or object's space. At the end of their turn, the smokebinder can attempt to hide if they haven't taken any damage since their last turn."
+        __typeName: CharacterModifier
+        attribute: 3dcb2aa2-91cd-421a-aa7a-b9c717b49267
+        behavior: attribute
+        domains:
+          CharacterFeature:b8de9cf1-8eb5-438b-8647-cf05230db499: true
+        guid: 663f9290-589a-4841-8157-e8d2a76f74c2
         source: Trait
         sourceguid: b8de9cf1-8eb5-438b-8647-cf05230db499
         value: 1
@@ -254,7 +254,6 @@ info:
           range: 1
           repeatTargets: false
           strain: []
-          targetFilter: Enemy
           targetType: all
           trigger: creaturedeath
       source: Trait
@@ -314,69 +313,21 @@ info:
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
       behaviors:
-      - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-        duration: 0
-        ongoingEffect: a03d9297-ff99-4604-b463-a1edb88861e5
-        ongoingEffectCustom: false
-        ongoingEffectSource: specific
       - __typeName: ActivatedAbilityPowerRollBehavior
         roll: 2d10 + Highest Characteristic
         tiers:
         - 9 fire damage
         - 14 fire damage
         - 17 fire damage; R<3 slowed (save ends)
-      - __typeName: ActivatedAbilityModifyPowerRollBehavior
-        guid: 2812e6c8-bfba-4478-8338-1a42ed627fbd
-        modifier:
-          name: Choking Bolt
-          description: If this ability gains an edge or has a double edge, the target can't communicate with anyone until the end of their next turn.
-          __typeName: CharacterModifier
-          activationAfterRoll: false
-          activationCondition: true
-          behavior: power
-          customTrigger:
-            name: New Ability
-            description: ""
-            __typeName: TriggeredAbility
-            abilityType: none
-            behaviors:
-            - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-              applyto: caster
-              duration: 0
-              ongoingEffect: a03d9297-ff99-4604-b463-a1edb88861e5
-              ongoingEffectCustom: aca465b4-aced-4aea-b2b6-b8772e0ec1b6
-              ongoingEffectSource: specific
-            display:
-              bgcolor: "#ffffffff"
-              brightness: 1
-              hueshift: 0
-              saturation: 1
-            guid: afd9baf1-5db9-41d9-b3e0-43717bf0f5d6
-            iconid: ui-icons/skills/1.png
-            modifiers: []
-            numTargets: "1"
-            range: 1
-            repeatTargets: false
-            strain: []
-            targetType: self
-            trigger: d20roll
-          domains: []
-          guid: 50127133-d2c5-4c46-87e8-9dbf9d7d7a34
-          hasCustomTrigger: true
-          keywords: []
-          modtype: none
-          rollRequirement: edge
-          rollType: ability_power_roll
-          sourceguid: 2812e6c8-bfba-4478-8338-1a42ed627fbd
       - __typeName: ActivatedAbilityDelayBehavior
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         duration: end_of_next_turn
-        filterTarget: Caster.Ongoing Effects has "Invisible Marker" and Target.Ongoing Effects has "Invisible Marker"
+        filterTarget: Cast.Edges > Cast.Banes
         ongoingEffect: aca465b4-aced-4aea-b2b6-b8772e0ec1b6
         ongoingEffectCustom: false
         ongoingEffectSource: specific
       - __typeName: ActivatedAbilityCharacterSpeechBehavior
-        filterTarget: Caster.Ongoing Effects has "Invisible Marker" and Target.Ongoing Effects has "Invisible Marker"
+        filterTarget: Cast.Edges > Cast.Banes
         guid: ba9ba47e-7756-436e-9c3e-4a40e171937d
         variations:
         - I'm choking ...  *cough*... I can't talk.
@@ -390,7 +341,8 @@ info:
       flavor: ""
       guid: 7aed0b9a-3aa5-4f97-b205-e51fff922cae
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
+      implementationDetails: "Choking is applied when the roll has more edges than banes."
       keywords:
         Magic: true
         Ranged: true
@@ -525,6 +477,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: ae6fd78a-6d3b-4c3e-a699-b2b0985a810a
-mtime: 1796066933000
+mtime: 1797110061780
 ord: 0
 parentFolder: ae0ffd42-2d5c-4de1-a94b-282a9cf676f0

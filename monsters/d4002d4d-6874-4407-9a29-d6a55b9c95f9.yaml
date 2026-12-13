@@ -130,7 +130,7 @@ info:
         CharacterFeature:b2087b80-e965-45db-b6dd-100b57bf1e98: true
         CharacterFeature:be1caf84-e920-4b9b-8465-a6c259c69669: true
       guid: 4c0cc538-bf79-4ca7-9207-a27e494c030d
-      implementation: 2
+      implementation: 4
       modifiers:
       - name: Soulsight
         description: Each creature adjacent to the vicisittante can’t be hidden from them
@@ -149,6 +149,33 @@ info:
         sourceguid: 4c0cc538-bf79-4ca7-9207-a27e494c030d
         value: 1
       source: Character Feature
+    - name: Cerebral Flay Flanking
+      description: A target weakened by this ability is always considered flanked by the vicisittante regardless of position until the condition ends
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:c07b3c84-43ec-43b3-a290-d0af3f297d90: true
+      guid: c07b3c84-43ec-43b3-a290-d0af3f297d90
+      implementation: 4
+      implementationDetails: Edge on the vicisittante's melee strikes against a target weakened by Cerebral Flay, unless it already flanks them. Other flanking effects do not see the target as flanked.
+      modifiers:
+      - name: Cerebral Flay Flanking
+        description: A target weakened by this ability is always considered flanked by the vicisittante regardless of position until the condition ends
+        __typeName: CharacterModifier
+        activationCondition: Target.Includes Condition Rider("Weakened", "and Cerebral Flay") and not Target.Flanked By(self)
+        behavior: power
+        domains:
+          CharacterFeature:c07b3c84-43ec-43b3-a290-d0af3f297d90: true
+        guid: 748966a8-eb5e-4527-9805-f7d0f592ec4c
+        keywords:
+          Melee: true
+          Strike: true
+        modtype: edge
+        rollType: ability_power_roll
+        source: Character Feature
+        sourceguid: c07b3c84-43ec-43b3-a290-d0af3f297d90
+      source: Character Feature
+      tags:
+        Hidden: true
     cr: 5
     creatureSize: "2"
     creatureTemplates:
@@ -184,8 +211,8 @@ info:
         saturation: 1
       guid: b5dda414-4970-4786-b52a-9d865934feb8
       iconid: ui-icons/skills/1.png
-      implementation: 3
-      implementationDetails: Ability Effect is not implemented
+      implementation: 4
+      implementationDetails: "Effect: the hidden trait Cerebral Flay Flanking gives the vicisittante an edge on melee strikes against a target weakened by this ability. The target is not treated as flanked for anything else."
       keywords:
         Melee: true
         Psionic: true
@@ -247,6 +274,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 01f82949-119b-4df9-8ab8-35bfb9152090
-mtime: 1790317514000
+mtime: 1797112048604
 ord: 3
 parentFolder: d0fe7493-9f34-4f6c-90fe-c7bfbf6d53b7

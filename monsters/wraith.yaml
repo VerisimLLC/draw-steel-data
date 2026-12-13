@@ -73,7 +73,7 @@ info:
       domains:
         CharacterFeature:2b18d5a9-f09f-46fe-8617-db9b61d6c94c: true
       guid: 2b18d5a9-f09f-46fe-8617-db9b61d6c94c
-      implementation: 3
+      implementation: 4
       modifiers:
       - name: Agonizing Phasing
         description: The wraith can move through creatures and objects at their usual speed.
@@ -248,6 +248,29 @@ info:
       source: Trait
       tags:
         Trigger: true
+    - name: Hover
+      description: ""
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:af61558f-5326-491c-b405-3b31c3705399: true
+      guid: af61558f-5326-491c-b405-3b31c3705399
+      implementation: 4
+      implementationDetails: Hover is fully automated by the canonical hover attribute.
+      modifiers:
+      - name: Hover
+        description: ""
+        __typeName: CharacterModifier
+        attribute: fb37652f-d640-4a53-9392-0930dcb30eab
+        behavior: attribute
+        domains:
+          CharacterFeature:af61558f-5326-491c-b405-3b31c3705399: true
+        guid: c3dfbef2-d207-453b-9968-77d970b12f2d
+        source: Character Feature
+        sourceguid: af61558f-5326-491c-b405-3b31c3705399
+        value: 1
+      source: Character Feature
+      tags:
+        Hidden: true
     cr: 4
     creatureSize: 1M
     damage_taken: 0
@@ -302,6 +325,52 @@ info:
         - 5 cold damage; P<1 slowed (save ends)
         - 7 cold damage; P<2 slowed (save ends)
         - 9 cold damage; P<3 slowed (save ends)
+      - name: GhoulCraverRising
+        __typeName: ActivatedAbilityScriptBehavior
+        code: |
+          --Each living creature killed by this damage rises at the start of the next round
+          --in its space as a ghoul craver. Record the squares on the caster's Rising Ghoul
+          --Craver effect; that effect's round-start trigger summons the ghoul cravers.
+          local EFFECT_ID = "ca6badb5-576d-482c-bb05-1e09400f4f85"
+
+          local risings = {}
+          for _, target in ipairs(targets) do
+              local tok = target.token
+              if tok ~= nil and tok.valid and tok.properties:IsDead() then
+                  local keywords = tok.properties:Keywords()
+                  if not (keywords["Undead"] or keywords["Construct"] or keywords["Soulless"]) then
+                      local loc = tok.loc
+                      risings[#risings+1] = { x = loc.x, y = loc.y, floor = loc.floor }
+                  end
+              end
+          end
+
+          if #risings == 0 then
+              return
+          end
+
+          casterToken:ModifyProperties{
+              description = "Chilling Gravetouch: a ghoul craver will rise",
+              execute = function()
+                  local props = casterToken.properties
+                  local instance = nil
+                  for _, existing in ipairs(props:ActiveOngoingEffects()) do
+                      if existing.ongoingEffectid == EFFECT_ID then
+                          instance = existing
+                      end
+                  end
+                  if instance == nil then
+                      instance = props:ApplyOngoingEffect(EFFECT_ID, "eoe")
+                  end
+                  if instance ~= nil then
+                      local list = instance:try_get("ghoulCraverRisings", {})
+                      for _, entry in ipairs(risings) do
+                          list[#list+1] = entry
+                      end
+                      instance.ghoulCraverRisings = list
+                  end
+              end,
+          }
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -311,7 +380,8 @@ info:
       flavor: ""
       guid: 09968acb-0963-464a-8875-1869c13b6887
       iconid: ui-icons/skills/1.png
-      implementation: 2
+      implementation: 3
+      implementationDetails: Each living creature (not Undead, Construct or Soulless) killed by the damage rises as a ghoul craver in its space at the start of the next round. Nothing rises if the wraith is gone by then.
       keywords:
         Magic: true
         Melee: true
@@ -364,7 +434,7 @@ info:
         mode: effect
         ongoingEffect: 6b9ea931-b803-4811-8086-c1590a2195e5
       castImmediately: true
-      categorization: Signature Ability
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -373,7 +443,7 @@ info:
       flavor: ""
       guid: 0c7c9145-85ec-4376-a2f8-ea48818643c0
       iconid: ui-icons/skills/1.png
-      implementation: 3
+      implementation: 4
       keywords: []
       modifiers: []
       numTargets: 1
@@ -426,6 +496,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 0e37aa46-f3cc-4396-b813-093844140cba
-mtime: 1796066933000
+mtime: 1797108740177
 ord: 10
 parentFolder: 68f67367-de21-43f0-8448-61d0408cd721

@@ -207,6 +207,7 @@ info:
             purgeType: one
             targetDuration: save
           castImmediately: true
+          conditionFormula: Save Ends Effects
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -348,6 +349,8 @@ info:
           numTargets: "1"
           range: "10"
           repeatTargets: false
+          resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
+          resourceNumber: 2
           strain: []
           targetType: attacker
           trigger: losehitpoints
@@ -539,6 +542,7 @@ info:
         - 14 damage; M<4 8 poison damage, weakened (save ends)
       - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
         duration: 0
+        filterTarget: (Cast.Tier = 2 and not Cast.PassesPotency(Target, "M", 3)) or (Cast.Tier = 3 and not Cast.PassesPotency(Target, "M", 4))
         ongoingEffect: a03d9297-ff99-4604-b463-a1edb88861e5
         ongoingEffectCustom: false
         ongoingEffectSource: specific
@@ -555,6 +559,7 @@ info:
           abilityType: none
           behaviors:
           - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            filterTarget: Target.Ongoing Effects has "Invisible Marker"
             promptWhenResolving: false
             promptWhenResolvingText: ""
             rule: Weakened Tail Spike (Save Ends)
@@ -768,179 +773,9 @@ info:
         standardAbilityParams:
           distance: walking speed
       - __typeName: ActivatedAbilityInvokeAbilityBehavior
-        abilityType: custom
-        customAbility:
-          name: Tail Spike - Copy
-          description: |2-
-
-            **1 Malice**: While weakened this way, a target takes 1d6 poison damage at the start of each of their turns.
-          __typeName: ActivatedAbility
-          abilityType: none
-          actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-          behaviors:
-          - __typeName: ActivatedAbilityPowerRollBehavior
-            roll: 2d10 + Highest Characteristic
-            tiers:
-            - 6 damage; M<2 4 poison damage
-            - 11 damage; M<3 4 poison damage, weakened (save ends)
-            - 14 damage; M<4 8 poison damage, weakened (save ends)
-          - __typeName: ActivatedAbilityModifyPowerRollBehavior
-            guid: c096bb36-9c8a-40d5-833e-f827980e017d
-            modifier:
-              name: "1 Malice: "
-              description: ""
-              __typeName: CharacterModifier
-              activationAfterRoll: false
-              activationCondition: ""
-              behavior: power
-              customTrigger:
-                name: New Ability
-                description: ""
-                __typeName: TriggeredAbility
-                abilityType: none
-                behaviors:
-                - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-                display:
-                  bgcolor: "#ffffffff"
-                  brightness: 1
-                  hueshift: 0
-                  saturation: 1
-                guid: c1451b78-591c-4371-94a8-2adf373a4b71
-                iconid: ui-icons/skills/1.png
-                modifiers: []
-                numTargets: "1"
-                range: 1
-                repeatTargets: false
-                strain: []
-                targetType: self
-                trigger: d20roll
-              damageModifier: ""
-              damageModifierType: poison
-              displayAfterRoll: ""
-              displayCondition: target.might < 4 and target.Conditions has "weakened"
-              domains: []
-              guid: b2cb94b7-369e-43c8-886d-854ef5bd47af
-              hasCustomTrigger: true
-              keywords: []
-              modtype: none
-              rollType: ability_power_roll
-              sourceguid: d81d70ea-221a-4f97-acc9-d4c22c4beb93
-            tiersSelected:
-            - 3
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            applyto: caster
-            autoTarget: false
-            customAbility:
-              name: Tail Spike Poison
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityApplyRidersBehavior
-                conditionid: 567a3454-ead6-4416-b338-ed73d64b7805
-                riderid: 114f4edb-e4d0-4edf-b87e-9b3626d3e997
-              categorization: Hidden
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 0223a3be-f3f1-4fe5-8e78-456876a56cac
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              objectTarget: false
-              range: "10"
-              repeatTargets: false
-              resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-              sourceReference:
-                __typeName: SourceReference
-                docid: cc66844a-04d0-49a0-8687-65ef83b15363
-                page: 203
-              strain: []
-              targetType: self
-            filterTarget: target.might < 3
-            invokeOnCaster: false
-            modesSelected:
-            - 2
-            promptText: "Malice: While weakened this way, a target takes 1d6 poison damage at the start of each of their turns."
-            tiersSelected:
-            - 2
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            applyto: caster
-            autoTarget: false
-            customAbility:
-              name: Tail Spike Poison
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityApplyRidersBehavior
-                conditionid: 567a3454-ead6-4416-b338-ed73d64b7805
-                riderid: 114f4edb-e4d0-4edf-b87e-9b3626d3e997
-              categorization: Hidden
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: 0223a3be-f3f1-4fe5-8e78-456876a56cac
-              iconid: ui-icons/skills/1.png
-              implementation: 4
-              modifiers: []
-              numTargets: "1"
-              objectTarget: false
-              range: "10"
-              repeatTargets: false
-              resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-              sourceReference:
-                __typeName: SourceReference
-                docid: cc66844a-04d0-49a0-8687-65ef83b15363
-                page: 203
-              strain: []
-              targetType: self
-            filterTarget: target.might < 4
-            guid: 5406b65f-2e4b-4941-a5f1-aa45b11240b4
-            invokeOnCaster: false
-            modesSelected:
-            - 2
-            promptText: "Malice: While weakened this way, a target takes 1d6 poison damage at the start of each of their turns."
-            tiersSelected:
-            - 3
-          categorization: Ability
-          display:
-            bgcolor: "#ffffffff"
-            brightness: 1
-            hueshift: 0
-            saturation: 1
-          flavor: ""
-          guid: 5bb44ef5-2e02-4824-9795-9dd16293dee3
-          iconid: ui-icons/skills/1.png
-          keywords:
-            Ranged: true
-            Strike: true
-            Weapon: true
-          modeList:
-          - condition: ""
-            text: Normal
-          - condition: ""
-            rules: While weakened this way, a target takes 1d6 poison damage at the start of each of their turns.
-            text: Malice
-          modifiers: []
-          multipleModes: true
-          numTargets: 2
-          objectTarget: false
-          range: 10
-          repeatTargets: false
-          resourceCost: none
-          resourceNumber: ""
-          strain: []
-          targetAllegiance: enemy
-          targetType: all
-      - __typeName: ActivatedAbilityInvokeAbilityBehavior
         customAbility:
           name: Cornered Predator Tail Spike
-          description: The manticore uses Tail Spike against each enemy within distance of Tail Spiike.
+          description: The manticore uses Tail Spike against each enemy within distance of Tail Spike.
           __typeName: ActivatedAbility
           abilityType: none
           actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
@@ -951,6 +786,15 @@ info:
             - 6 damage; M<2 4 poison damage
             - 11 damage; M<3 4 poison damage, weakened (save ends)
             - 14 damage; M<4 8 poison damage, weakened (save ends)
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            duration: 0
+            filterTarget: (Cast.Tier = 2 and not Cast.PassesPotency(Target, "M", 3)) or (Cast.Tier = 3 and not Cast.PassesPotency(Target, "M", 4))
+            ongoingEffect: a03d9297-ff99-4604-b463-a1edb88861e5
+            ongoingEffectCustom: false
+            ongoingEffectSource: specific
+            tiersSelected:
+            - 2
+            - 3
           - __typeName: ActivatedAbilityInvokeAbilityBehavior
             applyto: caster
             autoTarget: false
@@ -961,8 +805,9 @@ info:
               abilityType: none
               behaviors:
               - __typeName: ActivatedAbilityDrawSteelCommandBehavior
-                promptWhenResolving: true
-                promptWhenResolvingText: test
+                filterTarget: Target.Ongoing Effects has "Invisible Marker"
+                promptWhenResolving: false
+                promptWhenResolvingText: ""
                 rule: Weakened Tail Spike (Save Ends)
               display:
                 bgcolor: "#ffffffff"
@@ -983,6 +828,7 @@ info:
                 page: 202
               strain: []
               targetAllegiance: enemy
+              targetFilter: Target.Ongoing Effects has "Invisible Marker"
               targetType: target
             filterTarget: caster.Heroic Resources Available to Spend >=1
             invokeOnCaster: true
@@ -1037,8 +883,8 @@ info:
       guid: 25bf5974-daaf-4b54-8347-0d1e3be10f61
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
-      implementation: 2
-      implementationDetails: On tier 3 Codex purges Frightened, even if it was already caused by another creature.
+      implementation: 3
+      implementationDetails: "The manticore is offered a shift, then uses Tail Spike against each enemy within 10 squares, with the 1 Malice poison offered for weakened targets."
       keywords:
         Ranged: true
         Weapon: true
@@ -1086,6 +932,7 @@ info:
       hasCustomIcon: true
       iconid: ebc8b529-f450-4bee-9466-86374c26dc13
       implementation: 2
+      implementationDetails: "The double edge against weakened creatures is automated. The halved speed and 3 poison damage apply to every enemy on the map who is weakened by anything, not only by Tail Spike, and skip creatures who arrive after the villain action."
       keywords: []
       modifiers: []
       numTargets: 1
@@ -1162,6 +1009,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 472b7270-4b18-4866-9f1b-c6a6acb91820
-mtime: 1796066933000
+mtime: 1797106564275
 ord: 0
 parentFolder: 78ca1dec-612c-42db-81d6-04b2801f6d47

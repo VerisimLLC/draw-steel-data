@@ -68,7 +68,7 @@ info:
         baseValue: 4
     characterFeatures:
     - name: Eyes of the Tyract
-      description: Six unique eyestalks float around Xorannox and act on his turn at his command. On each of Xorannox's turns, he directs one eyestalk to move and use a signature action. When an eyestalk is destroyed, Xorannox can't use that eyestalk's ability.
+      description: Six unique eyestalks float around Xorannox, acting on his turn at his command until they are reduced to 0 Stamina. On each of Xorannox's turns, he directs one eyestalk to move and use a signature ability.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:99189c07-9420-48a9-b1f6-f0780d62360c: true
@@ -77,15 +77,15 @@ info:
       modifiers: []
       source: Trait
     - name: Above It All
-      description: Xorannox can't be flanked, frightened, or knocked prone.
+      description: Xorannox can't be made frightened or knocked prone, and he can't be flanked.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:31ccc3e6-edde-4241-826a-176c38221821: true
       guid: 31ccc3e6-edde-4241-826a-176c38221821
-      implementation: 1
+      implementation: 4
       modifiers:
       - name: Above It All
-        description: Xorannox can't be flanked, frightened, or knocked prone.
+        description: Xorannox can't be made frightened or knocked prone, and he can't be flanked.
         __typeName: CharacterModifier
         behavior: conditionimmunity
         conditions:
@@ -97,7 +97,7 @@ info:
         source: Trait
         sourceguid: 31ccc3e6-edde-4241-826a-176c38221821
       - name: Above It All
-        description: Xorannox can't be flanked, frightened, or knocked prone.
+        description: Xorannox can't be made frightened or knocked prone, and he can't be flanked.
         __typeName: CharacterModifier
         attribute: 0dede2a8-4f44-45aa-be20-342fdffd4916
         behavior: attribute
@@ -109,7 +109,7 @@ info:
         value: 1
       source: Trait
     - name: Natural Enemies
-      description: If Xorannox perceives another overmind or voiceless talker on the battlefield, he targets that threat at least once every turn.
+      description: If Xorannox perceives another overmind or a voiceless talker on the encounter map, he targets that threat one or more times on each of his turns.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:5880a8e1-942b-4a28-b662-8ab59a81d2fe: true
@@ -147,6 +147,7 @@ info:
             purgeType: one
             targetDuration: save
           castImmediately: true
+          conditionFormula: Save Ends Effects
           display:
             bgcolor: "#ffffffff"
             brightness: 1
@@ -177,6 +178,100 @@ info:
         sourceguid: 168ea7d5-e9d0-4ea8-8f89-ff4739469f15
         value: 1
       source: Trait
+    - name: Cower!
+      description: If the target has INU < 3 they are frightened (save ends).
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:98f4ee63-1aa1-4e63-abcb-77f79ea42102: true
+      guid: 98f4ee63-1aa1-4e63-abcb-77f79ea42102
+      implementation: 4
+      implementationDetails: "Fully automated: when a creature within 10 squares damages Xorannox, the Director is offered INU < 3 frightened (save ends)."
+      modifiers:
+      - name: Cower!
+        description: ""
+        __typeName: CharacterModifier
+        ability:
+          name: Cower!
+          __typeName: TriggeredAbilityDisplay
+          distance: Ranged 10
+          effect: If the target has INU < 3 they are frightened (save ends).
+          guid: 5b6c9194-9b55-4155-808a-42ec46a7cdad
+          keywords:
+          - Psionic
+          - Ranged
+          target: The triggering creature
+          trigger: A creature within distance deals damage to Xorannox.
+          type: trigger
+        behavior: triggerdisplay
+        domains:
+          CharacterFeature:98f4ee63-1aa1-4e63-abcb-77f79ea42102: true
+        guid: 49563da5-49fd-47dd-b963-57f2671fc1ef
+        source: Trait
+        sourceguid: 98f4ee63-1aa1-4e63-abcb-77f79ea42102
+      - name: Cower!
+        description: ""
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:98f4ee63-1aa1-4e63-abcb-77f79ea42102: true
+        guid: ba9cba00-2a81-423b-84b4-13942ab28e27
+        source: Trait
+        sourceguid: 98f4ee63-1aa1-4e63-abcb-77f79ea42102
+        triggeredAbility:
+          name: Cower!
+          description: If the target has INU < 3 they are frightened (save ends).
+          __typeName: TriggeredAbility
+          abilityType: none
+          actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
+          behaviors:
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+            applyto: targets
+            rule: I<3 frightened (save ends)
+          conditionFormula: HasAttacker and Distance(Attacker) <= 10
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: a1bb1e52-e6e6-40ac-a1d7-9afa2f5e4f32
+          iconid: ui-icons/skills/1.png
+          keywords:
+            Psionic: true
+            Ranged: true
+          mandatory: false
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 10
+          repeatTargets: false
+          strain: []
+          targetType: attacker
+          trigger: losehitpoints
+          triggerPrompt: "Cower!: the creature that damaged Xorannox is frightened (save ends) if they have INU < 3."
+      source: Trait
+      tags:
+        Trigger: true
+    - name: Hover
+      description: Xorannox hovers, and does not fall when prone or when his speed is reduced to 0.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:b11a54d5-f454-4ef5-b5ee-ec8b139ed4e9: true
+      guid: b11a54d5-f454-4ef5-b5ee-ec8b139ed4e9
+      modifiers:
+      - name: Hover
+        description: ""
+        __typeName: CharacterModifier
+        attribute: fb37652f-d640-4a53-9392-0930dcb30eab
+        behavior: attribute
+        domains:
+          CharacterFeature:b11a54d5-f454-4ef5-b5ee-ec8b139ed4e9: true
+        guid: c53ec32f-ae13-45c2-b934-b82ee3c8bf94
+        source: Trait
+        sourceguid: b11a54d5-f454-4ef5-b5ee-ec8b139ed4e9
+        value: 1
+      source: Trait
+      tags:
+        Hidden: true
     cr: 6
     creatureSize: "3"
     damage_taken: 0
@@ -301,6 +396,31 @@ info:
         - vertical push 3
         - vertical push 5
         - vertical push 7
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        abilityType: standard
+        applyto: caster
+        customAbility:
+          name: Invoked Ability
+          description: ""
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors: []
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: dc3d8e51-e41a-4a19-9f69-687e11747c9a
+          iconid: ui-icons/skills/1.png
+          modifiers: []
+          numTargets: "1"
+          range: 1
+          repeatTargets: false
+          targetType: self
+        promptText: Xorannox shifts up to his speed.
+        standardAbility: 14c386b6-693c-4abf-aebe-3b5f5a017886
+        standardAbilityParams:
+          distance: walking speed
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -312,6 +432,7 @@ info:
       guid: b5f81c38-ab04-4bc5-95c1-60014f4df439
       iconid: ui-icons/skills/1.png
       implementation: 3
+      implementationDetails: "The vertical push is automated, then Xorannox is offered a shift up to his speed. Shifting before the ability is not offered."
       keywords:
         Area: true
         Psionic: true
@@ -322,7 +443,7 @@ info:
       targetFilter: Enemy
       targetType: all
     - name: Optical Collusion
-      description: Xorannox commands all eyestalks to move up to their speed.
+      description: Xorannox commands all his eyestalks to move up to their speed.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -345,7 +466,7 @@ info:
       repeatTargets: false
       targetType: self
     - name: Shutout
-      description: Xorannox ends all ongoing supernatural effects and suppresses supernatural effects from equipment in the affected area. New supernatural effects cannot activate in the affected area until the end of Xorannox's next turn.
+      description: Xorannox ends all ongoing supernatural effects and suppresses supernatural effects from treasures in the area. New supernatural effects can't be activated in the area until the end of Xorannox's next turn.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
@@ -372,31 +493,6 @@ info:
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
       resourceNumber: 2
       targetType: line
-    - name: Cower!
-      description: The triggering creature is I<3 frightened (save ends).
-      __typeName: ActivatedAbility
-      abilityType: none
-      actionResourceId: b9bc06dd-80f1-4f33-bc55-25c114e3300c
-      behaviors: []
-      categorization: Trigger
-      display:
-        bgcolor: "#ffffffff"
-        brightness: 1
-        hueshift: 0
-        saturation: 1
-      effectImplemented: false
-      flavor: ""
-      guid: 1f3223e7-e124-455e-9cb6-5703b90189a3
-      iconid: ui-icons/skills/1.png
-      implementation: 1
-      keywords:
-        Psionic: true
-        Ranged: true
-      modifiers: []
-      numTargets: 1
-      range: 10
-      repeatTargets: false
-      targetType: target
     - name: Disruption Beam
       description: ""
       __typeName: ActivatedAbility
@@ -435,7 +531,7 @@ info:
         resourceid: dbb2884d-1e46-4f45-beb3-6ee72dbbb65c
       villainAction: Villain Action 1
     - name: All Eyes, All Rise
-      description: Xorannox reforms all destroyed eyestalks and raises them at full Stamina.
+      description: Xorannox recreates any destroyed eyestalks, which return in unoccupied spaces on the encounter map with full Stamina.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -464,7 +560,7 @@ info:
         resourceid: 68d4b007-bcf0-440c-be5e-3cfae628613f
       villainAction: Villain Action 2
     - name: Panoptibeam
-      description: Xorannox directs each remaining eyestalk to use a signature action, targeting each creature in the area.
+      description: Xorannox directs each of his eyestalks to use a signature ability against any target.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: 67f15a17-523c-4a30-8f1a-a27e4f122605
@@ -532,6 +628,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: a8091522-6ab9-42f6-b64d-488bff06a9fb
-mtime: 1796066933000
+mtime: 1797106564685
 ord: 1
 parentFolder: f618eabd-1b1b-4d07-93df-59aecbd8de52

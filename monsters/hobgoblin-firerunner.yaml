@@ -74,8 +74,57 @@ info:
         CharacterFeature:471c7b21-c7ee-43f2-ba7a-640a756c1573: true
         CharacterFeature:65fd09b2-a462-4ab3-a2ae-8e9d0eaea8be: true
       guid: 471c7b21-c7ee-43f2-ba7a-640a756c1573
-      implementation: 1
-      modifiers: []
+      implementation: 4
+      implementationDetails: "The first fire damage the firerunner takes each round (after fire immunity) gives +4 speed until the end of their next turn. Blazing Trail's wall follows the path moved, so it grows with the speed."
+      modifiers:
+      - name: Hot to Go
+        description: Whenever the firerunner takes fire damage for the first time in a round, their speed and the size of the wall they can create with Blazing Trail increase by 4 until the end of their next turn.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:471c7b21-c7ee-43f2-ba7a-640a756c1573: true
+          CharacterFeature:65fd09b2-a462-4ab3-a2ae-8e9d0eaea8be: true
+        guid: 22de3168-3bf8-4b36-a01f-8da261befb7f
+        resourceRefreshType: round
+        source: Trait
+        sourceguid: 471c7b21-c7ee-43f2-ba7a-640a756c1573
+        triggeredAbility:
+          name: Hot to Go
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+            applyto: caster
+            duration: 1
+            durationUntilEndOfTurn: true
+            guid: 3092307a-6cfa-4250-b317-9cdcde7cb25c
+            ongoingEffect: 1315e0d0-84c4-4d7f-9a94-0db9de48157c
+            ongoingEffectCustom: false
+          conditionFormula: Damage Type is fire
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          domains:
+            CharacterFeature:471c7b21-c7ee-43f2-ba7a-640a756c1573: true
+          guid: 33186c70-8fe3-4bf9-83e8-671fe3ead2ff
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          subject: self
+          targetType: self
+          trigger: losehitpoints
+          usageLimitOptions:
+            charges: "1"
+            resourceRefreshType: round
+            resourceid: 22de3168-3bf8-4b36-a01f-8da261befb7f
       source: Trait
     - name: Kindlestep
       description: The firerunner ignores difficult terrain.
@@ -159,7 +208,6 @@ info:
           range: 1
           repeatTargets: false
           strain: []
-          targetFilter: Enemy
           targetType: all
           trigger: creaturedeath
       source: Trait
@@ -263,12 +311,64 @@ info:
       strain: []
       targetType: target
     - name: Blazing Trail
-      description: The firerunner moves up to their speed and creates a 8 wall of fire. Each segment must include one of the squares the firerunner touched. Creatures can enter and pass through the wall. Any enemy who enters the wall for the first time in a round or starts their turn there takes 5 fire damage.
+      description: The firerunner moves up to their speed and creates an 8 wall of fire along the path of their movement. Creatures can enter and pass through the wall. Any enemy who enters the wall for the first time in a round or starts their turn there takes 5 fire damage.
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: a513b9a6-f311-4b0f-88b8-4e9c7bf92d0b
-      behaviors: []
-      categorization: Signature Ability
+      behaviors:
+      - __typeName: ActivatedAbilityInvokeAbilityBehavior
+        applyto: caster
+        customAbility:
+          name: Blazing Trail
+          description: The firerunner moves up to their speed and creates a wall of fire along the path of their movement.
+          __typeName: ActivatedAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityRelocateCreatureBehavior
+            movementType: move
+            targetMoveVicinity: false
+            targetPassedSquares: true
+            vicinityFilter: ""
+          - __typeName: ActivatedAbilityAuraBehavior
+            aliveafterdeath: true
+            aura:
+              name: Blazing Trail
+              __typeName: Aura
+              applyto: enemies
+              canrelocate: false
+              damage: 5
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 26b93f3d-4386-40da-8af2-9cefdd8279a4
+              modifiers: []
+              movedamage: fire
+              movedamageStartTurn: true
+              movementDamageFilter: all
+              objectid: 5619c849-e671-40e6-9624-ce75771f8884
+              triggers: []
+            duration: eoe
+          categorization: Hidden
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 91782131-0793-4b04-a01f-e2f5a34d4113
+          iconid: ui-icons/skills/1.png
+          implementation: 4
+          modifiers: []
+          numTargets: "1"
+          range: Movement Speed
+          repeatTargets: false
+          strain: []
+          targetType: emptyspace
+          targeting: pathfind
+        guid: 6bf36e91-70cb-4464-8b92-7126542a5aaf
+        promptText: Move up to your speed. Each square you move through becomes a wall of fire.
+      categorization: Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
@@ -279,7 +379,8 @@ info:
       guid: c1ee900d-4e4e-4dd8-a2dd-b66f4dd9d844
       hasCustomIcon: true
       iconid: e2345ee0-e8e3-412c-bebc-d0dddbafad93
-      implementation: 1
+      implementation: 3
+      implementationDetails: "The squares moved through become a wall of fire that deals 5 fire damage to an enemy who enters it or starts their turn there. It lasts until the end of the encounter (the book gives no duration). 'First time in a round' is not enforced."
       keywords:
         Magic: true
       modifiers: []
@@ -330,6 +431,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 010c1aba-efbb-4043-a363-7d35aacec334
-mtime: 1796066933000
+mtime: 1797110061905
 ord: 0
 parentFolder: ae0ffd42-2d5c-4de1-a94b-282a9cf676f0

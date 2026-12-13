@@ -71,12 +71,13 @@ info:
         baseValue: 0
     characterFeatures:
     - name: Cut 'Em Low!
-      description: This feature determines if the bugbear is hidden at the beginning of the creatures turn, and if yes, applies an ongoing effect which interacts with their Signature ability.
+      description: If the snare started their turn hidden from the target, the target is automatically grabbed. A target grabbed this way or already grabbed by the snare can be vertical pushed up to 4 squares.
       __typeName: CharacterFeature
       domains:
         CharacterFeature:7107257c-0c0d-4d78-bca4-22b70dd9bb53: true
       guid: 7107257c-0c0d-4d78-bca4-22b70dd9bb53
-      implementation: 4
+      implementation: 3
+      implementationDetails: The target is grabbed automatically if the snare started their turn hidden. The vertical push is not automated.
       modifiers:
       - name: Cut 'Em Low!
         description: This feature determines if the bugbear is hidden at the beginning of the creatures turn, and if yes, applies an ongoing effect which interacts with their Signature ability.
@@ -102,6 +103,7 @@ info:
             brightness: 1
             hueshift: 0
             saturation: 1
+          conditionFormula: Self.Conditions has "Hidden"
           guid: b8cc75f3-0931-41b3-96da-971f63af34e5
           iconid: ui-icons/skills/1.png
           modifiers: []
@@ -130,35 +132,10 @@ info:
             - 3 damage
             - 6 damage
             - 7 damage; A<3 slowed (save ends)
-          - __typeName: ActivatedAbilityInvokeAbilityBehavior
-            abilityType: custom
+          - __typeName: ActivatedAbilityDrawSteelCommandBehavior
             applyto: targets
-            customAbility:
-              name: Invoked Ability
-              description: ""
-              __typeName: ActivatedAbility
-              abilityType: none
-              behaviors:
-              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
-                filterTarget: caster.Ongoing Effects has "Started their turn Hidden"
-                ongoingEffect: db8d0b4f-28e4-456f-bfd2-3198ae3a46eb
-                ongoingEffectCustom: false
-                ongoingEffectSource: specific
-              display:
-                bgcolor: "#ffffffff"
-                brightness: 1
-                hueshift: 0
-                saturation: 1
-              guid: f830e646-1312-4324-9b21-4997b8a46548
-              iconid: ui-icons/skills/1.png
-              modifiers: []
-              numTargets: "1"
-              range: 1
-              repeatTargets: false
-              strain: []
-              targetType: self
             filterTarget: Caster.Ongoing Effects has "Started their turn Hidden"
-            namedAbility: grab
+            rule: grabbed
           categorization: Signature Ability
           display:
             bgcolor: "#ffffffff"
@@ -263,6 +240,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 77a5e596-8b80-418b-89ec-45c5ddfb714e
-mtime: 1790317514000
+mtime: 1797111174969
 ord: 0
 parentFolder: 48e8f60e-8ed1-400a-83c2-e4170481f4b4

@@ -73,8 +73,56 @@ info:
       domains:
         CharacterFeature:66f6cb42-5aa3-4c12-a102-12c036739c97: true
       guid: 66f6cb42-5aa3-4c12-a102-12c036739c97
+      implementation: 1
       modifiers: []
       source: Trait
+    - name: Psychic Erasure
+      description: At the start of the exile's turn, the Invisible From condition caused by Psychic Erasure ends.
+      __typeName: CharacterFeature
+      domains:
+        CharacterFeature:b71eef70-00e0-4164-bfe4-7f28fbfa1f23: true
+      guid: b71eef70-00e0-4164-bfe4-7f28fbfa1f23
+      modifiers:
+      - name: Psychic Erasure
+        description: At the start of the exile's turn, end the Invisible From condition on the exile.
+        __typeName: CharacterModifier
+        behavior: trigger
+        domains:
+          CharacterFeature:b71eef70-00e0-4164-bfe4-7f28fbfa1f23: true
+        guid: 5b3037ac-28c4-4aa0-8fc0-0c66673c4998
+        source: Trait
+        sourceguid: b71eef70-00e0-4164-bfe4-7f28fbfa1f23
+        triggeredAbility:
+          name: Psychic Erasure Cleanup
+          description: ""
+          __typeName: TriggeredAbility
+          abilityType: none
+          behaviors:
+          - __typeName: ActivatedAbilityPurgeEffectsBehavior
+            conditions:
+            - 9d4f1c95-5c2b-4a76-b428-3e4f1d2c8a05
+            mode: conditions
+          castImmediately: true
+          conditionFormula: Self.Conditions has "Invisible From"
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 562406c3-7289-4191-b4c5-e54a1a417a8b
+          iconid: ui-icons/skills/1.png
+          mandatory: true
+          modifiers: []
+          numTargets: "1"
+          persistence: []
+          range: 1
+          repeatTargets: false
+          strain: []
+          targetType: self
+          trigger: beginturn
+      source: Trait
+      tags:
+        Hidden: true
     cr: 6
     creatureSize: 1M
     damage_taken: 0
@@ -130,7 +178,17 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityPowerRollBehavior
+        roll: 2d10 + Highest Characteristic
+        tiers:
+        - 7 psychic damage
+        - 12 psychic damage
+        - 15 psychic damage
+      - __typeName: ActivatedAbilityDrawSteelCommandBehavior
+        filterTarget: not Target.Object
+        guid: 855f0aba-5d8a-442b-b736-cf261daca60e
+        rule: become invisible from target (eoe)
       categorization: Signature Ability
       display:
         bgcolor: "#ffffffff"
@@ -141,12 +199,15 @@ info:
       flavor: ""
       guid: 41cebdca-95a6-4fbc-929f-3cda43545963
       iconid: ui-icons/skills/1.png
+      implementation: 3
+      implementationDetails: Damage is automated. The exile is invisible to the target until the start of the exile's next turn; the book says until the end of the target's next turn.
       keywords:
         Psionic: true
         Ranged: true
         Strike: true
       modifiers: []
       numTargets: 1
+      objectTarget: true
       range: 10
       repeatTargets: false
       targetType: target
@@ -196,6 +257,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 91d16c7f-48f7-4778-be49-a8ee1c1ba4c3
-mtime: 1775375052617
+mtime: 1797107743243
 ord: 0
 parentFolder: bd101336-f4e1-43da-9fd2-57eb5700365b
