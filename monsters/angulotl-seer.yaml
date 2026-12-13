@@ -172,28 +172,104 @@ info:
       __typeName: ActivatedAbility
       abilityType: none
       actionResourceId: d19658a2-4d7b-4504-af9e-1a5410fb17fd
-      behaviors: []
+      behaviors:
+      - __typeName: ActivatedAbilityAuraBehavior
+        aliveafterdeath: true
+        duration: eoe
+        aura:
+          name: Noxious Bubble
+          description: |-
+            A bubble of toxic gas that lasts until the end of the encounter. If a creature or object touches it, it bursts and each enemy within 3 makes a Might test:
+            <b>11 or lower:</b> 8 poison damage; wet and weakened (save ends)
+            <b>12-16:</b> 5 poison damage; wet (EoT)
+            <b>17+:</b> wet (EoT)
+          __typeName: Aura
+          display:
+            bgcolor: "#ffffffff"
+            brightness: 1
+            hueshift: 0
+            saturation: 1
+          guid: 2e514617-ce60-4926-a58d-a057730e0423
+          implementation: 4
+          modifiers: []
+          objectid: c994501f-85ec-475e-b9f6-8113a814f8d1
+          triggers:
+          - ability:
+              name: Noxious Bubble Bursts
+              description: The bubble bursts. Each enemy within 3 of it makes a Might test.
+              __typeName: TriggeredAbility
+              abilityType: none
+              behaviors:
+              - __typeName: ActivatedAbilityPowerRollBehavior
+                filterTarget: not Friends(Aura.Caster, Target)
+                resistanceAttr: mgt
+                resistanceRoll: true
+                roll: 2d10 + Highest Characteristic
+                tiers:
+                - 8 poison damage; weakened (save ends); wet (save ends)
+                - 5 poison damage; wet (EoT)
+                - wet (EoT)
+              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+                duration: save_ends
+                filterTarget: not Friends(Aura.Caster, Target)
+                guid: abd34d25-b583-4723-9c80-c09eebad6ff5
+                ongoingEffect: b936df43-5c0e-4046-9221-ce360fa5131b
+                ongoingEffectCustom: false
+                tiersSelected:
+                - 1
+              - __typeName: ActivatedAbilityApplyOngoingEffectBehavior
+                duration: end_of_next_turn
+                filterTarget: not Friends(Aura.Caster, Target)
+                guid: bb8c837f-bf3d-477f-9834-9eb74364192e
+                ongoingEffect: b936df43-5c0e-4046-9221-ce360fa5131b
+                ongoingEffectCustom: false
+                tiersSelected:
+                - 2
+                - 3
+              display:
+                bgcolor: "#ffffffff"
+                brightness: 1
+                hueshift: 0
+                saturation: 1
+              guid: 2ff3dc01-cd15-47c1-977b-65ae9160f0ed
+              iconid: ui-icons/skills/1.png
+              implementation: 4
+              modifiers: []
+              numTargets: "1"
+              persistence: []
+              radius: 0
+              range: "4"
+              repeatTargets: false
+              selfTarget: true
+              strain: []
+              targetType: all
+              trigger: onenter
+            destroyaura: true
+            trigger: onenter
       categorization: Heroic Ability
       display:
         bgcolor: "#ffffffff"
         brightness: 1
         hueshift: 0
         saturation: 1
-      effectImplemented: false
-      flavor: ""
+      effectImplemented: true
       guid: 6dcafaf6-b556-42d1-8d34-35d5dd6b0e3b
       iconid: ui-icons/skills/1.png
+      implementation: 4
       keywords:
         Area: true
         Magic: true
         Ranged: true
       modifiers: []
-      numTargets: "1"
-      range: 1
+      numTargets: 1
+      persistence: []
+      radius: "3"
+      range: 10
       repeatTargets: false
       resourceCost: 101bab52-7f7c-4bab-92c2-9f8e0cfb7ec8
-      resourceNumber: 3
-      targetType: self
+      resourceNumber: "3"
+      strain: []
+      targetType: cube
     innateAttacks: []
     innateLanguages:
       e14c1512-fc48-4cb6-945c-18b3eb0b808d: true
@@ -238,6 +314,6 @@ info:
   summonerid: null
   tokenType: null
   updateid: 05ed9d0e-b2b6-42e6-b91e-9de77c34b12a
-mtime: 1793291432000
+mtime: 1796829112842
 ord: 0
 parentFolder: b4d6a13f-3431-4ade-b564-2cc17bcde303

@@ -702,6 +702,7 @@ Same symbols as Winded.
 |-------|------|-------------|
 | Resource | string | The resource name. |
 | Quantity | number | The amount used/gained. |
+| Spent On | string | Use Resource only. For surges, what they bought: "damage" (the roll dialog's surge counter), "potency" (Potency Surge) or "other" (any other surge cost). Empty for every other resource. Example: `Resource is "Surges" and Spent On is "Potency"`. |
 
 ### Start of Turn (`beginturn`)
 | Field | Type | Description |

@@ -192,7 +192,7 @@ ExecuteGoblinScript(self.conditionFormula, creature:LookupSymbol(symbols), ...)
 | `movethrough` (Move Through Creature) | Target (creature), First (boolean) |
 | `leaveadjacent` (Creature Moved Away From) | Moving Creature (creature) |
 | `targetwithability` (Target With Ability) | Used Ability (ability), Target (creature) |
-| `useresource` (Use Resource) | Resource (string), Quantity (number) |
+| `useresource` (Use Resource) | Resource (string), Quantity (number), Spent On (string) |
 | `gainresource` (Gain Resource) | Resource (string), Quantity (number) |
 | `useability` (Use an Ability) | Used Ability (ability), Cast (spellcast) |
 | `castsignature` (Use Signature Attack or Area) | Used Ability (ability), Cast (spellcast) |
